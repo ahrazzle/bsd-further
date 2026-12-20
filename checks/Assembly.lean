@@ -7,8 +7,9 @@ open OAI.NumberTheory.Transcendence
 open Schanuel.TensorPrice
 
 theorem fromLine [Press.FeedbackAPI] [SpeedAPI] [DiagonalAPI] [BarrierAPI]
-    (geometry : Tensor.WireGeometry.PriceGeometry) : API := by
-  let := @OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.of_estimates geometry
+    (laws : ∀ {K S : Type} [Field K], (K →+* ℂ) → ∀ p : Price K S,
+      Tensor.WireGeometry.WireLaws p.d) : API := by
+  let := @OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.of_estimates laws
   exact inductionAPI Laws.line
 
 #print axioms fromLine
