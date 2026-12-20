@@ -1,19 +1,19 @@
 # bsd-further
 
-Our rewrite of OpenAI’s Lean proof of the weak Birch and Swinnerton-Dyer conjecture over ℚ uses **733 fewer project modules (4.99%)** and 179,550 fewer lines (8.60%). We aim to shorten the proof by 90% through simpler arguments.
+Our rewrite of OpenAI’s Lean proof of the weak Birch and Swinnerton-Dyer conjecture over ℚ uses **769 fewer project modules (5.23%)** and 224,772 fewer lines (10.76%). We aim to shorten the proof by 90% through simpler arguments.
 
 [Try a first issue](https://github.com/1337isnot1337/bsd-further/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) · [Build one module](CONTRIBUTING.md#check-one-change) · [See open PRs](https://github.com/1337isnot1337/bsd-further/pulls)
 
-**Verification is incomplete.** Several new arguments have passed Lean. The full proof and the independent comparator still need a complete replay. See [the checks and their scope](STATUS.md).
+**The full proof builds. The independent comparator has not been run.** A complete Lake build of the theorem passed at ad82c53e, and its axiom report lists only `propext`, `Classical.choice` and `Quot.sound`. See [the checks and their scope](STATUS.md).
 
 For an elliptic curve over the rationals, the target is that the order of vanishing of its Hasse–Weil L-function at 1 equals the rank of its rational points. The [theorem](OAI/NumberTheory/BSD/WeakBSD.lean) keeps the original name, statement and [comparator challenge](ComparatorChallenges/BSD.lean).
 
 | Reachable Lean source | Modules | Lines |
 | --- | ---: | ---: |
 | OpenAI Math result 386 | 14,694 | 2,088,968 |
-| bsd-further | 13,961 | 1,909,418 |
+| bsd-further | 13,925 | 1,864,196 |
 
-We count every local module the theorem imports, directly or indirectly. The line count includes comments and blank lines. Mathlib and the test suite are excluded. Moving code between files or reformatting it can change either count without simplifying a proof. The examples below show which arguments changed.
+We count every local module the theorem imports, directly or indirectly. The line count includes comments and blank lines. Mathlib and the test suite are excluded. Moving code between files or reformatting it can change either count without simplifying a proof. So can deleting declarations the theorem never used: ad82c53e removed 45,222 such lines and changed no argument. The examples below show which arguments changed.
 
 ## Shorter arguments
 

@@ -85,6 +85,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Interleaving finite states and sparse grids, 93482c82 | 13,962 | 1,911,273 | 73,095,137 | 177,695 (8.51%) |
 | Tensor, matching and interval simplifications, 8a4ef91d | 13,962 | 1,909,755 | 73,037,831 | 179,213 (8.58%) |
 | Rotation, clock and ramp estimates, b2b1beca | 13,961 | 1,909,418 | 73,024,511 | 179,550 (8.60%) |
+| Declarations outside the proof term, ad82c53e | 13,925 | 1,864,196 | 71,220,548 | 224,772 (10.76%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -101,12 +102,13 @@ These are cumulative physical source counts, including blank lines and comments.
 * The upper bound uses the lower argument’s Haar distribution theorem to find two primes with close logarithms and prescribed trace angles. Both analytic estimates apply to the given L-function. A single Mellin continuation supplies its Euler series and the growth estimate for the completed function.
 * One tensor rate space serves both uses of the width formula. This drops a second copy of the tensor definitions, theorems about changes of field, and the transport between the two copies.
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
+* The row for ad82c53e changes no argument. A complete build gave the proof term of the theorem, and its dependencies reach 200,013 of the 220,023 declarations in the source. The scan in `tools/prune.py` removed 9,598 of the others, all 162 `example` commands and 36 files. That is 45,222 lines after 1,787 new source notices. It kept the remaining 10,412 because a tactic rule table, an instance search, notation or a metaprogram could still reach them.
 
 ## Verification boundary
 
-No end-to-end build of the weak BSD solution or Comparator run has been completed. The unproved declaration in the separate comparator challenge is the original specification. It is never imported by the solution.
+Two complete Lake builds of the weak BSD solution have passed. The first ran at 35d12ccb, before the removal of unused declarations. The second ran on the sources of ad82c53e. Each ran `lake build OAI.NumberTheory.BSD.WeakBSD` with Lean 4.34.1 and the cached Mathlib artifacts and ended with `Build completed successfully`. No module failed with a Lean error in either. After each build `checks/Proof.lean` reported that the theorem uses only `propext`, `Classical.choice` and `Quot.sound`. No Comparator run has been completed. The unproved declaration in the separate comparator challenge is the original specification. It is never imported by the solution.
 
-The local checks used the pinned Lean compiler directly with cached Mathlib artifacts. Lake resolved the target and sample imports with local package overrides. The clean Lake build commands below describe reproduction, and were not run end to end.
+The entries below record the focused checks made when each change went in. Most used the pinned Lean compiler directly with cached Mathlib artifacts, and many say that a replay or a joint build was still open. The complete build at 35d12ccb elaborated every module the theorem imports, so it closes those items for the sources of that revision. It does not replace the Comparator.
 
 * The endpoint test makes modularity, the arithmetic result and the short-model lower bound explicit hypotheses. The checked proof used the real short-model construction and the actual continuation and prime-power lemmas. Its axiom report listed only propext, Classical.choice and Quot.sound. A separate check unfolded the target into the meromorphic continuation, agreement with the L-series for real part greater than 3/2 and the order equality.
 * The assembly check compared the expanded types and proof bodies of 253 declarations using 752 abstract provider signatures. It substitutes the rational zeta input, expands the shared table construction and checks the five arguments to the new Haar proof. The comparison does not test the providers themselves or the body of that new proof.
@@ -194,6 +196,9 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * The midpoint proof now uses the limit of the folding process. The complex tent transform follows from the real ramp transform by analytic continuation. Two clock readings suffice for the fee estimate. Focused Lean checks passed, including the clock argument through ResetProof.
 * The upper rank argument only needs infinitely many rotations. A finite group would force the identity to occur and give a rational square root of a prime. The lower bound still uses the Rankin estimate. The Haar and moment proofs passed Lean, and the abstract comparison covered 253 declarations. The revised C07 and lower bound still need a joint build.
 * [The build at 3968add4](https://github.com/1337isnot1337/bsd-further/actions/runs/50594011357) caught a missing import for the affine distance formulas in Flats.Euc.Parallel. The formulas are imported directly at de761c67.
+* The first complete build ran at 35d12ccb: 22,902 Lake jobs, 13,961 of them project modules, and none failed. `checks/Proof.lean` then passed with the three permitted axioms. It first stopped with `failed to read file` under the Linux default `vm.max_map_count` of 65,530. A file outside the module system loads all three parts of every imported module, about 22,000 modules here. It passed after the limit was raised to 1,048,576. On the same build the endpoint check and the Density, Rankin, RankBound, Rates, Arithmetic and Identities checks passed. `checks/Line.lean` and `checks/Assembly.lean` stopped at an unknown identifier. They still named the PriceGeometry class that ae41fd97 had replaced with an explicit hypothesis. Both pass since 3fb8ed52 gave them that hypothesis. `tools/check_join.sh` needs the original OpenAI sources and was not run.
+* `tools/Reach.lean` read the 13,961 modules of that build: 424,781 kernel constants and 220,023 source declarations. The proof term of `weakBSD` reaches 200,013 of the declarations. `tools/prune.py` also followed the `.ilean` reference index and kept every declaration that notation, a metaprogram, a quoted name, a check script, an instance search or a tactic rule table could still need. At ad82c53e it removed the other 9,598: 5,579 theorems, 3,669 lemmas, 270 definitions, 70 abbreviations and ten instances, classes and structures. It also removed all 162 `example` commands and 36 files left without declarations. A complete build of those sources passed with 22,866 jobs, and `checks/Proof.lean` again reported the three permitted axioms. The endpoint check and all eight focused checks passed on that build. Their 32 axiom reports list only those axioms. The theorem depends on the same 304,224 project constants before and after, apart from the numbering of five automatically generated lemmas. A second scan of the new build found nothing further to remove. The build stopped once when the disk filled. Outputs from the minute before were deleted and it resumed. No Lean error occurred.
+* Two rehearsals of that scan on part of the project had failed first. In one, an `example` called a tactic macro that had found deleted simp lemmas. In the other, `Chase/Parse.lean` builds constant names from quoted fragments such as `` `obPlus ``. The scan now removes examples and keeps every declaration whose name occurs as a quoted fragment or a string. It cannot see a lemma that a tactic found and whose result left no trace in a proof term, so only a rebuild checks a removal.
 
 ## Reproduction
 
@@ -221,11 +226,18 @@ lake env lean -DautoImplicit=false checks/Identities.lean
 lake env tools/check_join.sh "$UPSTREAM_LEAN" --wiring
 ```
 
-The full replay requires the complete graph. The comparator also needs the upstream comparator tools installed.
+The full replay requires the complete graph. The comparator also needs the upstream comparator tools installed. On Linux, raise `vm.max_map_count` above the default before the second command, for example with `sudo sysctl -w vm.max_map_count=1048576`.
 
 ```sh
 lake build OAI.NumberTheory.BSD.WeakBSD
 lake env lean checks/Proof.lean
 lake env tools/check_join.sh "$UPSTREAM_LEAN"
 lake env comparator ComparatorChallenges/BSD.json
+```
+
+After the full build, the scan lists the declarations that the theorem does not use. It prints counts and writes `reach.txt.unused`. It changes the sources only with `--apply`, and only a second complete build checks the result.
+
+```sh
+lake env lean --run tools/Reach.lean OAI.NumberTheory.BSD.WeakBSD reach.txt
+python3 tools/prune.py reach.txt
 ```

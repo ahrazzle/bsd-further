@@ -1,1 +1,3 @@
 /.lake/
+/reach.txt*
+__pycache__/
