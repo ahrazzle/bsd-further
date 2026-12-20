@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.ZFacts
 public import Mathlib.Topology.Semicontinuity.Basic
@@ -106,11 +107,6 @@ instance : AddCommMonoid (Profile G) where
   add_zero _ := ext fun _ => add_zero _
   zero_add _ := ext fun _ => zero_add _
   nsmul := nsmulRec
-
-@[simp] theorem nsmul_apply (n : ℕ) (z : Z G) : (n • P) z = n • P z := by
-  induction n with
-  | zero => rw [zero_smul, zero_smul]; rfl
-  | succ n ih => rw [succ_nsmul, succ_nsmul, add_apply, ih]
 
 /-- Builder for profiles dominated by a profile. -/
 def mkBelow (f : Z G → ℝ) (hf : ∀ z, 0 ≤ f z) (hg : ∀ z, f z ≤ P z)
@@ -242,8 +238,6 @@ instance : StarAddMonoid (Profile G) where
 
 @[simp low] theorem star_eq_rev : star P = P.rev := rfl
 @[simp] theorem rev_zero : (0 : Profile G).rev = 0 := star_zero _
-
-@[simp] theorem rev_nsmul (n : ℕ) : (n • P).rev = n • P.rev := star_nsmul _ _
 
 open Classical in
 /-- Restrict to a measurable piece. Reduced to zero if not measurable. -/

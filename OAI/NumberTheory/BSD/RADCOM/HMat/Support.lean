@@ -28,10 +28,6 @@ theorem EntriesIn.mono {T : Type} [SetLike T ℍ] {R' : T}
     (h : A.EntriesIn R) (hs : (R : Set ℍ) ⊆ R') : A.EntriesIn R' :=
   fun i j => hs (h i j)
 
-@[simp] theorem entriesIn_scalar {x : ℝ} :
-    (scalar x).EntriesIn R ↔ (x : ℍ) ∈ R :=
-  QMat.entriesIn_scalar
-
 theorem EntriesIn.diagonal (h : A.EntriesIn R) (i) : (A.diagonal i : ℍ) ∈ R := by
   rw [coe_diagonal]; exact h _ _
 
@@ -48,9 +44,6 @@ variable [SubringClass S ℍ]
 @[simp] theorem entriesIn_zero (R : S) : (0 : HMat ι).EntriesIn R :=
   QMat.entriesIn_zero _
 
-@[simp] theorem entriesIn_one [Finite ι] (R : S) : (1 : HMat ι).EntriesIn R :=
-  QMat.entriesIn_one _
-
 @[simp] theorem entriesIn_diagId (R : S) (s : Finset ι) : (diagId s).EntriesIn R :=
   QMat.entriesIn_diagId _ _
 
@@ -64,11 +57,6 @@ theorem EntriesIn.neg (ha : A.EntriesIn R) : (-A).EntriesIn R := ha.mat.neg
 
 theorem EntriesIn.smul (ha : A.EntriesIn R) {t : ℝ} (ht : (t : ℍ) ∈ R) :
     (t • A).EntriesIn R := ha.mat.smul ht
-
-theorem entriesIn_sum {α : Type*} {s : Finset α} {f : α → HMat ι}
-    (h : ∀ i ∈ s, (f i).EntriesIn R) : (∑ i ∈ s, f i).EntriesIn R := by
-  rw [EntriesIn, mat_sum]
-  exact QMat.entriesIn_sum fun i hi => (h i hi).mat
 
 variable [StarMemClass S ℍ]
 
@@ -178,10 +166,6 @@ theorem On.pull_diagId (ha : A.On s) : A.pull (.diagId s) = A := by
   apply ext
   rw [mat_pull, QMat.adj_diagId, ha.rows.diagId_mul, ha.cols.mul_diagId]
 
-@[simp] theorem pull_diagId_self (A : HMat ι) (s : Finset ι) :
-    (A.pull (.diagId s)).pull (.diagId s) = A.pull (.diagId s) :=
-  (on_pull_diagId A s).pull_diagId
-
 end Projection
 
 section Coisometry
@@ -191,12 +175,6 @@ variable [Finite ι] {M : QMat ι κ}
 theorem pull_push_eq (A : HMat ι) (h : M * M.adj = 1) :
     (A.pull M).push M = A := by
   rw [← pull_adj, ← pull_mul, h, pull_one]
-
-theorem pull_le_pull_iff (h : M * M.adj = 1) :
-    A.pull M ≤ B.pull M ↔ A ≤ B := by
-  refine ⟨fun e => ?_, fun e => pull_mono M e⟩
-  rw [← pull_push_eq A h, ← pull_push_eq B h]
-  exact push_mono M e
 
 theorem norm_pull_eq (A : HMat ι) (h : M * M.adj = 1) :
     ‖A.pull M‖ = ‖A‖ := by
@@ -224,17 +202,11 @@ def restrL : HMat ι →L[ℝ] HMat s := selectL Subtype.val
 @[simp] theorem add_restr (A B : HMat ι) :
     restr (A+B) s = restr A s + restr B s := map_add (restrL s) A B
 
-@[simp] theorem neg_restr (A : HMat ι) :
-    restr (-A) s = -restr A s := map_neg (restrL s) A
-
 @[simp] theorem sub_restr (A B : HMat ι) :
     restr (A-B) s = restr A s - restr B s := map_sub (restrL s) A B
 
 @[simp] theorem smul_restr (t : ℝ) (A : HMat ι) :
     restr (t • A) s = t • restr A s := map_smul (restrL s) t A
-
-theorem sum_restr {α : Type*} (u : Finset α) (a : α → HMat ι) :
-    restr (∑ i ∈ u, a i) s = ∑ i ∈ u, restr (a i) s := map_sum (restrL s) _ _
 
 end
 
@@ -284,28 +256,8 @@ theorem On.restr_nonneg_iff (ha : A.On s) :
 theorem On.norm_restr (ha : A.On s) : ‖A.restr s‖ = ‖A‖ := by
   rw [← norm_pull_eq _ (QMat.pick_mul_adj s), ha.restr_pull_pick]
 
-theorem On.tr_restr (ha : A.On s) :
-    (A.restr s).tr = A.tr := by
-  rw [← tr_pull_eq _ (QMat.pick_mul_adj s), ha.restr_pull_pick]
-
 @[simp] theorem on_pull_pick (A : HMat s) : (A.pull (.pick s)).On s :=
   on_pull _ (QMat.cols_pick _)
-
-/-- Identify matrices on fewer axes with a subspace. -/
-def supportedEquiv (s : Finset ι) : HMat s ≃ₗᵢ[ℝ] supported s where
-  toFun A := ⟨A.pull (.pick s), on_pull_pick _⟩
-  invFun A := A.val.restr s
-  left_inv := pull_pick_restr
-  right_inv A := Subtype.ext (On.restr_pull_pick A.property)
-  map_add' _ _ := Subtype.ext (add_pull ..)
-  map_smul' _ _ := Subtype.ext (smul_pull ..)
-  norm_map' _ := norm_pull_eq _ (QMat.pick_mul_adj s)
-
-@[simp] theorem supportedEquiv_apply_val (A : HMat s) :
-    (supportedEquiv s A).val = A.pull (.pick s) := rfl
-
-@[simp] theorem supportedEquiv_symm_apply (A : supported s) :
-    (supportedEquiv s).symm A = A.val.restr s := rfl
 
 theorem posDef_restr_iff : (A.restr s).PosDef ↔ A.PosDefOn s := by
   rw [restr_eq]
@@ -339,10 +291,6 @@ section Identity
   rw [mat_restr, mat_diagId, (QMat.cols_pick s).mul_diagId,
     QMat.pick_mul_adj, mat_one]
 
-@[simp] theorem one_pull_pick (s : Finset ι) :
-    (1 : HMat s).pull (.pick s) = diagId s := by
-  rw [← restr_diagId, (on_diagId _).restr_pull_pick]
-
 theorem posDefOn_diagId (s : Finset ι) : (diagId s).PosDefOn s := by
   rw [← posDef_restr_iff, restr_diagId]
   exact posDef_one
@@ -352,9 +300,6 @@ theorem PosDefOn.nonneg (h : A.PosDefOn s) (hs : A.On s) : 0 ≤ A :=
 
 @[simp] theorem diagId_nonneg (s : Finset ι) : 0 ≤ diagId s :=
   (posDefOn_diagId s).nonneg (on_diagId s)
-
-@[simp] theorem tr_diagId (s : Finset ι) : (diagId s).tr = s.card :=
-  QMat.tr_diagId _
 
 theorem diagonal_diagId [DecidableEq ι] (s : Finset ι) (i) :
     (diagId s).diagonal i = if i ∈ s then 1 else 0 := by

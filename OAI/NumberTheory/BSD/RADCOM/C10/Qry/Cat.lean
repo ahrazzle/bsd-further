@@ -77,8 +77,6 @@ namespace Pins
 @[instance_reducible]
 def cat (P R : Pins I) : Pins I := ⟨P.J ⊕ R.J, P.mat.hcat R.mat⟩
 
-theorem cat_mat (P R : Pins I) : (P.cat R).mat = P.mat.hcat R.mat := rfl
-
 @[simp] theorem cat_mat_inl (P R : Pins I) (i j) :
     (P.cat R).mat i (.inl j) = P.mat i j := rfl
 
@@ -278,14 +276,6 @@ def toWithInd (A : Atom I) (v : Ind I) (k : ℕ) :
   verts _ := (Ind.map_refl _).symm
   edges _ _ := rfl
 
-def inclInd (A : Atom I) (v : Ind I) (k : ℕ) :
-    AtomEmb (.refl _) (v.atom k) (A.withInd v k) where
-  spr := show Empty ↪ _ from Function.Embedding.ofIsEmpty
-  ind := .inr
-  cols := QMat.ext fun _ j => Empty.elim j
-  verts _ := (Ind.map_refl _).symm
-  edges _ _ := rfl
-
 /-- Lift with no other changes. -/
 def mapEmb (A : Atom I) (f : I ↪ I') : AtomEmb f A (A.map f) where
   spr := .refl _
@@ -351,39 +341,6 @@ structure Apart {A' : Atom I} (e : AtomEmb f A B) (e' : AtomEmb f A' B) : Prop w
   cross : ∀ k l, B.bg (e.ind k) (e'.ind l) = 0
 
 variable {A' : Atom I} {e : AtomEmb f A B} {e' : AtomEmb f A' B}
-
-/-- Combine two embeddings into their concatenation. -/
-def sum (e : AtomEmb f A B) (e' : AtomEmb f A' B) (h : Apart e e') :
-    AtomEmb f (A.cat A') B where
-  spr := stitch _ _ h.spread
-  ind := stitch _ _ h.individuals
-  cols := (e.pins.sum e'.pins rfl h.spread).compat
-  verts := by rintro (k|k); exact e.verts k; exact e'.verts k
-  edges := by
-    rintro (k|k) (l|l)
-    · exact e.edges k l
-    · exact h.cross ..
-    · rw [← B.bg.flip]
-      exact congrArg star (h.cross ..)
-    · exact e'.edges k l
-
-theorem Preserving.sum (he : e.Preserving) (he' : e'.Preserving) (h : Apart e e') :
-    (e.sum e' h).Preserving := by
-  have hs : Sep A.tint A'.tint := by
-    intro j j'
-    rw [← he.tint, ← he'.tint]
-    exact B.tint.injective.ne (h.spread j j')
-  have hk : Sep A.ink A'.ink := by
-    intro j j'
-    rw [← he.ink, ← he'.ink]
-    exact B.ink.injective.ne (h.individuals j j')
-  constructor
-  · rintro (j|j)
-    · exact (he.tint j).trans (stitch'_inl _ _ _).symm
-    · exact (he'.tint j).trans (stitch'_inr hs _).symm
-  · rintro (j|j)
-    · exact (he.ink j).trans (stitch'_inl _ _ _).symm
-    · exact (he'.ink j).trans (stitch'_inr hk _).symm
 
 end AtomEmb
 

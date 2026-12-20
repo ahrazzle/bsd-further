@@ -59,30 +59,11 @@ theorem len_diag {f : ι → C.Arr} (hf : ∀ i, f i :ₒ s.part i ⟶ t.part i)
     len (s.diag t f) = ∑ i, len (f i) :=
   s.charge_diag t (Length.charge C) hf
 
-theorem d1_box (hu : ∀ i, U i ≤ (s.part i).full) (hv : ∀ i, V i ≤ (s.part i).full) :
-    d1 (s.box U) (s.box V) = ∑ i, d1 (U i) (V i) := by
-  unfold d1
-  rw [s.gap_box hu, s.gap_box hv, Finset.sum_add_distrib]
-
-theorem dist_box (hu : ∀ i, U i ≤ (s.part i).full) (hv : ∀ i, V i ≤ (s.part i).full) :
-    dist (s.box U) (s.box V) = ∑ i, dist (U i) (V i) :=
-  s.d1_box hu hv
-
-theorem len_box_le (U : ι → C.Cut) : len (s.box U) ≤ ∑ i, len (U i) := by
-  rw [← box_inf_full, len_box]
-  · exact Finset.sum_le_sum fun i _ => len_mono inf_le_left
-  · exact fun _ => inf_le_right
-
 theorem gap_box_le (U V : ι → C.Cut) :
     gap (s.box U) (s.box V) ≤ ∑ i, gap (U i) (V i) := by
   rw [← box_inf_full, gap_box]
   · exact Finset.sum_le_sum fun i _ => gap_mono_left inf_le_left _
   · exact fun _ => inf_le_right
-
-theorem dist_box_le (U V : ι → C.Cut) :
-    dist (s.box U) (s.box V) ≤ ∑ i, dist (U i) (V i) := by
-  simp only [Cut.dist_eq, d1, Finset.sum_add_distrib]
-  exact add_le_add (s.gap_box_le U V) (s.gap_box_le V U)
 
 theorem gap_box_right_le {W : C.Cut} (h : W ≤ s.total.full) (U : ι → C.Cut) :
     gap W (s.box U) ≤ ∑ i, gap ((s.pr i).map W) (U i) :=

@@ -22,34 +22,8 @@ variable {ι : Type*} {l : Filter ι} {f : ι → SLaw}
 /-- L¹ distance of quantiles (extended by zero when unequal masses). -/
 @[expose] def qdist : ℝ := ∫ r, |a.quant r - b.quant r|
 
-lemma qdist_nonneg : 0 ≤ a.qdist b := integral_nonneg (fun _ ↦ abs_nonneg _)
-lemma qdist_comm : a.qdist b = b.qdist a := by
-  unfold qdist; congr 1; funext; exact abs_sub_comm ..
-@[simp] lemma qdist_self : a.qdist a = 0 := by simp [qdist]
-
 lemma qdist_int : Integrable (fun r ↦ |a.quant r - b.quant r|) volume :=
   (a.quant_int.sub b.quant_int).abs
-
-lemma qdist_triangle (c : SLaw) : a.qdist c ≤ a.qdist b + b.qdist c := by
-  rw [qdist, qdist, qdist, ← integral_add (a.qdist_int b) (b.qdist_int c)]
-  exact integral_mono (a.qdist_int c) ((a.qdist_int b).add (b.qdist_int c))
-    (fun r ↦ abs_sub_le _ (b.quant r) _)
-
-lemma qdist_four (c d : SLaw) : |a.qdist b - c.qdist d| ≤ a.qdist c + b.qdist d := by
-  rw [abs_sub_le_iff]
-  constructor
-  · linarith [a.qdist_triangle c b, c.qdist_triangle d b, b.qdist_comm d]
-  · linarith [c.qdist_triangle a d, a.qdist_triangle b d, c.qdist_comm a]
-
-lemma TailLE.qdist {a b : SLaw} (h : a.TailLE b) (hm : a.mass = b.mass) :
-    a.qdist b = b.moment - a.moment := by
-  rw [SLaw.qdist, ← a.integral_quant_eq, ← b.integral_quant_eq,
-    ← integral_sub b.quant_int a.quant_int]
-  congr 1; funext r
-  rw [abs_sub_comm]
-  by_cases hr : r ∈ Ioo 0 a.mass
-  · exact abs_of_nonneg (sub_nonneg.mpr (h.quant hr))
-  · rw [a.quant_of_notMem hr, b.quant_of_notMem (hm ▸ hr), sub_self, abs_zero]
 
 lemma integral_quant_center {φ : ℝ → ℝ} (hφ : Integrable φ a.μ) :
     (∫ r, φ (a.quant r) - φ 0) = (∫ x, φ x ∂a.μ) - a.mass * φ 0 := by
@@ -162,15 +136,6 @@ lemma _root_.Filter.Tendsto.slQdist (h : Tendsto f l (𝓝 a)) :
     Tendsto (fun i ↦ (f i).qdist a) l (𝓝 0) :=
   (qdist_lim a).comp h
 
-@[fun_prop] lemma continuous_qdist {X : Type*} [TopologicalSpace X] {f g : X → SLaw}
-    (hf : Continuous f) (hg : Continuous g) : Continuous (fun x ↦ (f x).qdist (g x)) := by
-  apply continuous_iff_continuousAt.mpr
-  intro x
-  rw [ContinuousAt, tendsto_iff_dist_tendsto_zero]
-  simp only [Real.dist_eq]
-  refine squeeze_zero (fun _ ↦ abs_nonneg _) (fun _ ↦ qdist_four ..) ?_
-  simpa using (hf.tendsto x).slQdist.add (hg.tendsto x).slQdist
-
 lemma tendsto_mul (h : Tendsto f l (𝓝 a)) {g : ι → SLaw} (k : Tendsto g l (𝓝 b)) :
     Tendsto (fun i ↦ f i * g i) l (𝓝 (a * b)) := by
   apply tendsto_of_call
@@ -229,84 +194,5 @@ lemma _root_.Filter.Tendsto.slDilate (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
   · have hd := tendsto_dilate_pos h hg.neg (neg_pos.mpr hc)
     simpa only [Function.comp_def, dilate_neg, reflect_reflect]
       using (continuous_reflect.tendsto _).comp hd
-
-@[fun_prop] lemma continuous_dilate {X : Type*} [TopologicalSpace X]
-    {f : X → SLaw} {g : X → ℝ} (hf : Continuous f) (hg : Continuous g) :
-    Continuous (fun x ↦ (f x).dilate (g x)) :=
-  continuous_iff_continuousAt.mpr fun x ↦ (hf.tendsto x).slDilate (hg.tendsto x)
-
-lemma integrable_of_growth (a : SLaw) {φ : ℝ → ℝ} (hφ : Measurable φ)
-    {A B : ℝ} (h : ∀ x, |φ x| ≤ A + B * |x|) : Integrable φ a.μ :=
-  ((integrable_const A).add (a.integrable.abs.const_mul B)).mono' hφ.aestronglyMeasurable
-    (.of_forall fun x ↦ by rw [Real.norm_eq_abs]; exact h x)
-
-lemma continuous_integral_of_growth {φ : ℝ → ℝ} (hφ : Continuous φ)
-    {A B : ℝ} (h : ∀ x, |φ x| ≤ A + B * |x|) :
-    Continuous (fun a : SLaw ↦ ∫ x, φ x ∂a.μ) := by
-  have hi (a : SLaw) := a.integrable_of_growth hφ.measurable h
-  have ha : 0 ≤ A := (abs_nonneg (φ 0)).trans (by simpa using h 0)
-  have hb : 0 ≤ |B| := abs_nonneg _
-  have hdiff (x y : ℝ) :
-      |φ x - φ y| ≤ (2 * A + (2 * |B|) * |y|) + |B| * |x - y| := by
-    have h' (z : ℝ) : |φ z| ≤ A + |B| * |z| :=
-      (h z).trans (add_le_add le_rfl
-        (mul_le_mul_of_nonneg_right (le_abs_self _) (abs_nonneg _)))
-    apply (abs_sub _ _).trans
-    have hxy : |x| ≤ |x - y| + |y| := by simpa using abs_sub_le x y 0
-    linarith [h' x, h' y, mul_le_mul_of_nonneg_left hxy hb]
-  apply continuous_iff_continuousAt.mpr
-  intro a
-  let F (b : SLaw) (r : ℝ) := φ (b.quant r) - φ (a.quant r)
-  have iF (b) : Integrable (F b) volume :=
-    ((b.integrable_quant_center (hi b)).sub (a.integrable_quant_center (hi a))).congr
-      (.of_forall fun r ↦ sub_sub_sub_cancel_right ..)
-  have eF (b) : (∫ r, F b r) =
-      ((∫ x, φ x ∂b.μ) - b.mass * φ 0) - ((∫ x, φ x ∂a.μ) - a.mass * φ 0) := by
-    rw [← b.integral_quant_center (hi b), ← a.integral_quant_center (hi a),
-      ← integral_sub (b.integrable_quant_center (hi b)) (a.integrable_quant_center (hi a))]
-    congr 1; funext; exact (sub_sub_sub_cancel_right ..).symm
-  let G (b : SLaw) (r : ℝ) := max (|F b r| - |B| * |b.quant r - a.quant r|) 0
-  have iG (b) : Integrable (G b) volume :=
-    ((iF b).abs.sub ((b.qdist_int a).const_mul |B|)).sup (integrable_zero ..)
-  have hG : Tendsto (fun b ↦ ∫ r, G b r) (𝓝 a) (𝓝 0) := by
-    classical
-    rw [← integral_zero ℝ ℝ (μ := volume)]
-    let S := Ioo 0 (a.mass + 1)
-    apply tendsto_integral_filter_of_dominated_convergence
-      (fun r ↦ S.indicator (fun _ ↦ 2 * A) r + (2 * |B|) * |a.quant r|)
-      (.of_forall fun b ↦ (iG b).1)
-    · filter_upwards [(continuous_mass.tendsto a).eventually
-        (eventually_lt_nhds (lt_add_one _))] with b hm
-      filter_upwards with r
-      rw [Real.norm_eq_abs, abs_of_nonneg (show 0 ≤ G b r from le_max_right ..)]
-      by_cases hr : r ∈ S
-      · rw [indicator_of_mem hr]
-        exact max_le (sub_le_iff_le_add.mpr (hdiff ..)) (by positivity)
-      · have qa : a.quant r = 0 :=
-          a.quant_of_notMem fun h ↦ hr ⟨h.1, h.2.trans (lt_add_one _)⟩
-        have qb : b.quant r = 0 :=
-          b.quant_of_notMem fun h ↦ hr ⟨h.1, h.2.trans hm⟩
-        simp [G, F, qa, qb, hr]
-    · refine Integrable.add ?_ (a.quant_int.abs.const_mul _)
-      exact (integrable_indicator_iff measurableSet_Ioo).mpr (integrable_const _)
-    · filter_upwards [ae_quant_tendsto (a := a) tendsto_id] with r hr
-      simpa [G, F, Function.comp_def] using
-        ((((hφ.tendsto _).comp hr).sub_const (φ (a.quant r))).abs.sub
-          ((hr.sub_const (a.quant r)).abs.const_mul |B|)).max (tendsto_const_nhds (x := 0))
-  have hF : Tendsto (fun b ↦ ∫ r, F b r) (𝓝 a) (𝓝 0) := by
-    rw [tendsto_iff_dist_tendsto_zero]
-    have ht : Tendsto (fun b ↦ (∫ r, G b r) + |B| * b.qdist a) (𝓝 a) (𝓝 0) := by
-      simpa using hG.add ((qdist_lim a).const_mul |B|)
-    refine squeeze_zero (fun _ ↦ dist_nonneg) ?_ ht
-    intro b
-    rw [Real.dist_eq, sub_zero, qdist, ← integral_const_mul,
-      ← integral_add (iG b) ((b.qdist_int a).const_mul _)]
-    exact abs_integral_le_integral_abs.trans (integral_mono (iF b).abs
-      ((iG b).add ((b.qdist_int a).const_mul _))
-      (fun _ ↦ sub_le_iff_le_add.mp (le_max_left ..)))
-  have ht := (hF.add_const ((∫ x, φ x ∂a.μ) - a.mass * φ 0)).add
-    ((continuous_mass.tendsto a).mul_const (φ 0))
-  simpa only [ContinuousAt, eF, zero_add, sub_add_cancel] using ht
-
 
 end OAI.NumberTheory.BSD.RADCOM.SLaw

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Gap
@@ -142,16 +143,9 @@ lemma len_le_total (x : L) : len x ≤ total L := len_mono le_top
 
 lemma total_nonneg (L : Type*) [RankLat L] : 0 ≤ total L := len_nonneg _
 
-lemma dist_le_total (x y : L) : dist x y ≤ total L := by
-  rw [dist_eq_d1, d1_eq_sub]
-  exact (sub_le_self _ (len_nonneg _)).trans (len_le_total _)
-
 lemma len_eq_zero {x : L} : len x = 0 ↔ x = ⊥ := by
   rw [← len_bot (L := L)]
   exact ⟨fun h => (eq_of_len_eq bot_le h.symm).symm, congrArg _⟩
-
-lemma len_eq_total {x : L} : len x = total L ↔ x = ⊤ :=
-  ⟨fun h => eq_of_len_eq le_top h, congrArg _⟩
 
 @[simp] lemma dist_bot (x : L) : dist x ⊥ = len x := by
   rw [dist_eq_d1, d1_of_ge bot_le, len_bot, sub_zero]

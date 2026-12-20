@@ -26,12 +26,6 @@ def colsPair : C.Stack (ι × κ) :=
 @[simp, wt] theorem colsPair_total : (X.colsPair ι κ).total = (X.cols κ).cols ι := rfl
 @[simp, wt] theorem colsPair_part (p) : (X.colsPair ι κ).part p = X := rfl
 
-theorem colsPair_inc (p) :
-    (X.colsPair ι κ).inc p = ((X.cols κ).colsStack ι).inc p.1 ⊚ (X.colsStack κ).inc p.2 := rfl
-
-theorem colsPair_pr (p) :
-    (X.colsPair ι κ).pr p = (X.colsStack κ).pr p.2 ⊚ ((X.cols κ).colsStack ι).pr p.1 := rfl
-
 /-- Flatten columns of columns. -/
 def colsJoin : C.Arr :=
   (X.colsPair ι κ).compare (X.colsStack (ι × κ))
@@ -48,25 +42,6 @@ theorem colsJoin_inc (i : ι) (j : κ) :
     X.colsJoin ι κ ⊚ ((X.cols κ).colsStack ι).inc i ⊚ (X.colsStack κ).inc j =
       (X.colsStack (ι × κ)).inc (i,j) :=
   (X.colsPair ι κ).compare_inc (X.colsStack _) rfl (i,j)
-
-theorem pr_colsJoin (p) :
-    (X.colsStack (ι × κ)).pr p ⊚ X.colsJoin ι κ =
-      (X.colsStack κ).pr p.2 ⊚ ((X.cols κ).colsStack ι).pr p.1 :=
-  (X.colsPair ι κ).pr_compare (X.colsStack _) rfl p
-
-theorem colsJoin_colsMap (f : C.Arr) :
-    Y.colsJoin ι κ ⊚ (X.cols κ).colsMap (Y.cols κ) ι (X.colsMap Y κ f) =
-      X.colsMap Y (ι × κ) f ⊚ X.colsJoin ι κ := by
-  have h := (X.colsPair ι κ).compare_diag (X.colsStack _) (Y.colsPair ι κ)
-    (Y.colsStack _) rfl rfl (fun _ => f)
-  unfold colsPair at h
-  rw [Stack.prod_diag] at h
-  exact h
-
-theorem colsJoin_cols {f : C.Arr} (h : f :ₒ X ⟶ Y) :
-    Y.colsJoin ι κ ⊚ (f.cols κ).cols ι = f.cols (ι × κ) ⊚ X.colsJoin ι κ := by
-  rw [Arr.cols_eq ι (h.cols κ), Arr.cols_eq κ h, Arr.cols_eq (ι × κ) h,
-    X.colsJoin_colsMap Y]
 
 end Ob
 end OAI.NumberTheory.BSD.RADCOM.Sheet

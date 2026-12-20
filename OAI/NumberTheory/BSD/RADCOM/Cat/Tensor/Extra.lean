@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Basic
 
@@ -8,10 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Ob
 
 variable {C : Sheet} [C.Tensor]
-
-/-- Tensor-invertible, up to isomorphism. -/
-def Invertible (X : C.Ob) : Prop :=
-  ∃ Y : C.Ob, ∃ f : C.Arr, (f :ₒ X*Y ⟶ 1) ∧ f.Iso
 
 /-- Union (join) of the cylinders on two cuts. For cuts on the displayed objects. -/
 def cross [C.Rectangle] (X Y : C.Ob) (U V : C.Cut) : C.Cut :=
@@ -29,8 +26,6 @@ inductive Colors : C.Ob → Set ℝ → Prop
   | one (s) : Colors 1 s
   | of_zero (h : (0 : C.Ob).Central) (s) : Colors 0 s
   | mul {X Y s} : Colors X s → Colors Y s → Colors (X*Y) s
-
-@[simp] theorem colors_one (s : Set ℝ) : Colors (1 : C.Ob) s := .one s
 
 @[simp] theorem colors_zero [C.Ab] [C.StrictZero] (s : Set ℝ) : Colors (0 : C.Ob) s :=
   .of_zero central_zero s
@@ -66,13 +61,5 @@ theorem Colors.apart (p : X.Colors s) (q : Y.Colors t) (h : Disjoint s t) :
   | one => exact apart_one _
   | of_zero e => exact (e X).symm
   | mul _ _ ihx ihy => exact (ihx h).mul_right (ihy h)
-
-theorem Colors.central (p : X.Colors ∅) : X.Central := by
-  generalize hs : (∅ : Set ℝ) = s at p
-  induction p with
-  | tag X hr => rw [←hs] at hr; cases hr
-  | one => exact central_one
-  | of_zero e => exact e
-  | mul _ _ ihx ihy => exact (ihx hs).mul (ihy hs)
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Ob

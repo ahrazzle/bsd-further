@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: whirr via Ukulele.
 
@@ -110,8 +111,6 @@ theorem mono (h : z.Transmits u X Y) {X' Y'} (s : X' ≤ X) (t : Y ≤ Y') :
 
 theorem shift (h : z.Transmits u X Y) (k) : z.Transmits u (X.shift k) (Y.shift k) :=
   ⟨h.soft,by rw [noise_shift,h.noise]⟩
-
-theorem zero : z.Transmits 0 X Y := ⟨soft_zero,z.noise_zero X Y⟩
 
 theorem one (e : X ≤ Y) : z.Transmits 1 X Y := (z.transmits_sound .one X Y).mpr (by simpa)
 

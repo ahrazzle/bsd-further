@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -26,13 +27,6 @@ lemma moment_kernel {f : V ⟶ₕ W} (p : f.Surjective) (X : V.Flag) :
   linarith [f.dim_inf_ker_add_image (X.cut t),
     f.dim_inf_ker_add_image ((0 : V.Flag).cut t)]
 
-lemma push_move {f : V ⟶ₕ W} (p : f.Surjective) (X : V.Flag)
-    {a : V.Aut} {b : W.Aut} (e : f.comp a.hom = b.hom.comp f) :
-    p.push (a • X) = b • p.push X := by
-  ext1; rw [Flag.smul_eq, Flag.smul_eq, p.cut_push, Iso.cut_move, Iso.cut_move, p.cut_push,
-    ← Hom.image_comp, e, Hom.image_comp]
-
-
 lemma Hears.push {T : C.Obj} {f : V ⟶ₕ W} {X : V.Flag} {Y : W.Flag}
     (h : Hears g X f Y)
     {l : V ⟶ₕ U} {r : W ⟶ₕ T} {f' : U ⟶ₕ T}
@@ -49,14 +43,5 @@ lemma Book.push {b : Board S V} {c : Board S W}
   have : Legal X := h.reg
   ⟨by legal, fun r => (h.fits r).map _,
     fun _ _ _ hm hf => (h.hears hm hf).push p p (e _ hm)⟩
-
-lemma Hears.split {X : V.Flag} {Y : W.Flag} {f : V ⟶ₕ W} {l : W ⟶ₕ V}
-    (h : Hears g X f Y) (k : Hears g Y l X)
-    (p : f.Surjective) (e : f.comp l = Hom.id _) :
-    g.Tiny ((p.push X).d₁ Y) := by
-  have a := k.trans (via (p.via_push X))
-  unfold Hears at a; rw [e, Flag.leak_id] at a
-  rw [Flag.d₁, p.over_push_eq]
-  rtrop only [a,h]
 
 end OAI.NumberTheory.RankCircuits.Collision

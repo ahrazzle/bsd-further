@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Place
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -27,7 +28,6 @@ def val (x : K) : ℝ := Real.log ‖C.v.2 x‖ / C.h
 
 def Pay (x : K) (b : ℝ) : Prop := x ≠ 0 → C.val x ≤ b
 
-@[simp] lemma val_zero : C.val 0 = 0 := by simp [val]
 @[simp] lemma val_one : C.val 1 = 0 := by simp [val]
 @[simp] lemma val_neg (x : K) : C.val (-x) = C.val x := by simp [val]
 lemma norm_pos {x : K} (hx : x ≠ 0) : 0 < ‖C.v.2 x‖ := norm_pos_iff.mpr ((map_ne_zero _).mpr hx)
@@ -161,7 +161,6 @@ lemma Fits.trans (h : C.Fits x y) (g : C.Fits y z) : C.Fits x z := by
 lemma Fits.shift (h : C.Fits x y) (r : ℝ) : C.Fits (x.shift r) (y.shift r) :=
   fun i j => (h i j).mono (by change _ ≤ y.wt i + r - (x.wt j + r); linarith)
 
-lemma Same.symm (h : C.Same x y) : C.Same y x := ⟨h.2,h.1⟩
 lemma Same.trans (h : C.Same x y) (g : C.Same y z) : C.Same x z :=
   ⟨h.1.trans g.1, g.2.trans h.2⟩
 

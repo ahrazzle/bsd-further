@@ -255,11 +255,6 @@ theorem eval_tuple [Testable I] {f : ∀ i, A ⇾ₕ W i} {i : I}
   simp; rfl
 
 
-theorem eval_block [Testable I] {f : ∀ i, W i ⇾ₕ Z i} {i : I}
-    (hW : Legal W := by legal) (hZ : Legal Z := by legal) (hf : Legal f := by legal) :
-    (eval Z i).comp (block f) = (f i).comp (eval W i) := by
-  exact eval_tuple hZ (show Legal (fun i => (f i).comp (eval W i)) from by legal)
-
 @[legal] theorem legal_single : Legal (fun (I : NSA.Obj) [Testable I] => @single I) := by legal
 
 theorem eval_single_self [Testable I] {i : I} (hW : Legal W := by legal) :

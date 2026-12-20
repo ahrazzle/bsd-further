@@ -42,9 +42,6 @@ theorem symm : t.symm.Stows M L :=
 theorem smul (b : g.R) : t.Stows (b • L) (b • M) :=
   ⟨h.toCarries.smul b,fun a p => (h.inflate a p).smul b⟩
 
-theorem add {L' M'} (k : t.Stows L' M') : t.Stows (L+L') (M+M') :=
-  ⟨h.toCarries.add k.toCarries,fun a p => (h.inflate a p).add (k.inflate a p)⟩
-
 /-- Lower bounds shuttle exactly despite nonzero ticket prices.
 Try the competitor at each smaller price. -/
 theorem return_trip (w : Weights) {X : Pin → V.Pt} {Y : Pin → W.Pt} {c : Pin → g.R}
@@ -58,13 +55,6 @@ theorem return_trip (w : Weights) {X : Pin → V.Pt} {Y : Pin → W.Pt} {c : Pin
   cash [low ((t.inflate a p).ship x)]
 
 variable [A.BoxCompact] [B.BoxCompact]
-
-/-- Paid-ticket prox value identity. -/
-theorem paid (w : Weights) {X : Pin → V.Pt} {Y : Pin → W.Pt} {c : Pin → g.R}
-    (inps : ∀ i, t.Ticket (X i) (Y i) (c i)) :
-    L (L.prox w X) + fid w X (L.prox w X) = M (M.prox w Y) + fid w Y (M.prox w Y) :=
-  le_antisymm (h.symm.return_trip w (fun i => (inps i).flip) (L.prox_le w X) _)
-    (h.return_trip w inps (M.prox_le w Y) _)
 
 end Stows
 end OAI.NumberTheory.RankCircuits.Arena.Tube

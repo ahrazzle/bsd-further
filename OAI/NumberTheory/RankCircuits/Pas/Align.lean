@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Pack.Ramp
@@ -135,13 +136,3 @@ end Board.Tuned
 
 variable {x : HP S (HFin m)} {p : HP S A} {k : A ⟶ᵢ fixed ℤ}
 
-omit [HIdx S] in
-lemma Ready.get (hm : Vol m) (hx : hpOrth x p) (hk : Loads k) :
-    Ready x (icomp k (hpGet p)) :=
-  ⟨hm, by intro s; rw [icomp_apply]; exact hk _, hx.get.map k⟩
-
-lemma Board.Tuned.route_move_get [HIdx A] {b : Board S V} {d : Dial S V}
-    (hd : b.Tuned d) (hm : Vol m) (hx : hpOrth x p) (hk : Loads k) :
-    Route (b.focus p) (b.move d x (icomp k (hpGet p)))
-      (fun i => b.move d x (iconst S (k i))) := by
-  simpa only [atPort_put] using hd.route_move (.get hm hx hk) hx

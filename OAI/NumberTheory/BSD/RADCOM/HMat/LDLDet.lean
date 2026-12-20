@@ -82,11 +82,6 @@ theorem gdet_ldlMat (h : 0 ≤ A) : (A.ldlMat Finset.univ).gdet = 1 := by
     rw [ldlMat_apply, ite_eq_left (Finset.mem_univ i)]
     exact ldlRow_of_lt h (on_univ A) (Finset.mem_univ i) (lt_of_le_of_ne hj (Ne.symm hij))
 
-theorem det_ldl (h : 0 ≤ A) : A.det = ∏ i, A.ldlD Finset.univ i := by
-  conv => lhs; rw [← pull_ldlMat_univ h]
-  rw [det_pull_square, gdet_ldlMat h, one_pow, mul_one, det_diag]
-  simp_rw [abs_of_nonneg (ldlD_nonneg h _ _)]
-
 theorem posDef_iff_ldl (h : 0 ≤ A) : A.PosDef ↔ ∀ i, 0 < A.ldlD Finset.univ i := by
   simpa using posDefOn_iff_ldl h (on_univ A)
 
@@ -122,36 +117,11 @@ theorem detP_mono [Finite ι] : Monotone (detP (ι := ι)) := by
   rw [detP_of_not_posDef ha]
   exact detP_nonneg _
 
-theorem det_mono [Finite ι] (ha : 0 ≤ A) (h : A ≤ B) : A.det ≤ B.det := by
-  rw [← detP_of_nonneg ha, ← detP_of_nonneg (ha.trans h)]
-  exact detP_mono h
-
-theorem det_le_prod_diagonal [Fintype ι] (ha : 0 ≤ A) :
-    A.det ≤ ∏ i, A.diagonal i := by
-  let : LinearOrder ι := IsWellOrder.linearOrder WellOrderingRel
-  rw [det_ldl ha]
-  exact Finset.prod_le_prod₀ (fun i _ => ldlD_nonneg ha _ i)
-    (fun i _ => diagonal_mono (peelSet_le ha _) i)
-
-theorem detP_block_le [Finite ι] [Finite κ] (A : HMat ι) (X : QMat ι κ) (C : HMat κ) :
-    (A.block X C).detP ≤ A.detP * C.detP := by
-  rw [detP_block]
-  by_cases ha : A.PosDef
-  · exact mul_le_mul_of_nonneg_left (detP_mono (sub_le_self _ (pull_nonneg ha.inv.nonneg _)))
-      (detP_nonneg _)
-  rw [detP_of_not_posDef ha, zero_mul, zero_mul]
-
 end HMat
 
 namespace QMat
 
 variable {ι κ γ : Type}
-
-theorem vol_hcat_le [Finite κ] [Finite γ] (X : QMat ι κ) (Y : QMat ι γ) :
-    (X.hcat Y).vol ≤ X.vol * Y.vol := by
-  simp only [← detP_sq]
-  rw [show (X.hcat Y).sq = X.sq.block (X.adj * Y) Y.sq by hmat]
-  exact HMat.detP_block_le ..
 
 end QMat
 end OAI.NumberTheory.BSD.RADCOM

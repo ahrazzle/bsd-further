@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Printer
@@ -31,10 +32,6 @@ def ctrl {A B : Rows I} (p : ∀ i, A i → (B i ≃ B i)) : (A.prod B).Gate (A.
 /-- Sparse full record at zero and `v`, with score `s`. -/
 @[instance_reducible] def record (K R : Type) [Field K] [Finite R] (v : Plane) (s : ℝ) : Gen K R :=
   ((Gen.wire K R 0).append (OAI.NumberTheory.ExtendedRiemannHypothesis.View.atom v _)).shift s
-
-/-- Ordinary leg at zero records the row index wherever coefficient nonzero. -/
-def Shows {K R : Type} [Field K] (g : Gen K R) : Prop :=
-  ∀ a b x y, g.T a x ≠ 0 → g.T b y ≠ 0 → g.view.rel 0 x y → a = b
 
 namespace Printer
 

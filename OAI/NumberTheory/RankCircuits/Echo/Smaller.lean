@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Echo.Proportion
 
@@ -24,8 +25,6 @@ omit [IsStrictOrderedRing K] in
 theorem of_le (h : x ≤ y) : x ⪯ₒ[e] y := .inl h
 
 theorem trans (h : x ⪯ₒ[e] y) (i : y ⪯ₒ[e] z) : x ⪯ₒ[e] z := by xtrop
-
-theorem weaken (h : x ⪯ₒ[e] y) (i : e ≼ f) : x ⪯ₒ[f] y := by xtrop
 
 theorem add (h : x ⪯ₒ[e] y) (i : u ⪯ₒ[e] v) : x + u ⪯ₒ[e] y + v := by xtrop
 

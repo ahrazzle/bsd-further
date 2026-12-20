@@ -30,9 +30,6 @@ namespace Soft
 lemma mono (h : Soft S r x) (le : r ≤ t) : Soft S t x :=
   fun _ p a ↦ (h p a).trans le
 
-lemma restrict {T} (h : Soft S r x) (sub : T ⊆ S) : Soft T r x :=
-  fun _ p ↦ h (sub p)
-
 lemma map (h : Soft S r x) (f : K →+* L) : Soft S r (f x) :=
   fun _ p a ↦ h p (a.comp f)
 
@@ -45,9 +42,6 @@ lemma add (hx : Soft S r x) (hy : Soft S r y) : Soft S r (x+y) :=
 
 lemma neg (hx : Soft S r x) : Soft S r (-x) :=
   fun _ p a ↦ by simpa using hx p a
-
-lemma sub (hx : Soft S r x) (hy : Soft S r y) : Soft S r (x-y) := by
-  rw [sub_eq_add_neg]; exact hx.add hy.neg
 
 lemma sum {ι} {s : Finset ι} {f : ι → K} (hr : 0 ≤ r) (h : ∀ i ∈ s, Soft S r (f i)) :
     Soft S r (∑ i ∈ s, f i) :=

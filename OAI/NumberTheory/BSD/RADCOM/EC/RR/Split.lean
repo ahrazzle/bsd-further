@@ -54,22 +54,6 @@ lemma piLift_ne (f : Y ⟶ X j) (g : Y ⟶ piRest X j) (y : Y R)
     piDrop X j (piLift X j f g y) = g y :=
   funext fun i => piLift_ne _ _ _ _ _ i.property
 
-/-- Split off one axis of a product. -/
-def piSplit : pi X ≅ (X j).prod (piRest X j) where
-  hom := (proj X j).pair (piDrop X j)
-  inv := piLift X j (fst ..) (snd ..)
-  hom_inv_id := Hom.ext _ _ fun _ => pi_ext X j (piLift_same ..) (piDrop_piLift ..)
-  inv_hom_id := Hom.ext _ _ fun _ => Prod.ext (piLift_same ..) (piDrop_piLift ..)
-
-@[simp] lemma piSplit_apply (x : pi X R) :
-    (piSplit X j).hom x = (x j,piDrop X j x) := rfl
-
-@[simp] lemma piSplit_inv_same (x : (X j).prod (piRest X j) R) :
-    (piSplit X j).inv x j = x.1 := piLift_same X j (fst ..) (snd ..) x
-
-@[simp] lemma piDrop_piSplit_inv (x : (X j).prod (piRest X j) R) :
-    piDrop X j ((piSplit X j).inv x) = x.2 := piDrop_piLift X j (fst ..) (snd ..) x
-
 variable (f : piRest X j ⟶ X j)
 
 /-- Insert the value of f at coordinate j. -/

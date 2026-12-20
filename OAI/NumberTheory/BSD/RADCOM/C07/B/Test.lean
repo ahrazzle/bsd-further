@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Const
@@ -31,9 +32,6 @@ end Sheet.Ob
 namespace Cones.Loom
 
 variable {W : Coh} (l : Loom W Λ)
-
-abbrev horizontal (Z : Finset ℕ) (g : ℕ → Λ) (e : ℝ) : W.G.Cut :=
-  (W.η.ob l.Z).horizontal l.packZ Z g e
 
 abbrev horizontalTest (Z : Finset ℕ) (M : W.G.Ob) (s : Finset ι)
     (τ : ι → ℕ → Λ) (K : ι → W.G.Cut) (e : ℝ) : W.G.Cut :=

@@ -71,13 +71,6 @@ theorem sigma_diag (s' : C.Stack ι) (t' : ∀ i, C.Stack (J i))
       s.diag s' fun i => (t i).diag (t' i) fun j => f ⟨i,j⟩ :=
   Arr.ext rfl rfl fun x => by simp only [diag_apply, sigma_pack, sigma_pr, comp_apply]
 
-theorem sigma_ext {s' : C.Stack ι} (h' : ∀ i, s'.part i = (t i).total)
-    (eq : s.sigma t h = s'.sigma t h') : s = s' := by
-  have ht : s.total = s'.total := by simpa using congrArg Stack.total eq
-  refine s.ext_inc s' (by rw [funext h, funext h']) ht (funext fun i => ?_)
-  refine (t i).inc_ext (X := s.total) (by wt) (by wt) fun j => ?_
-  simpa only [sigma_inc] using congrArg (fun r => r.inc ⟨i,j⟩) eq
-
 end
 
 section
@@ -107,19 +100,6 @@ theorem prod_box (U : (ι × κ) → C.Cut) :
     (s.prod t h).box U = s.box fun i => (t i).box fun j => U ⟨i,j⟩ :=
   eq_of_forall_ge_iff fun W => by
     simp only [box_le_iff, map_box_le_iff, prod_inc, Prod.forall]
-
-theorem prod_diag (s' : C.Stack ι) (t' : ι → C.Stack κ)
-    (h' : ∀ i, s'.part i = (t' i).total) (f : (ι × κ) → C.Arr) :
-    (s.prod t h).diag (s'.prod t' h') f =
-      s.diag s' fun i => (t i).diag (t' i) fun j => f ⟨i,j⟩ :=
-  Arr.ext rfl rfl fun x => by simp only [diag_apply, prod_pack, prod_pr, comp_apply]
-
-theorem prod_ext {s' : C.Stack ι} (h' : ∀ i, s'.part i = (t i).total)
-    (eq : s.prod t h = s'.prod t h') : s = s' := by
-  have ht : s.total = s'.total := by simpa using congrArg Stack.total eq
-  refine s.ext_inc s' (by rw [funext h, funext h']) ht (funext fun i => ?_)
-  refine (t i).inc_ext (X := s.total) (by wt) (by wt) fun j => ?_
-  simpa only [prod_inc] using congrArg (fun r => r.inc ⟨i,j⟩) eq
 
 end
 

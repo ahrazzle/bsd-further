@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Split
@@ -172,21 +173,6 @@ namespace Square
 variable [Finite J] {P' R' Q' : Pins J} {t : PinSplit P R Q} {t' : PinSplit P' R' Q'}
     {e : PinEmb P P'} {f : PinEmb Q Q'} (p : t.Square t' e f)
 include p
-
-theorem split : Split t'.left.pin (t.right.pin.trans f.pin) := by
-  constructor
-  · intro j i
-    change _ ≠ f.pin (t.right.pin i)
-    rw [p.full_pin_right]
-    exact t'.pin.disj _ _
-  · intro k
-    rcases t'.pin.cover k with hk | ⟨i',rfl⟩
-    · exact .inl hk
-    obtain ⟨i,rfl⟩ := p.surj i'
-    exact .inr ⟨i,p.full_pin_right i⟩
-
-theorem free_iff : e.Free ↔ f.Free :=
-  t.free_iff_install t'.left p.left_full.symm p.split
 
 end Square
 end PinSplit

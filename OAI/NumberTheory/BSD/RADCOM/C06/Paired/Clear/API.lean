@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Clear.Defs
 
@@ -32,16 +33,6 @@ lemma AlmostCheap.congr (h : AlmostCheap L r A X) (e : X =ᶠ[L] Y) :
   rwa [← ei]
 
 namespace Cheap
-
-lemma congr (h : Cheap L r A X) (e : X =ᶠ[L] Y) :
-    Cheap L r A Y where
-  reg := by
-    filter_upwards [h.reg,e] with i x ei
-    rwa [← ei]
-  tends := by
-    apply h.tends.congr'
-    filter_upwards [e] with i ei
-    rw [ei]
 
 lemma almost (h : Cheap L r A X) : AlmostCheap L r A X :=
   fun _ he => ⟨_, h, .of_forall fun _ => by simpa using he.le⟩
@@ -120,10 +111,6 @@ private lemma both (f : W.G.Cut → W.G.Cut → W.G.Cut)
   apply le_trans (div_le_div_of_nonneg_right (lip ..) p.le)
   rw [add_div]
   exact (add_le_add l m).trans (add_halves ε).le
-
-lemma inf (x : AlmostCheap L r A X) (y : AlmostCheap L r A Y) (a : Floor L r A) :
-    AlmostCheap L r A (fun i => X i ⊓ Y i) :=
-  both (· ⊓ ·) dist_inf_le Cheap.inf x y a
 
 lemma sup (x : AlmostCheap L r A X) (y : AlmostCheap L r A Y) (a : Floor L r A) :
     AlmostCheap L r A (fun i => X i ⊔ Y i) :=

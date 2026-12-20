@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Mill.Meets
@@ -152,10 +153,6 @@ theorem det_le_d (U) : z.det U ≤ z.a.d U := by
   apply mul_nonneg z.M_pos.le
   focus_sum; intro i
   exact mul_nonneg (Good.r_cost i).1 (B.leak_nn ..)
-
-@[simp] theorem det_bot : z.det ⊥ = 0 := by
-  simp [det, leak, avg]
-
 
 private theorem ref_fee {U} (u : z.a.Cheap U) (low : z.a.d U ≺ₐ[z.b] z.p) (i : z.I) :
     avg (fun j => z.T * z.a.pen (z.edge i j) (z.refCut i) U)

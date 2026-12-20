@@ -51,12 +51,6 @@ lemma hull_split {r : Mom ι} (m : r ∈ (hull k l).cone) :
   obtain ⟨t,t0,x,⟨p,p0,q0⟩,rfl⟩ := m
   exact ⟨_,Sector.smul t0 p0,_,Sector.smul t0 q0,by rw [←smul_add,add_sub_cancel]⟩
 
-lemma hull_le {n : Sector ι} (m : k ≤ n) (j : l ≤ n) :
-    hull k l ≤ n := by
-  intro x mx
-  obtain ⟨p,h,q,g,e⟩ := hull_split ((Sector.dir_mem_cone x).mpr mx)
-  exact (Sector.dir_mem_cone _).mp (e ▸ Sector.add (Sector.cone_mono m h) (Sector.cone_mono j g))
-
 lemma side_cone {f : Face ι} (m : k.carrier ⊆ side f) {p : Mom ι} (hp : p ∈ k.cone) :
     f p ≤ 0 := by
   obtain ⟨t,t0,x,h,rfl⟩ := hp

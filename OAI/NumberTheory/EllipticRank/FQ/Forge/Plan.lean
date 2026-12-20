@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.IndexLaw
 public import OAI.NumberTheory.EllipticRank.FQ.Forge.Motor
@@ -68,9 +69,6 @@ theorem rep (U : L.model.Zone a) : ∃ E, U = L.zone E :=
   L.motor.rep_zone U
 
 variable (E : Plan a)
-
-theorem length_eq :
-    (L.zone E).dim = L.cost (E.full (seeAll a)) - L.cost E.g := rfl
 
 @[simp] theorem zone_map (f : z.sig.Arr a b) :
     L.zone (E.map f) = (L.zone E).image f :=

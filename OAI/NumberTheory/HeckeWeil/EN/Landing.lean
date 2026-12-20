@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Launch
 public import OAI.NumberTheory.HeckeWeil.EN.CorePith
@@ -174,9 +175,6 @@ lemma good (A) : GoodHeight ν L.R (L.h (A := A)) where
 
 lemma val_part (n) (x : L.X (A ×ₑ B)) :
     L.xx.val (L.tail.part n x) = L.flips.part n A B ▷ᵍ L.xx.val x := rfl
-
-lemma val_partY (v n) (x : L.Y v (A ×ₑ B)) :
-    (L.yy v).val ((L.tailY v).part n x) = L.flips.part n A B ▷ᵍ (L.yy v).val x := rfl
 
 /-- Optimization in the **ambient** geometry stays in the fitted region. -/
 lemma optim (w : P → ℝ) (hw : 0 ≤ w) (hw' : w ≤ ν)

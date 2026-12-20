@@ -50,9 +50,6 @@ def Reads (p : Pencil T) (x : X → Z) (u : X → ℂ) : Prop :=
 
 variable {p q : Pencil T}
 
-theorem Reads.pullback (h : p.Reads x u) (r : Y → X) :
-    p.Reads (x ∘ r) (u ∘ r) := fun _ => h _
-
 theorem Reads.lift (h : p.Reads x u) {y} (e : ∀ i, pr (y i) = pr (x i)) :
     p.Reads y u := by
   intro i

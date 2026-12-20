@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Axis.Interpolate
 public import OAI.NumberTheory.RankCircuits.Pas.Mahler.Bounds
@@ -16,15 +17,6 @@ lemma zHeight_nonneg (P : Matrix S S ℤ) : 0 ≤ zHeight P := rowHt_nonneg _
 
 section
 variable [Finite S] (P Q : Matrix S S ℤ)
-
-lemma zHeight_neg : zHeight (-P) = zHeight P := by
-  have e : icast ℚ (-P) = - icast ℚ P := by ext; simp [icast_apply]
-  rw [zHeight,e,rowHt_neg,zHeight]
-
-lemma zHeight_add : zHeight (P+Q) ≤ max (zHeight P) (zHeight Q) + 1 := by
-  have e : icast ℚ (P+Q) = icast ℚ P + icast ℚ Q := by ext; simp [icast_apply]
-  rw [zHeight,e]
-  exact rowHt_add ..
 
 lemma zHeight_zero : zHeight (0 : Matrix S S ℤ) = 0 := by
   have e : icast ℚ (0 : Matrix S S ℤ) = 0 := by ext; simp [icast_apply]

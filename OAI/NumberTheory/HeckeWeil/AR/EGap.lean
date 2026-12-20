@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Extended
@@ -28,9 +29,6 @@ lemma eGap_anti_right (x : X) {y z : X} (h : y ≤ z) : eGap x z ≤ eGap x y :=
   rw [← eGap_inf x, ← eGap_inf x y, eGap_chain (inf_le_inf le_rfl h) inf_le_left]
   exact le_self_add
 
-lemma eGap_mono {x y z w : X} (hx : x ≤ y) (hz : w ≤ z) : eGap x z ≤ eGap y w :=
-  (eGap_mono_left hx z).trans (eGap_anti_right y hz)
-
 lemma eGap_triangle (x y z : X) : eGap x z ≤ eGap x y + eGap y z := by
   calc
     _ ≤ eGap x (x ⊓ y ⊓ z) := eGap_anti_right _ inf_le_right
@@ -54,15 +52,7 @@ lemma eD1_comm (x y : X) : eD1 x y = eD1 y x := add_comm ..
 
 @[simp] lemma eD1_self (x : X) : eD1 x x = 0 := by simp [eD1]
 
-@[simp] lemma eD1_zero {x y : X} : eD1 x y = 0 ↔ x = y := by
-  simp [eD1, eGap_zero, ← le_antisymm_iff]
-
 lemma eGap_le_eD1 (x y : X) : eGap x y ≤ eD1 x y := le_self_add
-
-lemma eD1_triangle (x y z : X) : eD1 x z ≤ eD1 x y + eD1 y z := by
-  unfold eD1
-  refine (add_le_add (eGap_triangle x y z) (eGap_triangle z y x)).trans ?_
-  exact le_of_eq (by ac_rfl)
 
 @[simp] lemma move_le_move_iff {x y : X} {s : ℝ} : move x s ≤ move y s ↔ x ≤ y := by
   rw [← eGap_zero, eGap_move, eGap_zero]

@@ -153,14 +153,6 @@ def Γmul (L M : Line X) : L.sects →ₗ[A] M.sects →ₗ[A] (L+M).sects where
 @[simp] lemma Γmul_val (s : L.sects) (t : M.sects) :
     (L.Γmul M s t).val = s.val * t.val := rfl
 
-def zeroEquiv (X : Space A) : (0 : Line X).sects ≃ₗ[A] X.Reg where
-  toFun s := ⟨s.val, mem_zero.mp s.property⟩
-  invFun s := ⟨s.val, mem_zero.mpr s.property⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
 variable (L)
 
 def Γeval {R} (x : X R) : L.sects →ₗ[A] R where
@@ -194,18 +186,6 @@ def Γiso (e : Y ≅ X) : L.sects ≃ₗ[A] (L.pull e.hom).sects where
     ((L.Γiso e).symm s).val = e.inv.comap s := rfl
 
 variable {L}
-
-def Γcongr (h : L = M) : L.sects ≃ₗ[A] M.sects where
-  toFun s := ⟨s.val, h ▸ s.property⟩
-  invFun s := ⟨s.val, h.symm ▸ s.property⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-@[simp] lemma Γcongr_val (h : L = M) (s : L.sects) : (Γcongr h s).val = s.val := rfl
-
-@[simp] lemma Γcongr_symm (h : L = M) : (Γcongr h).symm = Γcongr h.symm := rfl
 
 end Line
 

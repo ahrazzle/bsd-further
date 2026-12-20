@@ -23,9 +23,6 @@ theorem arr_surjT [F.Full] {g : D.Arr} (t : g :ₒ F.ob X ⟶ F.ob Y) :
 theorem arr_liftArrT [F.Full] {g} (t : g :ₒ F.ob X ⟶ F.ob Y) : F.arr (F.liftArr X Y g) = g :=
   F.arr_liftArr (F.dom_all _) (F.dom_all _) t
 
-theorem liftArr_arrT [F.Faithful] (s : f :ₒ X ⟶ Y) : F.liftArr X Y (F.arr f) = f :=
-  F.liftArr_arr (F.dom_all _) (F.dom_all _) s
-
 variable [F.PP]
 
 theorem cut_liftCutT [F.CutSurj] {W} (w : W ≤ (F.ob X).full) : F.cut (F.liftCut X W) = W :=

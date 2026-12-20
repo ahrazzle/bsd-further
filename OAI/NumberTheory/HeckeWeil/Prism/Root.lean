@@ -113,9 +113,6 @@ lemma bill_mul (r : Y → Pair Site) (x : Bell P (MvPolynomial Y A)) (y : Bell P
 
 lemma bill_mono : Monotone (bill (P := P) (A := A) r) := via_mono _
 
-lemma bill_cash (x : Bell P (MvPolynomial Y A)) (c : ℝ) :
-    bill r (x * cash c) = bill r x * cash c := via_cash ..
-
 lemma bill_trunks (x : Bell P (MvPolynomial Y A)) :
     bill r x = via (trunks K A r) x := by
   cases x
@@ -141,10 +138,6 @@ lemma bill_one : (bill r 1 : Bell P A) = 1 := by
     exact ⟨(), of_not_not fun e => h (by rw [coeff_one, ite_eq_right e])⟩
   · exact fun _ => AddMonoidAlgebra.coeff_one_zero
   · exact fun _ _ => show coeffFee r 0 = 0 by simp [coeffFee]
-
-lemma bill_include (x : Bell P A) :
-    bill r (x.send (includeC K A Y)) = x := by
-  simpa [bill_one] using bill_mul r 1 x
 
 lemma bill_map (x : Bell P (MvPolynomial Y A)) (f : A →ₐ[K] B) :
     bill r (x.send (mapAlgHom f)) = (bill r x).send f := by
@@ -219,9 +212,6 @@ def Rides (a : ℝ → Pair Site) : Prop :=
 
 lemma Rides.segment (a b : Pair Site) : Rides (fun t => (1 - t) • a + t • b) := by
   intro t; simp
-
-lemma Rides.const (a : Pair Site) : Rides (fun _ => a) := by
-  intro t; simp [← add_smul]
 
 lemma Rides.site {a} (h : Rides a) (t) :
     (a t).site = Stops.run t ((a 0).site, (a 1).site) := congrArg Pair.site (h _)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: station trial signatures. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Guards
@@ -143,7 +144,6 @@ theorem priceB_le {A : z.branch} (h : z.OkB A) : z.priceB A ≤ z.htB A := by
   exact (h i).clear.mono <| le_ciSup (Set.finite_range (fun i => rowHt (A i))).bddAbove i
 
 @[simp] theorem vert_apply (A : z.mat) (σ) : z.vert A σ = A := by standardize; rfl
-@[simp] theorem atPrime_apply (p) (A : z.branch) (v) : z.atPrime p A v = A := by standardize; rfl
 
 @[simp] theorem okB_vert (A : z.mat) : z.OkB (z.vert A) ↔ z.OK A := by
   standardize; simp

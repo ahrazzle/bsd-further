@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.MapDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Wt
@@ -17,8 +18,6 @@ attribute [wt] host_slice mid_slice obj_slice
 
 @[wt] theorem sliceDom_iff : F.SliceDom s ↔ F.Dom s.host ∧ F.Dom s.mid ∧ F.Dom s.obj := by
   constructor <;> exact fun ⟨a,b,c⟩ => ⟨a,b,c⟩
-
-@[simp] theorem sliceDom [F.Total] (s : C.Slice) : F.SliceDom s := by wt
 
 theorem slice_whole (h : F.Dom X) : F.slice X.whole = (F.ob X).whole := by
   unfold Ob.whole slice
@@ -146,17 +145,6 @@ theorem slice_plus [F.StrictAdd] (hs : s.Valid) (ht : t.Valid)
   · rwₒ [i_slice,i_plus,i_plus,i_slice,i_slice,arr_plus]
   · rwₒ [p_slice,p_plus,p_plus,p_slice,p_slice,arr_plus]
 
-theorem over_addator (hs : s.Valid) (ht : t.Valid)
-    (ds : F.SliceDom s) (dt : F.SliceDom t)
-    (vst : (F.slice (s ⊞ t)).Valid) (vs : (F.slice s).Valid) (vt : (F.slice t).Valid) :
-    Over (F.slice (s ⊞ t)) (F.slice s ⊞ F.slice t)
-      (F.addator s.host t.host) (F.addator s.obj t.obj) := by
-  refine ⟨vst, vs.plus vt, by wt, by wt, F.addator s.mid t.mid, by wt, ?_,?_⟩
-  · rwₒ [i_slice,i_plus,i_plus,i_slice,i_slice,
-      ← hs.i.tgt,← ht.i.tgt, addator_plus,hs.i.src,ht.i.src]
-  · rwₒ [p_slice,p_plus,p_plus,p_slice,p_slice,
-      ← hs.p.tgt,← ht.p.tgt, addator_plus,hs.p.src,ht.p.src]
-
 section
 variable [F.Total] [F.PP] [C.Ab] [D.Ab]
 
@@ -174,18 +162,6 @@ theorem slice_quotSlice [F.StrictQuot] (hu : U ≤ X.full) :
   have et := congrArg Arr.tgt e
   rw [tgt_arr,Ob.tgt_proj,Ob.tgt_proj] at et
   exact Slice.ext rfl rfl et (F.arr_id (by wt)) e
-
-theorem slice_slice [F.StrictSub] [F.StrictQuot] (hu : U ≤ X.full) (hv : V ≤ X.full) :
-    F.slice (X.slice U V) = (F.ob X).slice (F.cut U) (F.cut V) := by
-  have e := StrictSub.incl (F := F) X V (by wt) (by wt) hv
-  have es := congrArg Arr.src e
-  rw [src_arr,Ob.src_incl,Ob.src_incl] at es
-  have e' : F.arr (X.cls U V) = (F.ob X).cls (F.cut U) (F.cut V) := by
-    rwₒ [Ob.cls, StrictQuot.proj, es, cut_comap, e]
-    rfl
-  have et := congrArg Arr.tgt e'
-  rw [tgt_arr,Ob.tgt_cls,Ob.tgt_cls] at et
-  exact Slice.ext rfl es et e e'
 
 end
 end Map

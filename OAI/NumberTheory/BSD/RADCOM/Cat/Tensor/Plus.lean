@@ -201,9 +201,6 @@ theorem ker_mul_pair (s : f.src = g.src) (h : C.Arr) :
   rwₒ [← (mono_mulPlus h.tgt f.tgt g.tgt).ker_comp,
        mulPlus_pair, ker_pair]
 
-@[simp] theorem plusMul_one (X Y : C.Ob) :
-    plusMul X Y 1 = (X ⊞ Y).id := by simp [plusMul,id_one]
-
 @[simp] theorem one_mulPlus (X Y : C.Ob) :
     mulPlus 1 X Y = (X ⊞ Y).id := by simp [mulPlus,id_one]
 

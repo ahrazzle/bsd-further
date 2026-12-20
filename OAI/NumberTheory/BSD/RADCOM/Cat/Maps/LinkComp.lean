@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 
@@ -63,10 +64,6 @@ theorem comp_cut [F.PP] [G.PP] (U : C.Cut) :
   rwₒ [cut_eq m, Link.cut, iso_comp, map_comp, src_comp, Map.comp_cut,
     ← G.cut_map]
   rfl
-
-theorem comp_cmp (h' : l'.tgt = m'.src) (s : l.src = l'.src) :
-    (m.comp l).cmp (m'.comp l') = m.arr m' (l.cmp l') := by
-  rwₒ [← arr_id_cmp _ _ (src_comp h).symm, comp_arr, arr_id_cmp]
 
 end
 
@@ -170,14 +167,8 @@ theorem arr (p' : l'.Seq m' n') (t : f :ₒ l.src ⟶ l'.src) :
     n.arr n' f = m.arr m' (l.arr l' f) := by
   rw [← p.comp, ← p'.comp, comp_arr p.mid p'.mid t]
 
-theorem cmp (p' : l'.Seq m' n') (s : l.src = l'.src) :
-    n.cmp n' = m.arr m' (l.cmp l') := by
-  rw [← p.comp, ← p'.comp, comp_cmp p.mid p'.mid s]
-
 theorem cut [F.PP] [G.PP] (U : C.Cut) :
     n.cut U = m.cut (l.cut U) := by rw [← p.comp, comp_cut p.mid]
-
-theorem uniq (p' : l.Seq m n') : n = n' := p.comp.symm.trans p'.comp
 
 theorem uniq_right (p' : l.Seq m' n) : m = m' := by
   apply ext (p.mid.symm.trans p'.mid)
@@ -186,29 +177,9 @@ theorem uniq_right (p' : l.Seq m' n) : m = m' := by
   exact i.epi.cancel (by rw [Map.tgt_arr, tgt_iso, p.mid, src_iso])
     (by rw [Map.tgt_arr, tgt_iso, p'.mid, src_iso]) (p.iso.symm.trans p'.iso)
 
-theorem uniq_left [G.Faithful] (p' : l'.Seq m n) : l = l' := by
-  have h := p.src.symm.trans p'.src
-  apply ext h
-  have d := dom_comp p.mid
-  have d' := dom_comp p'.mid
-  have k := p.mid
-  have k' := p'.mid
-  apply Faithful.inj (F := G) (by wt) (by wt) (by wt)
-  exact m.isIso.mono.cancel (by wt) (by wt) (p.iso.symm.trans p'.iso)
-
 theorem plus (p' : l'.Seq m' n') : (l ⊞ l').Seq (m ⊞ m') (n ⊞ n') := by
   refine ⟨by rw [tgt_plus, src_plus, p.mid, p'.mid], ?_⟩
   rw [comp_plus p.mid p'.mid, p.comp, p'.comp]
-
-theorem sub [F.PP] [G.PP] [C.Reg] [D.Reg] [E.Reg]
-    (d : (G.comp F).Dom (l.src.sub U)) :
-    (l.sub U).Seq (m.sub (l.cut U)) (n.sub U) :=
-  ⟨mid_sub p.mid d, by rw [← comp_sub p.mid d, p.comp]⟩
-
-theorem quot [F.PP] [G.PP] [C.Coker] [D.Coker] [E.Coker]
-    (d : (G.comp F).Dom (l.src.quot U)) :
-    (l.quot U).Seq (m.quot (l.cut U)) (n.quot U) :=
-  ⟨mid_quot p.mid d, by rw [← comp_quot p.mid d, p.comp]⟩
 
 variable [C.Tensor] [D.Tensor] [E.Tensor]
 
@@ -251,18 +222,6 @@ theorem seq_factor (h : n.src = l.src) : l.Seq (n.factor l) n := by
 @[wt] theorem tgt_factor (h : n.src = l.src) : (n.factor l).tgt = n.tgt :=
   (seq_factor h).tgt.symm
 
-theorem Seq.factor (p : l.Seq m n) : n.factor l = m :=
-  (seq_factor p.src).uniq_right p
-
 end Link
-
-theorem comp_link {X : C.Ob} (d : (G.comp F).Dom X) :
-    (G.comp F).link X = (G.link (F.ob X)).comp (F.link X) := by
-  apply Link.ext (by wt)
-  rwₒ [iso_link, Link.iso_comp, iso_link, iso_link, arr_id, comp_ob, id_comp]
-
-theorem seq_link {X : C.Ob} (d : (G.comp F).Dom X) :
-    (F.link X).Seq (G.link (F.ob X)) ((G.comp F).link X) :=
-  ⟨by wt, (comp_link d).symm⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map

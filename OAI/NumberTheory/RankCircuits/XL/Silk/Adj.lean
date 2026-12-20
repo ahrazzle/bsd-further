@@ -35,9 +35,6 @@ lemma adj_induction {p : F → Prop} (zero : p 0)
   rintro a _ h ⟨n,rfl⟩
   exact base a h n
 
-lemma adj_eq_mul (M : Span F) (x : F) : adj M x = M * adj 1 x := by
-  simp [adj]
-
 lemma adj_mul (M N : Span F) (x : F) : adj M x * adj N x = adj (M * N) x := by
   let H := hull (Set.range fun k : ℕ => x ^ k)
   have b : Box H := by
@@ -51,9 +48,6 @@ lemma adj_mul (M N : Span F) (x : F) : adj M x * adj N x = adj (M * N) x := by
 lemma Over.adj (h : Over R M) (x : F) : Over (adj R x) (adj M x) := by
   rw [Over, adj_mul]
   exact adj_mono h _
-
-lemma Pocket.adj (h : Pocket R M) (x : F) : Pocket (adj R x) (adj M x) :=
-  ⟨h.over.adj _, adj_mono h.le _⟩
 
 lemma Box.box_adj (r : Box R) (x : F) : Box (adj R x) :=
   ⟨r.one.trans (le_adj _ _), r.over.adj _⟩
@@ -119,12 +113,6 @@ lemma FG.adj (h : FG R M) (r : Box R) (x : F) : FG (adj R x) (adj M x) := by
   rw [(h.over r).adj_eq_mul r x, mul_comm]
   exact h.extend r (r.box_adj x) (le_adj _ _)
 
-lemma Noeth.adj (h : Noeth R M) (r : Box R) (x : F) : Noeth (adj R x) (adj M x) := by
-  by_cases ne : M = 0
-  · rw [ne, adj_eq_mul 0, zero_mul]
-    exact .zero _
-  exact (r.noeth_adj (h.ring_of_nonzero r ne) x).of_fg (r.box_adj x) (h.fg.adj r x)
-
 lemma shift_adj (M : Span F) (x : F) : ⌜x⌝ * adj M x ≤ adj M x := by
   rw [mul_comm, ← Span.le_div, adj_le]
   intro a ha n
@@ -173,15 +161,6 @@ lemma mem_adj_inv (nx : x ≠ 0) (s : ⌜x⌝ * M ≤ M) :
     y ∈ adj M x⁻¹ ↔ ∃ n : ℕ, x ^ n * y ∈ M := by
   rw [mem_adj_twist (inv_ne_zero nx) (by simpa)]
   exact exists_congr fun n => by silk [inv_pow x n]
-
-def powSet (x : F) : Set F := Set.range fun n : ℕ => x ^ n
-
-lemma Box.powSet (r : Box R) (nx : x ≠ 0) (hx : x ∈ R) : Denom R (powSet x) where
-  box := r
-  le := by rintro _ ⟨n,rfl⟩; exact r.pow_mem hx n
-  one := ⟨0,pow_zero x⟩
-  mul := by rintro _ _ ⟨m,rfl⟩ ⟨n,rfl⟩; exact ⟨m+n,pow_add ..⟩
-  ne := by rintro _ ⟨n,rfl⟩; exact pow_ne_zero n nx
 
 lemma FG.twist (r : Box R) (nx : x ≠ 0) (h : FG R M)
     (n : Over (Silk.adj R x⁻¹) N) (le : M ≤ Silk.adj N x) :

@@ -18,51 +18,10 @@ lemma _root_.Finset.SupIndep.loc_sup (h : s.SupIndep U) (hl : ℓ.Local (s.sup U
     ℓ (s.sup U) = ∑ i ∈ s, ℓ (U i) :=
   h.val_below ℓ le_rfl ℓ.zero (fun _ _ a b => ℓ.val (hl.of_le a) (hl.of_le b))
 
-lemma _root_.Finset.SupIndep.loc_gap_sup (h : s.SupIndep U)
-    (hl : ℓ.Local (s.sup U))
-    (ha : ∀ i ∈ s, A i ≤ U i) (hb : ∀ i ∈ s, B i ≤ U i) :
-    ℓ.gap (s.sup A) (s.sup B) = ∑ i ∈ s, ℓ.gap (A i) (B i) := by
-  have hab : ∀ i ∈ s, A i ⊓ B i ≤ U i :=
-    fun i hi => inf_le_left.trans (ha i hi)
-  unfold LocLen.gap
-  rw [h.sup_inf_sup ha hb, (h.mono ha).loc_sup ℓ (hl.of_le (Finset.sup_mono_fun ha)),
-    (h.mono hab).loc_sup ℓ (hl.of_le (Finset.sup_mono_fun hab)),
-    Finset.sum_sub_distrib]
-
-lemma _root_.Finset.SupIndep.loc_d1_sup (h : s.SupIndep U)
-    (hl : ℓ.Local (s.sup U))
-    (ha : ∀ i ∈ s, A i ≤ U i) (hb : ∀ i ∈ s, B i ≤ U i) :
-    ℓ.d1 (s.sup A) (s.sup B) = ∑ i ∈ s, ℓ.d1 (A i) (B i) := by
-  unfold LocLen.d1
-  rw [h.loc_gap_sup ℓ hl ha hb, h.loc_gap_sup ℓ hl hb ha, Finset.sum_add_distrib]
-
 namespace Direct
 variable [Fintype ι] {X : C.Ob}
 
-lemma loc_sup (h : Direct X U)
-    (hl : ℓ.Local X.full) (ha : ∀ i, A i ≤ U i) :
-    ℓ (univ.sup A) = ∑ i, ℓ (A i) :=
-  (h.indep_sub ha).loc_sup ℓ (hl.of_le (Finset.sup_le fun i _ => (ha i).trans (h.le i)))
-
-lemma loc_gap_sup (h : Direct X U)
-    (hl : ℓ.Local X.full) (ha : ∀ i, A i ≤ U i) (hb : ∀ i, B i ≤ U i) :
-    ℓ.gap (univ.sup A) (univ.sup B) = ∑ i, ℓ.gap (A i) (B i) :=
-  h.indep.loc_gap_sup ℓ (hl.of_le h.sup_eq.le) (fun i _ => ha i) (fun i _ => hb i)
-
-lemma loc_d1_sup (h : Direct X U)
-    (hl : ℓ.Local X.full) (ha : ∀ i, A i ≤ U i) (hb : ∀ i, B i ≤ U i) :
-    ℓ.d1 (univ.sup A) (univ.sup B) = ∑ i, ℓ.d1 (A i) (B i) :=
-  h.indep.loc_d1_sup ℓ (hl.of_le h.sup_eq.le) (fun i _ => ha i) (fun i _ => hb i)
-
 variable [ℓ.Strict]
-
-lemma of_indep_loc (hl : ℓ.Local X.full) (hi : univ.SupIndep U)
-    (ht : ∀ i, U i ≤ X.full) (hr : ℓ.obj X ≤ ∑ i, ℓ (U i)) : Direct X U := by
-  refine ⟨hi, ?_⟩
-  have hb := Finset.sup_le (s:=univ) (fun i _ => ht i)
-  rw [← hi.loc_sup ℓ (hl.of_le hb)] at hr
-  by_contra ne
-  exact (LocLen.Strict.strict hl (hb.lt_of_ne ne)).not_ge hr
 
 end Direct
 end OAI.NumberTheory.BSD.RADCOM.Sheet

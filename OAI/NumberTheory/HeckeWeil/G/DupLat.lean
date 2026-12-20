@@ -158,25 +158,6 @@ lemma inject_law : (inject W).Law where
   sup {A} x y := (rep_inject _ A).eq ((rep_inject x A).sup (rep_inject y A)) (Lat.sup_ten ..)
   shift {A} x s := (rep_inject _ A).eq ((rep_inject x A).shift s) (Lat.shift_ten ..)
 
-omit [Lat W] [Rich F] in
-private lemma cancel_tape (T : F) {x y : W A}
-    (h : x ⊗ᵍ W.o T = y ⊗ᵍ W.o T) : x = y := (isometry_ten_r _).injective h
-
-lemma lift_law {W' : Web F} [Lat W'] [Idempotent W'] {e : Emb W W'} (g : e.Law) :
-    (lift e).Law where
-  inf a b := by
-    obtain ⟨T, x, y, h, i⟩ := two a b
-    apply cancel_tape T
-    erw [← (h.inf i).lift, Lat.inf_ten, ← h.lift, ← i.lift, g.inf]
-  sup a b := by
-    obtain ⟨T, x, y, h, i⟩ := two a b
-    apply cancel_tape T
-    erw [← (h.sup i).lift, Lat.sup_ten, ← h.lift, ← i.lift, g.sup]
-  shift a s := by
-    obtain ⟨T, x, h⟩ := one a
-    apply cancel_tape T
-    erw [← (h.shift s).lift, Lat.shift_ten, ← h.lift, g.shift]
-
 lemma rep_anchor (s) :
     Rep (anchor s : W (A ▣ T)) (anchor s) :=
   rep_zero.shift s

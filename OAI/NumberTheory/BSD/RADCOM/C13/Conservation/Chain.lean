@@ -60,9 +60,6 @@ theorem cap_initial (hX : Lex F X) (hb : b ∈ F.dom) : cap p X 0 b = X b :=
 theorem cap_final (X : HMat ℕ → W.G.Cut) (hb : b ∈ F.dom) : cap p X n b = ⊥ := by
   rw [cap,h.final hb,bot_inf_eq]
 
-theorem nonneg (hb : b ∈ F.dom) (k : ℕ) : 0 ≤ cellLen p k b :=
-  sub_nonneg.mpr (len_mono (h.step k hb))
-
 theorem sum_len (hb : b ∈ F.dom) :
     ∑ k ∈ Finset.range n, cellLen p k b = len (F.gen.full b) := by
   unfold cellLen

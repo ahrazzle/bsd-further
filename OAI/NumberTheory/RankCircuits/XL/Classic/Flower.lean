@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Bud
 import OAI.NumberTheory.RankCircuits.XL.Classic.Score
@@ -28,13 +29,6 @@ theorem Bud.level (h : Bud p N t) {k : ℕ} (d : N ∣ M * p.val^k) : Bud p M t 
   refine ⟨k + e, h.level ?_⟩
   rw [pow_add, ← mul_assoc]
   exact mul_dvd_mul_right d _
-
-theorem Bud.step (h : Bud p N t) (r k : ℕ) :
-    ∃ e, k ≤ e ∧ Step p (N * p.val^e) r t := by
-  obtain ⟨e,h⟩ := h r
-  refine ⟨e+k, Nat.le_add_left .., h.level ?_⟩
-  rw [pow_add, ← mul_assoc]
-  exact dvd_mul_right ..
 
 theorem Atlas.StrongAt.step {A : Atlas} (h : A.StrongAt N)
     (ht : ∀ᶠ q in cofinite, t q = A.trace q) (r : ℕ) :

@@ -127,8 +127,6 @@ def Tight (t : Finset (V K)) (J : D K) (x : K) : Prop :=
 
 namespace Tight
 
-lemma mono (h : Tight t J x) (s : u ⊆ t) : Tight u J x := fun v hv ↦ h v (s hv)
-
 lemma mul (hx : Tight t I x) (hy : Tight t J y) : Tight t (I+J) (x*y) :=
   fun v hv ↦ (hx v hv).mul (hy v hv)
 

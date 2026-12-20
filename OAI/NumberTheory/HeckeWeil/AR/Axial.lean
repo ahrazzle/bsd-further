@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Shift
@@ -56,10 +57,6 @@ lemma size_anchor (t : ℝ) :
 lemma abs_len_sub (x y : X) :
     |len x - len y| ≤ Real.sqrt (rate X) * dist x y := by
   simpa [size_anchor] using abs_pair_sub_right (anchor 1) x y
-
-lemma abs_len_le (x : X) :
-    |len x| ≤ Real.sqrt (rate X) * size x := by
-  simpa [dist_origin] using abs_len_sub x 0
 
 lemma axialLen_lipschitz :
     LipschitzWith ⟨_, Real.sqrt_nonneg (rate X)⟩ (len : X → ℝ) :=

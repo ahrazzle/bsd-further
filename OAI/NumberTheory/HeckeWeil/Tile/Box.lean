@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Data.ZMod.ValMinAbs
 public import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.Basic
@@ -109,9 +110,6 @@ def read (a : Box K n) : 𝓞 K :=
 lemma read_inj : Function.Injective (read : Box K n → _) :=
   (show Function.LeftInverse (code K n) read from code_read).injective
 
-@[simp] lemma read_zero : read (0 : Box K n) = 0 := by
-  apply (coord K).injective; ext i; simp [ZMod.valMinAbs_zero]
-
 variable [NeZero n]
 
 lemma log_card_box : log (Nat.card (Box K n)) = absDeg K * log n := by
@@ -134,13 +132,6 @@ lemma read_code (x : 𝓞 K) (h : ∀ i, |(coord K x i : ℝ)| < n / 2) :
   · exact_mod_cast show -(n : ℝ) < coord K x i * 2 by linarith [(abs_lt.mp (h i)).1]
   · exact_mod_cast show (coord K x i : ℝ) * 2 ≤ n by linarith [(abs_lt.mp (h i)).2]
 
-lemma read_code_up [NeZero m] (h : n ≤ m) (a : Box K n) :
-    read (code K m (read a)) = read a := by
-  rcases h.eq_or_lt with rfl | lt
-  · rw [code_read]
-  · exact read_code _ fun i =>
-      (coord_read_le a i).trans_lt (by gcongr)
-
 omit [NeZero n] in
 lemma code_ker {x : 𝓞 K} (h : code K n x = 0) :
     ∃ y, x = n • y := by
@@ -149,38 +140,5 @@ lemma code_ker {x : 𝓞 K} (h : code K n x = 0) :
   refine ⟨(coord K).symm z, (coord K).injective ?_⟩
   rw [map_nsmul, AddEquiv.apply_symm_apply]
   ext i; rw [Pi.smul_apply, nsmul_eq_mul, hz i]
-
-/-- Decoding additive up to a carry in a side-independent alphabet. -/
-lemma carry (a b : Box K n) :
-    ∃ c : Box K 4, read (a + b) - read a - read b = n • read c := by
-  obtain ⟨y, hy⟩ := code_ker (x := read (a + b) - read a - read b) (n := n) (by simp)
-  refine ⟨code K 4 y, ?_⟩
-  rw [read_code y, hy]
-  intro i
-  apply lt_of_mul_lt_mul_left _ (by positivity : (0 : ℝ) ≤ n)
-  rw [← abs_of_nonneg (Nat.cast_nonneg (α := ℝ) n), ← abs_mul,
-    abs_of_nonneg (Nat.cast_nonneg (α := ℝ) n), ← Int.cast_natCast, ← Int.cast_mul,
-    ← nsmul_eq_mul, ← Pi.smul_apply, ← map_nsmul, ← hy]
-  simp only [map_sub, Pi.sub_apply, Int.cast_sub, Int.cast_natCast]
-  refine (abs_sub _ _).trans_lt ((add_le_add
-    ((abs_sub _ _).trans (add_le_add (coord_read_le _ _) (coord_read_le _ _)))
-      (coord_read_le _ _)).trans_lt ?_)
-  push_cast
-  linarith [show (0 : ℝ) < n by exact_mod_cast NeZero.pos n]
-
-omit [NeZero n] in
-/-- Read cyclic quotients exactly for suitable sides. -/
-lemma quotient (f : 𝓞 K →+ ZMod m) (h : m ∣ n) :
-    ∃ r : Box K n →+ ZMod m, (∀ x, r (code K n x) = f x) ∧ (∀ a, f (read a) = r a) := by
-  have hker : (code K n).ker ≤ f.ker := by
-    intro x hx
-    obtain ⟨y, rfl⟩ := code_ker hx
-    change f _ = 0
-    rw [map_nsmul, nsmul_eq_mul, (CharP.cast_eq_zero_iff _ m _).mpr h, zero_mul]
-  have H := (code K n).liftOfRightInverse_comp read code_read ⟨f, hker⟩
-  refine ⟨(code K n).liftOfRightInverse read code_read ⟨f, hker⟩, DFunLike.congr_fun H, ?_⟩
-  intro a
-  simpa only [AddMonoidHom.coe_comp, Function.comp_apply, code_read] using
-    (DFunLike.congr_fun H (read a)).symm
 
 end OAI.NumberTheory.HeckeWeil.Tile

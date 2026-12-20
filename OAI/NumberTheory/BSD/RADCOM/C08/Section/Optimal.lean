@@ -40,11 +40,6 @@ lemma code_PHi_Icc (t : ℝ) :
   simpa using (Optimal.ends ha hb hab (hp.reindex (Fintype.equivFin ι).symm)
     (fun _ => hc _) t).1
 
-lemma code_PLo_Icc (t : ℝ) :
-    Φ.Code A (((W.D A).restrict (· ∈ Icc a b)).PLo p t) := by
-  simpa using (Optimal.ends ha hb hab (hp.reindex (Fintype.equivFin ι).symm)
-    (fun _ => hc _) t).2
-
 end
 
 section
@@ -54,10 +49,6 @@ include hb hp hc
 lemma code_PHi_le (t : ℝ) :
     Φ.Code A (((W.D A).restrict (· ≤ b)).PHi p t) := by
   simpa using (hb.neutral.code_bot Φ).code_PHi_Icc hb bot_le hp hc t
-
-lemma code_PLo_le (t : ℝ) :
-    Φ.Code A (((W.D A).restrict (· ≤ b)).PLo p t) := by
-  simpa using (hb.neutral.code_bot Φ).code_PLo_Icc hb bot_le hp hc t
 
 end
 end CoreAction.Code
@@ -69,9 +60,6 @@ include h hp hc
 
 lemma code_PHi (t : ℝ) : Φ.Code A ((W.D A).PHi p t) := by
   simpa only [Coh.restrict_le_full] using (h.code_full Φ).code_PHi_le hp hc t
-
-lemma code_PLo (t : ℝ) : Φ.Code A ((W.D A).PLo p t) := by
-  simpa only [Coh.restrict_le_full] using (h.code_full Φ).code_PLo_le hp hc t
 
 end Coh.Neutral
 
@@ -114,15 +102,6 @@ lemma tr_greatest (xp : P x) (yq : Q y) (gx : ∀ v, P v → v ≤ x) (gy : ∀ 
   have l := (t.core.tr_le_tr hx.core z).mpr (gx _ ((tr _ t).mp q))
   rwa [hy.core.tr_inv_tr] at l
 
-lemma tr_least (xp : P x) (yq : Q y) (gx : ∀ v, P v → x ≤ v) (gy : ∀ v, Q v → y ≤ v)
-    (tr : ∀ v, Φ.Code A v → (Q (Φ.tr A v z) ↔ P v)) :
-    Φ.tr A x z = y := by
-  refine le_antisymm ?_ (gy _ ((tr _ hx).mpr xp))
-  have t := hy.tr z⁻¹
-  have q : Q (Φ.tr A (Φ.tr A y z⁻¹) z) := (hy.core.tr_inv_tr z).symm ▸ yq
-  have l := (hx.core.tr_le_tr t.core z).mpr (gx _ ((tr _ t).mp q))
-  rwa [hy.core.tr_inv_tr] at l
-
 end
 
 variable {Φ : CoreAction W G} [Φ.Optimal]
@@ -146,65 +125,13 @@ lemma tr_PHi_Icc (z : Z G) (t : ℝ) :
     (fun _ => d₁.le_PHi hp) (fun _ => d₂.le_PHi hz)
     (fun _ hv => ha.popt_tr_Icc hb hab hp hc hv z t)
 
-lemma tr_PLo_Icc (z : Z G) (t : ℝ) :
-    Φ.tr A (((W.D A).restrict (· ∈ Icc a b)).PLo p t) z =
-      ((W.D A).restrict (· ∈ Icc (Φ.tr A a z) (Φ.tr A b z))).PLo
-        (Φ.trPens A p z) (z.R * t) := by
-  have l := (ha.core.tr_le_tr hb.core z).mpr hab
-  have hz := hp.tr Φ A z
-  have d := ha.bundle.good.closedLaw
-  have d₁ := d.restrict_Icc ⟨_, ha.reg, le_rfl, hab⟩
-  have d₂ := d.restrict_Icc ⟨_, (ha.tr z).reg, le_rfl, l⟩
-  exact tr_least (ha.code_PLo_Icc hb hab hp hc t)
-    ((ha.tr z).code_PLo_Icc (hb.tr z) l hz (fun i => (hc i).tr z) _)
-    (d₁.PLo_opt hp t) (d₂.PLo_opt hz _)
-    (fun _ => d₁.PLo_le hp) (fun _ => d₂.PLo_le hz)
-    (fun _ hv => ha.popt_tr_Icc hb hab hp hc hv z t)
-
 end
-
-lemma tr_PHi_le (hb : Φ.Code A b) (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
-    (z : Z G) (t : ℝ) :
-    Φ.tr A (((W.D A).restrict (· ≤ b)).PHi p t) z =
-      ((W.D A).restrict (· ≤ Φ.tr A b z)).PHi (Φ.trPens A p z) (z.R * t) := by
-  simpa [hb.neutral.tr_bot Φ] using
-    (hb.neutral.code_bot Φ).tr_PHi_Icc hb bot_le hp hc z t
-
-lemma tr_PLo_le (hb : Φ.Code A b) (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
-    (z : Z G) (t : ℝ) :
-    Φ.tr A (((W.D A).restrict (· ≤ b)).PLo p t) z =
-      ((W.D A).restrict (· ≤ Φ.tr A b z)).PLo (Φ.trPens A p z) (z.R * t) := by
-  simpa [hb.neutral.tr_bot Φ] using
-    (hb.neutral.code_bot Φ).tr_PLo_Icc hb bot_le hp hc z t
 
 section
 variable (ha : Φ.Code A a) (hb : Φ.Code A b) (hab : a ≤ b)
 include ha hb hab
 
-omit [W.Metric] in
-lemma code_hi_Icc (t : ℝ) : Φ.Code A (((W.D A).restrict (· ∈ Icc a b)).hi t) := by
-  simpa using ha.code_PHi_Icc hb hab Pens.empty_nonneg (by simp) (-t)
-
-lemma tr_hi_Icc (z : Z G) (t : ℝ) :
-    Φ.tr A (((W.D A).restrict (· ∈ Icc a b)).hi t) z =
-      ((W.D A).restrict (· ∈ Icc (Φ.tr A a z) (Φ.tr A b z))).hi (z.R * t) := by
-  simpa [Φ.trPens_empty] using ha.tr_PHi_Icc hb hab Pens.empty_nonneg (by simp) z (-t)
-
-omit [W.Metric] in
-lemma code_lo_Icc (t : ℝ) : Φ.Code A (((W.D A).restrict (· ∈ Icc a b)).lo t) := by
-  simpa using ha.code_PLo_Icc hb hab Pens.empty_nonneg (by simp) (-t)
-
 end
-
-omit [W.Metric] in
-lemma code_hi_le (hb : Φ.Code A b) (t : ℝ) :
-    Φ.Code A (((W.D A).restrict (· ≤ b)).hi t) := by
-  simpa using hb.code_PHi_le Pens.empty_nonneg (by simp) (-t)
-
-omit [W.Metric] in
-lemma code_lo_le (hb : Φ.Code A b) (t : ℝ) :
-    Φ.Code A (((W.D A).restrict (· ≤ b)).lo t) := by
-  simpa using hb.code_PLo_le Pens.empty_nonneg (by simp) (-t)
 
 end Code
 end CoreAction
@@ -213,16 +140,6 @@ namespace Coh.Neutral
 variable (Φ : CoreAction W G) [Φ.Optimal] (h : W.Neutral A)
   (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
 include h hp hc
-
-lemma tr_PHi (z : Z G) (t : ℝ) :
-    Φ.tr A ((W.D A).PHi p t) z = (W.D A).PHi (Φ.trPens A p z) (z.R * t) := by
-  simpa only [h.tr_full Φ,Coh.restrict_le_full] using
-    (h.code_full Φ).tr_PHi_le hp hc z t
-
-lemma tr_PLo (z : Z G) (t : ℝ) :
-    Φ.tr A ((W.D A).PLo p t) z = (W.D A).PLo (Φ.trPens A p z) (z.R * t) := by
-  simpa only [h.tr_full Φ,Coh.restrict_le_full] using
-    (h.code_full Φ).tr_PLo_le hp hc z t
 
 end Coh.Neutral
 end OAI.NumberTheory.BSD.RADCOM

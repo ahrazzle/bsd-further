@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.SelDefs
@@ -85,22 +86,6 @@ theorem tensorJoin_opMat :
   · apply Stack.compare_opMat <;> exact fun _ => rfl
   all_goals exact fun _ => rfl
 
-theorem tensorJoinRight_opMat :
-    X.tensorJoinRight Y ι' ⊚ (X.opMat M * Y.id) =
-      (X * Y).opMat (M.map (X.endRight Y)) ⊚ X.tensorJoinRight Y ι := by
-  unfold opMat
-  rw [tensorJoinRight_eq, tensorJoinRight_eq, ← Stack.tensorRight_opMat]
-  · apply Stack.compare_opMat <;> exact fun _ => rfl
-  all_goals exact fun _ => rfl
-
-theorem tensorJoinLeft_opMat :
-    X.tensorJoinLeft Y κ' ⊚ (X.id * Y.opMat N) =
-      (X * Y).opMat (N.map (Y.endLeft X)) ⊚ X.tensorJoinLeft Y κ := by
-  unfold opMat
-  rw [tensorJoinLeft_eq, tensorJoinLeft_eq, ← Stack.tensorLeft_opMat]
-  · apply Stack.compare_opMat <;> exact fun _ => rfl
-  all_goals exact fun _ => rfl
-
 omit [C.Tensor] in
 theorem cols_opMat {f : C.Arr} (hf : f :ₒ X ⟶ Y) (P : Matrix ι' ι Y.End)
     (h : ∀ i j, f ⊚ (M i j).arr = (P i j).arr ⊚ f) :
@@ -129,33 +114,6 @@ theorem tensorJoin_opMat_rows {Z : C.Ob} {f : C.Arr} (hf : f :ₒ X * Y ⟶ Z)
   exact h i j k
 
 variable (f : ι' → ι) (g : κ' → κ)
-
-theorem tensorJoin_sel :
-    X.tensorJoin Y ι' κ' ⊚ (X.sel f * Y.sel g) =
-      (X * Y).sel (Prod.map f g) ⊚ X.tensorJoin Y ι κ := by
-  apply ((X * Y).colsStack (ι' × κ')).pr_ext (X := X.cols ι * Y.cols κ) (by simp) (by simp)
-  rintro ⟨i,j⟩
-  rw [← comp_assoc, pr_tensorJoin, ← comp_mul_comp]
-  · rw [pr_sel, pr_sel, pr_sel_assoc, Prod.map_apply, pr_tensorJoin]
-  all_goals simp
-
-theorem tensorJoinRight_sel :
-    X.tensorJoinRight Y ι' ⊚ (X.sel f * Y.id) =
-      (X * Y).sel f ⊚ X.tensorJoinRight Y ι := by
-  apply ((X * Y).colsStack ι').pr_ext (X := X.cols ι * Y) (by simp) (by simp)
-  intro i
-  rw [← comp_assoc, pr_tensorJoinRight, ← comp_mul_id]
-  · rw [pr_sel, pr_sel_assoc, pr_tensorJoinRight]
-  · simp
-
-theorem tensorJoinLeft_sel :
-    X.tensorJoinLeft Y κ' ⊚ (X.id * Y.sel g) =
-      (X * Y).sel g ⊚ X.tensorJoinLeft Y κ := by
-  apply ((X * Y).colsStack κ').pr_ext (X := X * Y.cols κ) (by simp) (by simp)
-  intro i
-  rw [← comp_assoc, pr_tensorJoinLeft, ← id_mul_comp]
-  · rw [pr_sel, pr_sel_assoc, pr_tensorJoinLeft]
-  · simp
 
 end Ob
 end OAI.NumberTheory.BSD.RADCOM.Sheet

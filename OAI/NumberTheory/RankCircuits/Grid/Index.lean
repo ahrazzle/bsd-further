@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.NSA.Algebra
@@ -79,7 +80,5 @@ theorem legal_idxDec : Legal (@idxDec) := by
 theorem legal_idxMk : Legal (@HIdx.mk) := by
   legal_intro P I hI f hf d hd
   exact ⟨hf,hd⟩
-
-example : Legal (fun n => idxFin (I := HFin n)) := by legal
 
 end OAI.NumberTheory.RankCircuits.NSA

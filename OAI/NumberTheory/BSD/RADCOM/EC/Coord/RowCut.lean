@@ -85,15 +85,6 @@ lemma stackRows_apply [Zero R] (i : (a : ι) × Fin (k a)) (j : κ) :
 
 variable [NonUnitalNonAssocSemiring R] [Fintype κ]
 
-lemma stackRows_mulVec (x : κ → R) (i : (a : ι) × Fin (k a)) :
-    (stackRows k M).mulVec x i = (cutRows (k i.1) (M i.1)).mulVec x i.2 := rfl
-
-lemma stackRows_mulVec_zero_iff (x : κ → R) :
-    (stackRows k M).mulVec x = 0 ↔
-      ∀ i, (cutRows (k i) (M i)).mulVec x = 0 :=
-  ⟨fun h i => funext fun j => congrFun h ⟨i,j⟩,
-   fun h => funext fun i => congrFun (h i.1) i.2⟩
-
 lemma stackRows_mul (N : Matrix κ τ R) :
     stackRows k M * N = stackRows k (fun i => M i * N) := by
   ext i j

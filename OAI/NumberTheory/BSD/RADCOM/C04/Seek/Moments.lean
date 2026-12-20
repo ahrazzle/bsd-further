@@ -114,12 +114,6 @@ lemma integrable_pow :
 lemma moment_nonneg : 0 ≤ moment r s c u :=
   integral_nonneg fun _ => pow_nonneg (le_max_right ..) _
 
-omit [Fintype ι] in
-lemma score_le_one (hc : ∀ i ∈ s, 0 ≤ c i) (hu : 0 ≤ u)
-    {x} (hx : ∀ i, 0 ≤ x i) : score s c u x ≤ 1 :=
-  max_le ((sub_le_self _ (Finset.sum_nonneg fun i hi => mul_nonneg (hc i hi) (hx i))).trans
-    (sub_le_self _ hu)) zero_le_one
-
 lemma moment_congr {d : ι → ℝ} (h : ∀ i ∈ s, c i = d i) :
     moment r s c u = moment r s d u := by
   unfold moment score

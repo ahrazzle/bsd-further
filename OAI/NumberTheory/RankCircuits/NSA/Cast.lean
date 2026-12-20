@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: bounded-history NSA model. -/
 module
 public import Mathlib.Data.Rat.Cast.Order
@@ -180,9 +181,6 @@ local notation "X" => Obj.El ℚˢ
 @[simp, norm_cast] theorem hratCast_id (x : X) :
     (hratCast x : X) = x := by standardize; rfl
 
-@[simp] theorem hratCast_std [RatCast α] (x : ℚ) :
-    (hratCast (std x) : K) = ↑x := by standardize; rfl
-
 variable [Field α] [CharZero α]
 
 /-- Hyper Rat cast as ring hom. -/
@@ -270,19 +268,6 @@ end
 
 theorem hnat_lt {x y : ℕˢ} : x < y ↔ x + 1 ≤ y := by standardize; omega
 theorem hint_lt {x y : ℤˢ} : x < y ↔ x + 1 ≤ y := by standardize; omega
-
-theorem hnat_std {m : ℕˢ} {n : ℕ} (h : m ≤ n) : ∃ k : ℕ, m = ↑k := by
-  induction n with
-  | zero =>
-    refine ⟨0, ?_⟩
-    standardize with h
-    simpa using h
-  | succ n ih =>
-    rcases h.eq_or_lt with e|l
-    · exact ⟨_,e⟩
-    · apply ih
-      standardize with l
-      exact Nat.le_of_lt_succ l
 
 theorem std_lt_idx (n : ℕ) : std n < idx := by
   have t : atIndex (n < ·) idx :=

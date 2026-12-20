@@ -90,37 +90,9 @@ lemma span_smul (A : HMat ι) (s : Finset ι) (r : ℝ) (v : QRow ι) :
     A.span s (r • v) = A.span s v / r ^ 2 := by
   rw [span, span, QMat.adj_smul, QMat.mul_smul, quad_smul, mul_inv_rev, div_eq_mul_inv]
 
-lemma span_rat_smul (A : HMat ι) (s : Finset ι) (r : ℚ) (v : QRow ι) :
-    A.span s (r • v) = A.span s v / (r : ℝ) ^ 2 := by
-  rw [← Rat.cast_smul_eq_qsmul ℝ, span_smul]
-
 @[simp] lemma span_neg (A : HMat ι) (s : Finset ι) (v : QRow ι) :
     A.span s (-v) = A.span s v := by
   simpa using A.span_smul s (-1) v
-
-lemma _root_.OAI.NumberTheory.BSD.RADCOM.QMat.inv_smul [Finite ι] (r : ℝ) (A : QMat ι ι) :
-    (r • A)⁻¹ = r⁻¹ • A⁻¹ := by
-  by_cases hr : r = 0
-  · simp only [hr, inv_zero, zero_smul]
-    exact Ring.inverse_zero _
-  have he : r • A = (r • (1 : QMat ι ι)) * A := by simp
-  have hm : (r • (1 : QMat ι ι)) * (r⁻¹ • (1 : QMat ι ι)) = 1 := by
-    simp [smul_smul, hr]
-  have hd : ((r • (1 : QMat ι ι)) * A)⁻¹ = A⁻¹ * (r • (1 : QMat ι ι))⁻¹ :=
-    Ring.inverse_mul (.inl (QMat.isUnit_of_mul_eq_one hm))
-  rw [he, hd, QMat.inv_eq_of_mul_eq_one hm, QMat.mul_smul, QMat.mul_one]
-
-lemma inv_smul [Finite ι] (r : ℝ) (A : HMat ι) :
-    (r • A)⁻¹ = r⁻¹ • A⁻¹ := ext (QMat.inv_smul ..)
-
-lemma smul_span (r : ℝ) (A : HMat ι) (s : Finset ι) (v : QRow ι) :
-    (r • A).span s v = r * A.span s v := by
-  rw [span, span, smul_restr, inv_smul, smul_quad, mul_inv, inv_inv]
-
-lemma span_congr (h : A.restr s = B.restr s) (v : QRow ι) :
-    A.span s v = B.span s v := by
-  rw [span, span, h]
-
 
 lemma _root_.OAI.NumberTheory.BSD.RADCOM.QMat.pick_mul_unitCol {i : ι} (hi : i ∈ s) :
     QMat.pick s * QMat.unitCol i = QMat.unitCol (⟨i, hi⟩ : s) := by

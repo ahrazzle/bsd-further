@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oracle.Base
 public import OAI.NumberTheory.RankCircuits.NSA.RSum
@@ -108,23 +109,6 @@ theorem Reward.exists_max [Nonempty I] (hf : Reward f) : ∃ i, ∀ k, f k ≤ f
   obtain ⟨i,_,h⟩ := hf.exists_maxOn (fun _ => True) (by simp)
   exact ⟨i,fun k => h k trivial⟩
 
-/-- Arbitrarily many internal tasks for a Global family. -/
-theorem Global.maximize (hf : Global f) (p : J → I → Prop)
-    (ne : ∀ j, ∃ i, p j i)
-    (hp : IsPredicate (fun z : J ×ᵢ I => p (ifst z) (isnd z)) := by is_internal) :
-    ∃ g : J ⟶ᵢ I, ∀ j, p j (g j) ∧ ∀ i, p j i → f i ≤ f (g j) := by
-  obtain ⟨q,rfl⟩ := curry_pred hp
-  obtain ⟨r,hr⟩ := hf
-  have b (i : I) : r i ≤ horizonH := by trop only [hr i,G.below]
-  have pos : 0 < 1 / horizonH := by trop
-  obtain ⟨g,hg⟩ : ∃ g : J ⟶ᵢ I, ∀ j,
-      g j ∈ q j ∧ ∀ i ∈ q j, r i ≤ r (g j) + 1/horizonH := by
-    standardize with ne b pos
-    exact Classical.skolem.mp fun j =>
-      approx_exists _ r pos (ne j) ⟨_,fun i _ => b i⟩
-  refine ⟨g,fun j => ⟨(hg j).1,fun i hi => Scale.R.le_iff.mpr ?_⟩⟩
-  trop only [hr i, hr (g j), (hg j).2 i hi, G.below]
-
 variable {g : J → G.R}
 
 /-- Fiberwise maxima preserve Reward. -/
@@ -136,15 +120,5 @@ theorem Reward.of_max (hf : Reward f) (p : J → I → Prop)
   obtain ⟨q,rfl⟩ := curry_pred hp
   obtain ⟨S,m,o⟩ := hf
   exact of_menus S (fun j => pool m (q j)) (fun j => offers_pool o (le j) (eq j))
-
-theorem Global.of_max (hf : Global f) (p : J → I → Prop)
-    (le : ∀ j i, p j i → f i ≤ g j)
-    (eq : ∀ j, ∃ i, p j i ∧ f i = g j)
-    (hp : IsPredicate (fun z : J ×ᵢ I => p (ifst z) (isnd z)) := by is_internal) :
-    Global g := by
-  obtain ⟨s,h⟩ := hf.maximize p (fun j => (eq j).imp (fun _ => And.left)) hp
-  refine (hf.pull s).congr fun j => le_antisymm (le j _ (h j).1) ?_
-  obtain ⟨i,hi,e⟩ := eq j
-  exact e ▸ (h j).2 i hi
 
 end OAI.NumberTheory.RankCircuits.NSA

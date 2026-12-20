@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Order.Star.Real
@@ -200,9 +201,6 @@ def scale (r : ℝ) : SPD n :=
 theorem mat_scale (r : ℝ) : (p.scale r).mat = Real.exp r • p.mat := rfl
 
 @[simp] theorem scale_zero : p.scale 0 = p := SPD.ext (by simp [mat_scale])
-
-theorem scale_add (r s : ℝ) : p.scale (r+s) = (p.scale s).scale r :=
-  SPD.ext (by simp [mat_scale, Real.exp_add, mul_smul])
 
 end Scale
 

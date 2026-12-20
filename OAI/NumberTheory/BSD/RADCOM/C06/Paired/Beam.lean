@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
@@ -90,17 +91,6 @@ lemma blend_sub (d e f g) : blend d e (f - g) = blend d e f - blend d e g := by
 
 namespace Beam
 
-lemma congr (h : Beam s D f) (he : ∀ A ∈ D, f A = g A) : Beam s D g where
-  toUpper := h.toUpper
-  nonneg ha := by rw [← he _ ha]; exact h.nonneg ha
-  mid ha hd := by
-    have h1 := h.advance ha hd
-    rw [← he _ ha, ← he _ h1, ← he _ (h.advance h1 hd), h.mid ha hd]
-
-lemma restrict (h : Beam s D f) {D'} (hD : Upper s D') (hs : D' ⊆ D) :
-    Beam s D' f :=
-  ⟨hD, fun ha => h.nonneg (hs ha), fun ha => h.mid (hs ha)⟩
-
 lemma plus (hf : Beam s D f) (hg : Beam s D g) : Beam s D (f + g) where
   toUpper := hf.toUpper
   nonneg ha := add_nonneg (hf.nonneg ha) (hg.nonneg ha)
@@ -115,12 +105,6 @@ lemma sub (hf : Beam s D f) (hg : Beam s D g) (hle : ∀ A ∈ D, g A ≤ f A) :
   mid ha hd := by
     simp only [Pi.sub_apply]
     linarith only [hf.mid ha hd, hg.mid ha hd]
-
-lemma scale (h : Beam s D f) {c : ℝ} (hc : 0 ≤ c) :
-    Beam s D (fun A => c * f A) where
-  toUpper := h.toUpper
-  nonneg ha := mul_nonneg hc (h.nonneg ha)
-  mid ha hd := by rw [← mul_add, h.mid ha hd, mul_left_comm]
 
 lemma translate (h : Beam s D f) (he : Ray s e) : Beam s D (fun A => f (A + e)) where
   toUpper := h.toUpper

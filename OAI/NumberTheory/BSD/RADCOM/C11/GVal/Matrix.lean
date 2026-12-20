@@ -67,13 +67,6 @@ theorem realM_blocks (A : ι → Matrix κ κ ℤ) :
 
 variable [Semiring α]
 
-def blocksL : (ι → Matrix κ κ α) →ₗ[α] Matrix (ι × κ) (ι × κ) α where
-  toFun := blocks
-  map_add' _ _ := by ext p q; by_cases e : p.1 = q.1 <;> simp [e]
-  map_smul' _ _ := by ext p q; by_cases e : p.1 = q.1 <;> simp [e]
-
-@[simp] theorem blocksL_apply (A : ι → Matrix κ κ α) : blocksL A = blocks A := rfl
-
 variable [Fintype ι] [Fintype κ]
 
 theorem blocks_mulVec (A : ι → Matrix κ κ α) (u : ι × κ → α) (i j) :

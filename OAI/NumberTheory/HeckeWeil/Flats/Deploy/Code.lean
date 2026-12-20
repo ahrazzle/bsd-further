@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.Flats.Wire
+public import OAI.NumberTheory.HeckeWeil.Flats.Wire.Int
+public import OAI.NumberTheory.HeckeWeil.Flats.Wire.Derive
 
 /-! # A simple padded encoding into any sufficiently long code -/
 

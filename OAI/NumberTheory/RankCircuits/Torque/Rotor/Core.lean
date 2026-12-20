@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Prism.Warp
@@ -56,10 +57,6 @@ variable {S : Obj.{0}} {m : ℕˢ} (D : Rotor S m)
 @[internal] def encode : zMat S := ★(D.rail.encode)
 @[internal] def warp : zMat S := hpShift D.page D.gap
 
-lemma orth : hpOrth D.bit D.page := by standardize; exact D.rail.orth
-
-lemma gap_free : hpFree D.strip D.gap := by standardize; exact D.rail.stable
-
 lemma pos_natural : D.pos (natural S) = D.index := by
   standardize; exact Rail.pos_natural _
 
@@ -107,8 +104,6 @@ lemma affine : ★(D.rail.Affine D.k) := by
   standardize with l; exact l.2
 
 lemma m_pos : 0 < m := by have t := h.teeth; standardize with t; exact t.1
-lemma soften {v} (l : v ≤ t) : D.Valid v :=
-  ⟨h.1,h.2.1,le_trans (mul_le_mul_of_nonneg_right l (by trop)) h.slope,h.2.2.2⟩
 
 lemma w_load (s : D.Sized) : D.w ≼ₐ[pasFuel] 1 := by
   have e : D.w + 1 ≤ hexp D.w := by standardize; exact Real.add_one_le_exp _

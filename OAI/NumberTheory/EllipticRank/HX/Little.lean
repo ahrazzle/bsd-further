@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.HX.LittleSig
 public import OAI.NumberTheory.EllipticRank.HX.ActZ
@@ -49,8 +50,6 @@ attribute [local instance] Wire.bigger
 @[simp] theorem run_add (f g : Arr A B) :
     run h X (f+g) = run h X f + run h X g := by simp [run]
 
-@[simp] theorem run_neg (f : Arr A B) :
-    run h X (-f) = -(run h X f) := by simp [run]
 @[simp] theorem run_sub (f g : Arr A B) :
     run h X (f-g) = run h X f - run h X g := by simp [run]
 

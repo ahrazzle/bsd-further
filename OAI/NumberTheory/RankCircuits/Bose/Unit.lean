@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Device
@@ -44,9 +45,6 @@ variable (P)
 structure Scalar (D : Device S A) (c : EReal) : Prop where
   bill : ∀ R, Device.bill P R D = Device.bill P R (pure 1) + c
 
-lemma scalar_one : Scalar P (pure (1:A)) 0 :=
-  ⟨fun _ => (add_zero _).symm⟩
-
 lemma scalar_map (D : Device S K) :
     Scalar P (D.map (algebraMap K A)) (D.price P) := by
   refine ⟨fun R => ?_⟩
@@ -70,10 +68,6 @@ lemma Scalar.right (h : Scalar P D a) (R) (E : Device S A) :
 lemma Scalar.left (h : Scalar P D a) (R) (E : Device S A) :
     Device.bill P R (D.prod E) = Device.bill P R E + a := by
   rw [(prod_comm ..).test,h.right]
-
-lemma Scalar.prod (h : Scalar P D a) (i : Scalar P E b) :
-    Scalar P (D.prod E) (a+b) := by
-  exact ⟨fun _ => by rw [i.right,h.bill,add_assoc]⟩
 
 lemma Scalar.same (h : Scalar P D a) (i : Same P D E) : Scalar P E a :=
   ⟨fun _ => by rw [← i.test,h.bill]⟩

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.LinearAlgebra.Prod
@@ -91,10 +92,6 @@ namespace Map
 variable {A}
 variable {B : Cx.{u} S} {C : Cx.{u} T} {φ : R →+* S} {ψ : S →+* T}
 
-def id (A : Cx.{u} R) : A.Hom A where
-  f _ := LinearMap.id
-  commute _ := rfl
-
 def seq (a : A.Map φ B) (b : B.Map ψ C) : A.Map (ψ.comp φ) C where
   f n :=
     { toFun := fun x ↦ b.f n (a.f n x)
@@ -105,7 +102,6 @@ def seq (a : A.Map φ B) (b : B.Map ψ C) : A.Map (ψ.comp φ) C where
     rw [b.commute, a.commute]
     rfl
 
-@[simp] lemma id_f (n) (x : A.obj n) : (id A).f n x = x := rfl
 @[simp] lemma seq_f (a : A.Map φ B) (b : B.Map ψ C) (n) (x : A.obj n) :
     (a.seq b).f n x = b.f n (a.f n x) := rfl
 
@@ -132,23 +128,12 @@ def h (n : ℕ) : A.H n →ₛₗ[φ] B.H n :=
 lemma h_cl {n} (x : A.Z n) :
     a.h n (A.cl n x) = B.cl n (a.z n x) := rfl
 
-@[simp] lemma id_h (n) (x : A.H n) : (id A).h n x = x := by
-  obtain ⟨y,rfl⟩ := A.cl_surj _ x
-  rfl
-
 @[simp] lemma seq_h (b : B.Map ψ C) (n) (x : A.H n) :
     (a.seq b).h n x = b.h n (a.h n x) := by
   obtain ⟨y,rfl⟩ := A.cl_surj _ x
   rfl
 
 variable {a} {b c : A.Map φ B}
-
-lemma h_add {n}
-    (he : ∀ x, a.f n x = b.f n x + c.f n x) (x : A.H n) :
-    a.h n x = b.h n x + c.h n x := by
-  obtain ⟨y,rfl⟩ := A.cl_surj _ x
-  rw [h_cl,h_cl,h_cl,←map_add]
-  exact congrArg _ (Subtype.ext (he y))
 
 lemma h_smul {n} {r : S}
     (he : ∀ x, a.f n x = r • b.f n x) (x : A.H n) :
@@ -340,19 +325,6 @@ lemma inj_zero : Injective (i.h 0) := by
   rw [Map.h_cl,cl_zero_iff,Map.z_val] at hx
   rw [cl_zero_iff]
   exact E.inj _ (hx.trans (map_zero _).symm)
-
-lemma natural {A' B' C' : Cx.{u} S} {i' : A'.Hom B'} {p' : B'.Hom C'} (E' : SES i' p')
-    {φ : R →+* S} (f : A.Map φ A') (g : B.Map φ B') (h : C.Map φ C')
-    (hi : ∀ n a, g.f n (i.f _ a) = i'.f _ (f.f _ a))
-    (hp : ∀ n b, h.f n (p.f _ b) = p'.f _ (g.f _ b))
-    (z : C.H n) :
-    E'.delta n (h.h n z) = f.h _ (E.delta n z) := by
-  obtain ⟨c,rfl⟩ := C.cl_surj _ z
-  obtain ⟨b,a,hb,ha⟩ := E.exStepZ c
-  rw [E.delta_cl c b a hb ha,Map.h_cl,Map.h_cl]
-  apply E'.delta_cl _ (g.f _ b)
-  · rw [Map.z_val,←hb,hp]
-  · rw [Map.z_val,g.commute,←ha,hi]
 
 end SES
 

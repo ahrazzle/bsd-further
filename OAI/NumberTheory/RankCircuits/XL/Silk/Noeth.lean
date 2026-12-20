@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Fg
 
@@ -81,10 +82,6 @@ lemma joint (h : Noeth R M) (r : Box R) (o : Over R L) (n : Over R N)
     eq_of_le_of_inf_le_of_sup_le (by silk) cup (by silk [v (k+1)])
   exact ⟨k, (eq_of_le_of_inf_le_of_sup_le up cap (by silk)).ge⟩
 
-lemma weave (h : Noeth R M) (r : Box R) (o : Over R L) (n : Over R N)
-    (le : L ≤ N + M) (disj : L ⊓ N ≤ 0) : Noeth R L :=
-  h.joint r o n ((zero R).sub (by silk) disj) le
-
 lemma add (h : Noeth R M) (g : Noeth R N) (r : Box R) : Noeth R (M + N) :=
   g.joint r (by silk) h.over (h.sub (by silk) inf_le_right) le_rfl
 
@@ -111,13 +108,6 @@ lemma mul_via (h : Noeth R (M * S)) (g : FG S N) (r : Box R) : Noeth R (M * N) :
 lemma trans (h : Noeth R S) (g : FG S M) (r : Box R) : Noeth R M := by
   rw [← one_mul M]
   exact mul_via (by simpa) g r
-
-lemma mul (h : Noeth R M) (g : FG R N) (r : Box R) : Noeth R (M * N) :=
-  mul_via (by rwa [show M * R = M by silk]) g r
-
-lemma ring_of_nonzero (h : Noeth R M) (r : Box R) (ne : M ≠ 0) : Noeth R R := by
-  obtain ⟨x,hx,nx⟩ := SetLike.not_le_iff_exists.mp (by silk : ¬M ≤ 0)
-  exact (h.mul_atom x⁻¹).sub r.over (by silk)
 
 lemma den {s : Set F} (h : Noeth R M) (d : Denom R s) :
     Noeth (den R s) (den M s) := by

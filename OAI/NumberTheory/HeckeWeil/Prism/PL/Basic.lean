@@ -135,8 +135,6 @@ instance : DistribLattice (PL V) :=
   DFunLike.coe_injective.distribLattice DFunLike.coe Iff.rfl Iff.rfl
     (fun _ _ => rfl) (fun _ _ => rfl)
 
-lemma le_def : f ≤ g ↔ ∀ P, f P ≤ g P := Iff.rfl
-
 @[simp] lemma zero_apply : (0 : PL V) P = 0 := rfl
 
 @[simp] lemma add_apply : (f + g) P = f P + g P := rfl
@@ -188,9 +186,6 @@ variable {ι : Type*}
 @[simp] lemma sup'_apply (s : Finset ι) (hs : s.Nonempty) (f : ι → PL V) (P : V) :
     s.sup' hs f P = s.sup' hs (fun i => f i P) := map_finset_sup' (evalLat P) hs f
 
-@[simp] lemma inf'_apply (s : Finset ι) (hs : s.Nonempty) (f : ι → PL V) (P : V) :
-    s.inf' hs f P = s.inf' hs (fun i => f i P) := map_finset_inf' (evalLat P) hs f
-
 end
 
 /-- Constant profile. -/
@@ -213,41 +208,6 @@ lemma persist {f g : PL V} {p} (h : f p < g p) : ∀ᶠ x in 𝓝 p, f x < g x :
 instance : ContinuousMapClass (PL V) V ℝ where
   map_continuous := continuous
 
-/-- Lattice induction for (PL V) functions. -/
-@[elab_as_elim]
-lemma induction {motive : PL V → Prop} (f : PL V)
-    (pair : ∀ p : Pair V, motive p.pl)
-    (sup : ∀ f g, motive f → motive g → motive (f ⊔ g))
-    (inf : ∀ f g, motive f → motive g → motive (f ⊓ g)) : motive f := by
-  rcases f with ⟨f, h⟩
-  induction h with
-  | pair p => exact pair p
-  | sup _ _ h k => exact sup _ _ h k
-  | inf _ _ h k => exact inf _ _ h k
-
-/-- Precompose by a scalar map. -/
-def preScale (f : PL V) (t : ℝ) : PL V := ⟨fun P => f (t • P), by
-  induction f using PL.induction with
-  | pair p =>
-    convert IsPL.pair ⟨t • p.site, p.b⟩ using 1
-    ext; simp [Pair.apply_def, real_inner_smul_right, real_inner_smul_left]
-  | sup _ _ h k => exact h.sup k
-  | inf _ _ h k => exact h.inf k⟩
-
-@[simp] lemma preScale_apply : f.preScale c P = f (c • P) := rfl
-
-/-- Scale frequency units (keep slopes unchanged when `t > 0`). -/
-def rescale (f : PL V) (t : ℝ) : PL V := t⁻¹ • f.preScale t
-
-@[simp] lemma rescale_apply : f.rescale c P = f (c • P) / c :=
-  (div_eq_inv_mul ..).symm
-
-@[simp] lemma rescale_one : f.rescale 1 = f := by ext; simp
-
-/-- Homogeneous of degree 1 under scaling by nonnegative reals. -/
-def Homog (f : PL V) : Prop :=
-  ∀ (a : ℝ), 0 ≤ a → ∀ P, f (a • P) = a * f P
-
 instance : Inhabited (PL V) := ⟨0⟩
 
 end PL
@@ -255,18 +215,6 @@ end PL
 namespace Pair
 
 variable (p q : Pair V) (r : ℝ)
-
-lemma homog (h : p.b = 0) : p.pl.Homog := by
-  intro a _ P
-  simp [apply_def, h, real_inner_smul_right]
-
-@[simp] lemma pl_zero : (0 : Pair V).pl = 0 := by ext; simp
-
-lemma pl_add : (p + q).pl = p.pl + q.pl := by ext; simp
-
-lemma pl_sub : (p - q).pl = p.pl - q.pl := by ext; simp
-
-lemma pl_smul : (r • p).pl = r • p.pl := by ext; simp
 
 end Pair
 

@@ -20,11 +20,6 @@ open scoped Classical in
 /-- Coordinate form. -/
 def coord (y : Y) : Y → ℤ := Pi.single y 1
 
-omit [Fintype Y] in
-lemma coord_ne {x y : Y} (h : x ≠ y) : coord y x = 0 := by
-  classical
-  exact Pi.single_eq_of_ne h _
-
 lemma coord_unit : coord () = fun _ => 1 := by funext ⟨⟩; simp [coord]
 
 @[simp] lemma lin_coord (y : Y) (z : Y → D) : combo (coord y) z = z y := by

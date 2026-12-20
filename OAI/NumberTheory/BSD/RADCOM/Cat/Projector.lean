@@ -46,10 +46,6 @@ theorem On.rest_apply (hp : p :ₒ X ⟶ X) (x : C.El) :
 theorem On.sign_apply (hp : p :ₒ X ⟶ X) (x : C.El) :
     p.sign x = X.id x - (p x + p x) := by rwₒ [Arr.sign, hp.src, sub_apply, add_apply]
 
-theorem On.add_rest (hp : p :ₒ X ⟶ X) : p + p.rest = X.id :=
-  Arr.ext (by wt) (by wt) fun x => by
-    rwₒ [add_apply, hp.rest_apply, add_sub_cancel]
-
 theorem On.rest_rest (hp : p :ₒ X ⟶ X) : p.rest.rest = p :=
   Arr.ext (by wt) (by wt) fun x => by
     rw [hp.rest.rest_apply, hp.rest_apply, sub_sub_cancel]
@@ -118,9 +114,6 @@ theorem sup : p.im ⊔ p.ker = X.full := by
   rw [← hp.im_rest]
   intro x hx
   exact hp.split hx ▸ Cut.add_mem_sup (p.apply_mem_im x) (p.rest.apply_mem_im x)
-
-theorem exact_rest : Exact p p.rest := ⟨by wt, hp.ker_rest.symm⟩
-theorem rest_exact : Exact p.rest p := ⟨by wt, hp.im_rest⟩
 
 theorem eq_comp_iff (mid : f.src = X) :
     f ⊚ p = f ↔ p.ker ≤ f.ker := by
@@ -234,17 +227,6 @@ theorem comp (hq : q.ProjOn X V) (h : p.map V ≤ V) : (p ⊚ q).ProjOn X (U ⊓
 theorem comp_of_le (hq : q.ProjOn X V) (h : U ≤ V) : (p ⊚ q).ProjOn X U := by
   have t : p.map V ≤ V := (p.map_le_im V).trans (hp.im.le.trans h)
   simpa only [inf_eq_left.mpr h] using hp.comp hq t
-
-theorem sdiff (hq : q.ProjOn X V) (h : V ≤ U) (hqp : q ⊚ p = q) :
-    (p - q).ProjOn X (U ⊓ q.ker) := by
-  refine mk_of_el (by wt) ?_ ?_
-  · intro x
-    rwₒ [sub_apply]
-    have hu := U.sub_mem (hp.mem x) (h (hq.mem x))
-    refine ⟨hu, mem_ker.mpr ⟨hq.src.symm ▸ hp.le_full hu, ?_⟩⟩
-    rw [map_sub, hq.fix (hq.mem x), ← comp_apply, hqp, sub_self]
-  · intro x hx
-    rwₒ [sub_apply, hp.fix hx.1, (mem_ker.mp hx.2).2, sub_zero]
 
 theorem add (hq : q.ProjOn X V) (hpq : V ≤ p.ker) (hqp : U ≤ q.ker) :
     (p + q).ProjOn X (U ⊔ V) := by

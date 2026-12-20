@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Hot
@@ -61,7 +62,6 @@ lemma wind (h : K.Link L f) (u) : Across f (K.wind T u) (L.wind T u) := h.across
 
 lemma gun (h : K.Link L f) (k) : Across f (K.gun T k) (L.gun T k) := h.wind T _
 lemma mast (h : K.Link L f) (k) : Across f (K.mast T k) (L.mast T k) := h.wind T _
-lemma yaw (h : K.Link L f) (k) : Across f (K.yaw T k) (L.yaw T k) := h.wind T _
 
 variable {m : ℕˢ} (x : HP z.Spect (HFin m))
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Action.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
@@ -41,9 +42,6 @@ theorem assoc_arr (f : R.Arr) (g h : N.Arr) :
 theorem on_star (hf : f :ₒ X ⟶ X') (hg : g :ₒ Y ⟶ Y') :
     f ⋆[a] g :ₒ X ⋆[a] Y ⟶ X' ⋆[a] Y' := by wt
 
-theorem par_star (hf : f.Par f') (hg : g.Par g') :
-    (f ⋆[a] g).Par (f' ⋆[a] g') := by wt
-
 theorem id_star (X : R.Ob) (Y : N.Ob) :
     (X ⋆[a] Y).id = X.id ⋆[a] Y.id := by
   refine a.ext_arr (by wt) ?_
@@ -58,30 +56,6 @@ theorem star_eq_comp (f : R.Arr) (g : N.Arr) :
     f ⋆[a] g = f ⋆[a] g.tgt.id ⊚ f.src.id ⋆[a] g := by
   rwₒ [← comp_star_comp, comp_id, id_comp]
 
-theorem star_eq_comp' (f : R.Arr) (g : N.Arr) :
-    f ⋆[a] g = f.tgt.id ⋆[a] g ⊚ f ⋆[a] g.src.id := by
-  rwₒ [← comp_star_comp, comp_id, id_comp]
-
-@[simp] theorem zero_star (X X' : R.Ob) (g : N.Arr) :
-    X.zero X' ⋆[a] g = (X ⋆[a] g.src).zero (X' ⋆[a] g.tgt) := by
-  refine a.ext_arr (by wt) ?_
-  rwₒ [arr_star, Map.arr_zero, Map.arr_zero, zero_mul_arr, ob_star, ob_star]
-
-@[simp] theorem star_zero (f : R.Arr) (Y Y' : N.Ob) :
-    f ⋆[a] Y.zero Y' = (f.src ⋆[a] Y).zero (f.tgt ⋆[a] Y') := by
-  refine a.ext_arr (by wt) ?_
-  rwₒ [arr_star, Map.arr_zero, mul_zero_arr, Map.src_arr, Map.tgt_arr, ob_star, ob_star]
-
-@[simp] theorem neg_star (f : R.Arr) (g : N.Arr) :
-    -f ⋆[a] g = -(f ⋆[a] g) := by
-  refine a.ext_arr (by wt) ?_
-  rwₒ [Map.arr_neg, arr_star, arr_star, Map.arr_neg, neg_mul_arr]
-
-@[simp] theorem star_neg (f : R.Arr) (g : N.Arr) :
-    f ⋆[a] -g = -(f ⋆[a] g) := by
-  refine a.ext_arr (by wt) ?_
-  rwₒ [Map.arr_neg, arr_star, arr_star, mul_neg_arr]
-
 theorem add_star (p : f.Par f') (g : N.Arr) :
     (f + f') ⋆[a] g = f ⋆[a] g + f' ⋆[a] g := by
   refine a.ext_arr (by wt) ?_
@@ -91,16 +65,6 @@ theorem star_add (f : R.Arr) (p : g.Par g') :
     f ⋆[a] (g + g') = f ⋆[a] g + f ⋆[a] g' := by
   refine a.ext_arr (by wt) ?_
   rwₒ [Map.arr_add, arr_star, arr_star, arr_star, mul_add_arr]
-
-theorem sub_star (p : f.Par f') (g : N.Arr) :
-    (f - f') ⋆[a] g = f ⋆[a] g - f' ⋆[a] g := by
-  refine a.ext_arr (by wt) ?_
-  rwₒ [Map.arr_sub, arr_star, arr_star, arr_star, Map.arr_sub, sub_mul_arr]
-
-theorem star_sub (f : R.Arr) (p : g.Par g') :
-    f ⋆[a] (g - g') = f ⋆[a] g - f ⋆[a] g' := by
-  refine a.ext_arr (by wt) ?_
-  rwₒ [Map.arr_sub, arr_star, arr_star, arr_star, mul_sub_arr]
 
 theorem comp_star_id (m : f.tgt = f'.src) (Y : N.Ob) :
     (f' ⊚ f) ⋆[a] Y.id = f' ⋆[a] Y.id ⊚ f ⋆[a] Y.id := by
@@ -130,15 +94,6 @@ instance (Y : N.Ob) : (a.right Y).Total := ⟨fun _ => trivial⟩
 
 @[simp] theorem right_arr (Y : N.Ob) (f : R.Arr) : (a.right Y).arr f = f ⋆[a] Y.id := rfl
 
-def rightTrans (g : N.Arr) : (a.right g.src).Trans (a.right g.tgt) where
-  dom _ := trivial
-  app X := X.id ⋆[a] g
-  on X := by wt
-  natural' f _ _ := by rw [right_arr, right_arr, ← star_eq_comp, star_eq_comp']
-
-@[simp] theorem rightTrans_app (g : N.Arr) (X : R.Ob) :
-    (a.rightTrans g).app X = X.id ⋆[a] g := rfl
-
 /-- Action with fixed left factor. -/
 def left (X : R.Ob) : N.Map R where
   Dom _ := True
@@ -159,21 +114,8 @@ instance (X : R.Ob) : (a.left X).Total := ⟨fun _ => trivial⟩
 
 @[simp] theorem left_arr (X : R.Ob) (g : N.Arr) : (a.left X).arr g = X.id ⋆[a] g := rfl
 
-def leftTrans (f : R.Arr) : (a.left f.src).Trans (a.left f.tgt) where
-  dom _ := trivial
-  app Y := f ⋆[a] Y.id
-  on Y := by wt
-  natural' g _ _ := by rw [left_arr, left_arr, ← star_eq_comp', star_eq_comp]
-
-@[simp] theorem leftTrans_app (f : R.Arr) (Y : N.Ob) :
-    (a.leftTrans f).app Y = f ⋆[a] Y.id := rfl
-
 @[wt] theorem iso_star (hf : f.Iso) (hg : g.Iso) : (f ⋆[a] g).Iso := by
   rw [a.star_eq_comp]
   exact ((a.right _).iso_arr hf (by wt)).comp ((a.left _).iso_arr hg (by wt)) (by wt)
-
-theorem inv_star (hf : f.Iso) (hg : g.Iso) : (f ⋆[a] g).inv = f.inv ⋆[a] g.inv := by
-  refine (a.iso_star hf hg).inv_eq_of_left (by wt) ?_
-  rwₒ [← comp_star_comp, hf.inv_comp, hg.inv_comp, src_star, id_star]
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Action

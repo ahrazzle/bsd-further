@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TransLink
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
@@ -182,10 +183,6 @@ theorem cutSurj_of_comp [K.Reflects] (h : (K.comp F).CutSurj) : F.CutSurj where
     have := w _ d
     obtain ⟨U, u, r⟩ := h.cut_surj X (by wt) (K.cut V) (by wt)
     exact ⟨U, u, (K.cut_inj this (by wt) v).mp r⟩
-
-theorem embeds_of_comp [K.Reflects] (h : (K.comp F).Embeds) : F.Embeds where
-  toReflects := F.reflects_of_comp K w h.toReflects
-  toCutSurj := F.cutSurj_of_comp K w h.toCutSurj
 
 variable [C.Tensor] [D.Tensor] [E.Tensor]
   [C.Rectangle] [D.Rectangle] [E.Rectangle] [F.Sym] [K.Sym]

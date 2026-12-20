@@ -37,21 +37,6 @@ theorem le (hf : Layered f) (hg : Layered g)
   rw [layer, layer, ht]
   exact sub_le_sub (h t) le_rfl
 
-theorem zero : Layered (fun _ : X => 0) := by
-  intro x
-  rw [show layer (fun _ => 0) x = 0 from funext fun _ => by simp [layer]]
-  simp
-
-theorem add (hf : Layered f) (hg : Layered g) : Layered (fun x => f x + g x) := by
-  intro x
-  have e : layer (fun U => f (ind U) + g (ind U)) x =
-      (fun t => layer (fun U => f (ind U)) x t + layer (fun U => g (ind U)) x t) := by
-    funext t
-    unfold layer
-    split <;> ring
-  rw [e]
-  exact ⟨(hf x).1.add (hg x).1, by rw [integral_add (hf x).1 (hg x).1, (hf x).2, (hg x).2]⟩
-
 theorem const_mul (hf : Layered f) (c : ℝ) : Layered (fun x => c * f x) := by
   intro x
   have e : layer (fun U => c * f (ind U)) x =
@@ -61,18 +46,6 @@ theorem const_mul (hf : Layered f) (c : ℝ) : Layered (fun x => c * f x) := by
     split <;> ring
   rw [e]
   exact ⟨(hf x).1.const_mul _, by rw [integral_const_mul, (hf x).2]⟩
-
-theorem sub (hf : Layered f) (hg : Layered g) : Layered (fun x => f x - g x) := by
-  simpa only [sub_eq_add_neg, neg_one_mul] using hf.add (hg.const_mul (-1))
-
-theorem sum {ι : Type*} {s : Finset ι} {g : ι → X → ℝ}
-    (h : ∀ i ∈ s, Layered (g i)) : Layered (fun x => ∑ i ∈ s, g i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; exact zero
-  | @insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (h i (Finset.mem_insert_self ..)).add (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
 theorem pair_left (y : X) : Layered (fun x => pair x y) :=
   fun x => ⟨integrable_layer_pair x y, integral_layer_pair x y⟩

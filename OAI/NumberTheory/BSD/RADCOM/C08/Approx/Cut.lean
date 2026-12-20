@@ -79,11 +79,6 @@ theorem im_le : im f ≤ U ↔ f ∈ U := by
   obtain ⟨a, rfl⟩ := mem_im.mp hx
   exact Cut.mul_mem h _
 
-theorem test_im {g p q : R} (h : p * g = q * g) (hx : x ∈ im g) :
-    p * x = q * x := by
-  obtain ⟨a, rfl⟩ := mem_im.mp hx
-  rw [tail h, mul_assoc]
-
 theorem test_im_zero (h : f * g = 0) (hx : x ∈ im g) : f * x = 0 := by
   obtain ⟨a, rfl⟩ := mem_im.mp hx
   exact tail_zero h _
@@ -205,7 +200,6 @@ theorem Local.proj (h : U.Local s) (hs : s.Nonempty) :
   exact ⟨_, hf.mul hy, proj_of_pinv he⟩
 
 theorem local_top : (⊤ : Cut R).Local s := (Lab.on_one s).im
-theorem local_bot : (⊥ : Cut R).Local s := (Lab.on_zero s).im
 
 /-- Impose one equation. -/
 def impose (U : Cut R) (f : R) : Cut R where
@@ -292,13 +286,6 @@ instance : Lattice (Cut R) where
     exact add_mem (h ha) (k hb)
 
 theorem mem_sup : x ∈ U ⊔ V ↔ ∃ a ∈ U, ∃ b ∈ V, a + b = x := Iff.rfl
-
-theorem Local.sup (hU : U.Local s) (hV : V.Local s) (hs : s.Nonempty) :
-    (U ⊔ V).Local s := by
-  obtain ⟨_, hf, hp⟩ := hU.proj hs
-  have hc := (Lab.on_one s).sub hf
-  obtain ⟨_, hg, hq⟩ := (hV.map hc).proj hs
-  exact ⟨_, hf.add (hg.mul hc), ext fun _ => sum_gen hp hq⟩
 
 theorem map_sup (f : R) (U V : Cut R) :
     map f (U ⊔ V) = map f U ⊔ map f V := by

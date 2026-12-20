@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Igneous.Giant
 
@@ -133,15 +134,9 @@ instance : HFinite Col := by standardize; infer_instance
 section
 variable (i : Level) (b : Hy Bool) (c : Copy)
 
-@[simp] theorem rowLevel_row : rowLevel (row i b c) = i := by standardize; rfl
-@[simp] theorem rowBit_row : rowBit (row i b c) = b := by standardize; rfl
-@[simp] theorem rowCopy_row : rowCopy (row i b c) = c := by standardize; rfl
-
 @[simp] theorem row_eta (r : Row) : row (rowLevel r) (rowBit r) (rowCopy r) = r := by
   standardize; rfl
 
-@[simp] theorem row_inj (i' : Level) (b' : Hy Bool) (c' : Copy) :
-    row i b c = row i' b' c' ↔ i = i' ∧ b = b' ∧ c = c' := by standardize; simp
 end
 
 theorem col_cases (u : Col) :
@@ -214,8 +209,5 @@ instance : Testable (fixed Bool) := by
   rw [testable_iff_card]
   have c : (hcard (fixed Bool) : ℝˢ) = 2 := by standardize; simp
   trop
-
-example : Testable Row := inferInstance
-example : Testable Bit := inferInstance
 
 end OAI.NumberTheory.RankCircuits.Igneous

@@ -56,10 +56,6 @@ lemma amb_finite (p : Nat.Primes) (D : Type) [AddCommGroup D] [Finite D] :
   have : Module.Finite ℤ D := Module.Finite.of_finite
   exact Module.Finite.base_change _ _ _
 
-lemma weight_nonneg (p : Nat.Primes) (D : Type) [AddCommGroup D] [Finite D] :
-    0 ≤ weight p D :=
-  div_nonneg (Real.log_nonneg (by exact_mod_cast (Nat.card_pos (α := D)))) (W.log_pos p).le
-
 /-- Product with independent coordinates. -/
 def prodLat (L : Lat p D) (K : Lat p E) : Lat p (D × E) :=
   L.comap (ambMap p (AddMonoidHom.fst D E)) ⊓ K.comap (ambMap p (AddMonoidHom.snd D E))
@@ -78,12 +74,6 @@ lemma Length.Chain.prodLat {t : Prop} (h : Chain t L ⊤ a) (g : Chain t K ⊤ b
     exact K.zero_mem
   · rw [← ambMap_comp_apply, AddMonoidHom.fst_comp_inl, ambMap_id, LinearMap.id_apply, sub_self]
     exact L.zero_mem
-
-lemma Sized.prodLat (h : Sized L ⊤) (g : Sized K ⊤) : Sized (prodLat L K) ⊤ :=
-  (h.len_spec.prodLat g.len_spec).sized
-
-lemma Tight.prodLat (h : Tight L ⊤) (g : Tight K ⊤) : Tight (prodLat L K) ⊤ :=
-  (h.len_spec.prodLat g.len_spec).tight
 
 lemma Sized.prodLat_eq (h : Sized L ⊤) (g : Sized K ⊤) :
     colength (Witt.prodLat L K) = colength L + colength K :=

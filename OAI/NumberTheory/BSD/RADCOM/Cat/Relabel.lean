@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.ElCopy
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.RawAPI
@@ -137,10 +138,6 @@ def lab (X : r.sheet.Ob) : O := X
 
 @[simp] theorem obj_lab (X : r.sheet.Ob) : r.obj (r.lab X) = X := rfl
 @[simp] theorem lab_obj (X : O) : r.lab (r.obj X) = X := rfl
-theorem obj_zero : r.obj r.zero = 0 := rfl
-theorem obj_plus (X Y) : r.obj (r.plus X Y) = r.obj X ⊞ r.obj Y := rfl
-theorem lab_zero : r.lab 0 = r.zero := rfl
-theorem lab_plus (X Y) : r.lab (X ⊞ Y) = r.plus (r.lab X) (r.lab Y) := rfl
 
 def el (X : O) : r.sheet.El →+ C.El :=
   (r.ob X).full.sg.subtype.comp (r.raw.eval X)
@@ -205,9 +202,6 @@ def F : r.sheet.Map C := r.copy.F
 instance : r.F.Total := inferInstanceAs r.copy.F.Total
 instance : r.F.PP := inferInstanceAs r.copy.F.PP
 instance : r.F.Embeds := r.copy.embeds r.exists_cut
-
-theorem F_ob (X : r.sheet.Ob) : r.F.ob X = r.ob (r.lab X) := rfl
-theorem F_ob_obj (X : O) : r.F.ob (r.obj X) = r.ob X := rfl
 
 theorem F_fst (X Y : r.sheet.Ob) :
     r.F.arr (X.fst Y) =

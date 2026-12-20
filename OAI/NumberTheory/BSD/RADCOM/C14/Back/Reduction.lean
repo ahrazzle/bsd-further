@@ -19,9 +19,6 @@ variable {A B : W.C.Ob} {f g : W.C.Back.Arr}
 @[simp] theorem front_bred (A) : (v.bred h A).front = v.red h A :=
   Ob.front_back _
 
-@[simp] theorem front_bredArr (f) : (v.bredArr h f).front = v.redArr h f.front :=
-  Arr.front_back _
-
 @[simp] theorem bredArr_back (f) : v.bredArr h f.back = (v.redArr h f).back := by
   rw [bredArr, Arr.front_back]
 
@@ -68,9 +65,6 @@ theorem bredArr_add (p : f.Par g) :
 /-! ### Line -/
 
 variable {U V : W.C.Back.Cut}
-
-omit [BackAPI] in
-@[simp] theorem front_bline (s) : (v.bline s).front = v.line (-s) := Ob.front_back _
 
 @[simp, wt] theorem bline_zero : v.bline 0 = 1 := by
   rw [bline, neg_zero, v.zero, Ob.back_one]

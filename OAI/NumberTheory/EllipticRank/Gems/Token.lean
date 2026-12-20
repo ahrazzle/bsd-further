@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Gems.Catalog
@@ -71,8 +72,6 @@ namespace Fork
 abbrev src (f : C.Fork) : SlotList C.Tok := .ofFamily f.arg
 
 abbrev shape (f : C.Fork) := f.src.bundle C.tokens
-
-abbrev ctx (f : C.Fork) := f.src.lot C.tokens
 
 abbrev tip (f : C.Fork) : C.Tip :=
   ⟨f.n, fun j => (f.arg j).tag, f.K, f.I, f.e⟩

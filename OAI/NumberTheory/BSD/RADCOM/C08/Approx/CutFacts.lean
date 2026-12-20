@@ -57,9 +57,6 @@ theorem vanishes (h : V ≤ U) (hk : V ≤ ker f) : out f U ≤ mass U - mass V 
   le_sub_iff_add_le'.mpr <|
     (add_le_add (mass_mono (le_inf h hk)) le_rfl).trans (nullity _ _).le
 
-theorem ker_anti (U : Cut R) (h : ker f ≤ ker g) : out g U ≤ out f U := by
-  linarith only [nullity f U, nullity g U, mass_mono (inf_le_inf_left U h)]
-
 /-- Cancel left factor at cost of kernel loss. -/
 theorem cancel (f : R) (h : U.map g ≤ W) :
     out g U ≤ mass (W ⊓ ker f) + out (f * g) U := by
@@ -186,9 +183,6 @@ theorem proj (h : U.Proj g) (f : R) :
     leak f U = out ((1 - g) * f) U := by
   rw [leak, h.inf_eq, out.mul]
   exact sub_eq_of_eq_add' ((U.map f).mass_impose (1 - g)).symm
-
-theorem nn (f : R) (U : Cut R) : 0 ≤ leak f U :=
-  sub_nonneg.mpr (mass_mono inf_le_left)
 
 theorem sup (f : R) (U : Cut R) :
     leak f U + mass U = mass (U.map f ⊔ U) := by

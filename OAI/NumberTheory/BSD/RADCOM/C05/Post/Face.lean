@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Defs
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Defs
@@ -19,9 +20,6 @@ namespace OAI.NumberTheory.BSD.RADCOM
 abbrev Face := Finset (Wall ℤ)
 
 def Face.cost (F : Face) : HMat ℕ := ∑ p ∈ F, p.wt
-
-/-- All thicknesses are rational. -/
-def Face.Rational (F : Face) : Prop := ∀ ⦃p : Wall ℤ⦄, p ∈ F → RatReal p.t
 
 /-- Valid independent face for a wall domain. -/
 structure WallDom.IsFace (D : WallDom) (F : Face) : Prop where
@@ -56,11 +54,6 @@ theorem Refines.trans (h : H.Refines G) (g : G.Refines F) : H.Refines F := by
 
 @[simp] theorem refines_empty (F : Face) : F.Refines ∅ := .of_subset (Finset.empty_subset _)
 
-@[simp] theorem rational_empty : Rational ∅ := by simp [Rational]
-
-theorem Rational.subset (h : G.Rational) (hs : F ⊆ G) : F.Rational :=
-  fun _ hp => h (hs hp)
-
 @[simp] theorem cost_empty : cost ∅ = 0 := Finset.sum_empty
 
 @[simp] theorem cost_singleton (p : Wall ℤ) : cost {p} = p.wt := Finset.sum_singleton _ _
@@ -86,14 +79,6 @@ theorem Refines.union (h : G.Refines F) (h' : G'.Refines F') :
     exact ⟨s, Finset.mem_union_left _ hs, g⟩
   · obtain ⟨s, hs, g⟩ := h' hr
     exact ⟨s, Finset.mem_union_right _ hs, g⟩
-
-@[simp] theorem rational_insert_iff {p : Wall ℤ} :
-    Rational (insert p F) ↔ RatReal p.t ∧ F.Rational := by
-  simp [Rational]
-
-@[simp] theorem rational_union_iff :
-    Rational (F ∪ G) ↔ F.Rational ∧ G.Rational := by
-  simp [Rational, or_imp, forall_and]
 
 theorem cost_insert {p : Wall ℤ} (h : p ∉ F) :
     cost (insert p F) = p.wt + F.cost := Finset.sum_insert h

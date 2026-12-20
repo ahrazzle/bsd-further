@@ -32,8 +32,6 @@ theorem mean_const (p : Die X) (a : ℝ) : p.Mean (fun _ => a) a := by
 
 namespace Mean
 
-theorem eq (hf : p.Mean f a) : p.avg f = a := HasSum.tsum_eq hf
-
 theorem add (hf : p.Mean f a) (hg : p.Mean g b) :
     p.Mean (fun x => f x + g x) (a+b) := by
   simpa [Mean,mul_add] using HasSum.add hf hg

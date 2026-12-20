@@ -44,8 +44,6 @@ abbrev Annex := r.Marks u × r.Soundings u
 /-- Packet probability space. -/
 abbrev Packet := r.Marks u × r.Bits E × r.Letters u × r.Dummy u × r.Annex u
 
-example : Finite (r.Packet u) := by infer_instance
-
 abbrev Registry := r.Axis → Grid u.d
 namespace Radio
 
@@ -223,11 +221,6 @@ instance : Nonempty (Pod E) := by standardize; infer_instance
 abbrev Registry := Axis ⟶ᵢ GridM E
 abbrev Cell := Registry E ×ᵢ Pod E
 
-example : HFinite (Cell E) := inferInstance
-example : HFinite (Marks E) := inferInstance
-example : HFinite (Bits E) := inferInstance
-example : HFinite (Dummy E) := inferInstance
-
 variable {E}
 
 @[internal] def marks (x : Packet E) : Marks E := ★(x.1)
@@ -250,27 +243,11 @@ variable {E}
 @[internal] def packCell (ρ : Registry E) (ω : Pod E) : Cell E :=
   ★(Rack.packCell ρ ω)
 
-theorem observe_cellShift (ρ : Registry E) (a : Cell E) :
-    observe (cellShift ρ a) = hearPod (advance ρ) (observe a) := by
-  standardize; exact Rack.observe_cellShift ..
-
-@[simp] theorem fst_packCell (ρ : Registry E) (ω : Pod E) :
-    ifst (packCell ρ ω) = ρ := by standardize; rfl
-
-@[simp] theorem observe_packCell (ρ : Registry E) (ω : Pod E) :
-    observe (packCell ρ ω) = ω := by standardize; exact Rack.observe_packCell ..
-
-@[simp] theorem packCell_observe (a : Cell E) :
-    packCell (ifst a) (observe a) = a := by
-  standardize; exact Rack.packCell_observe ..
-
 -- In scope here for Cell and other products.
 universe u v
 scoped instance {A : Obj.{u}} {B : Obj.{v}} [a : Nonempty A] [b : Nonempty B] :
     Nonempty (A ×ᵢ B) := by standardize with a b; infer_instance
 scoped instance {A : Obj.{u}} {B : Obj.{v}} [b : Nonempty B] :
     Nonempty (A ⟶ᵢ B) := by standardize with b; infer_instance
-
-example : Nonempty (Cell E) := inferInstance
 
 end OAI.NumberTheory.RankCircuits.Igneous

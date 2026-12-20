@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Price
@@ -46,16 +47,6 @@ lemma subset (hl : 0 < l) (hp : y ≤ x) (hq : x+l ≤ y+m) :
   rw [HB.subset,a hm,a hl,b hl,b hm]
   standardize with hp hq
   exact ⟨exp_le_exp.mpr hp,exp_le_exp.mpr hq⟩
-
-lemma scale (hl : 0 < l) :
-    (fence x l).scale (hexp y) = fence (x+y) l := by
-  standardize with hl
-  simp only [logBand,dite_eq_left hl]
-  ext
-  · rw [Band.a_scale _ (exp_pos _)]
-    exact (mul_comm ..).trans (exp_add ..).symm
-  · rw [Band.b_scale _ (exp_pos _)]
-    simp [exp_add,mul_left_comm,mul_assoc]
 
 lemma apart (hl : 0 < l) (hm : 0 < m)
     (h : ∀ t, x < t ∧ t ≤ x+l → y < t ∧ t ≤ y+m → False) :

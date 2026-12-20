@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -121,10 +122,6 @@ lemma timing_st (j k i l) :
 lemma cue_eq (j k i l) : cue d q ε j k i l = tempo d ε * timing d q j k i l := by
   unfold timing
   standardize; rfl
-
-lemma cue_fin (h : ε ≼ 1) (j k i l) : cue d q ε j k i l ≼ 1 := by
-  rw [cue_eq]
-  trop only [tempo_fin d h, (timing_st d q j k i l).bdd]
 
 end
 

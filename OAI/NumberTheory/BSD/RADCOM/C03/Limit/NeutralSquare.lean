@@ -84,22 +84,6 @@ variable {L}
 @[simp] theorem tgt_ofNeutral : (L.ofNeutral l).tgt = l.tgt.widen := rfl
 @[simp] theorem g_ofNeutral : (L.ofNeutral l).g = L.nSquare.send l := rfl
 
-variable (L) in
-@[simp] theorem ofNeutral_one : L.ofNeutral 1 = 1 :=
-  BLink.ext rfl rfl L.nSquare_one
-
-@[simp] theorem ofNeutral_mul :
-    L.ofNeutral (l * m) = L.ofNeutral l * L.ofNeutral m :=
-  BLink.ext rfl rfl (nSquare_mul l m)
-
-variable (L) in
-@[simp] theorem ofNeutral_zero : L.ofNeutral 0 = 0 :=
-  BLink.ext rfl rfl L.nSquare.send_zero
-
-@[simp] theorem ofNeutral_plus :
-    L.ofNeutral (l.plus m) = (L.ofNeutral l).plus (L.ofNeutral m) :=
-  BLink.ext rfl rfl (L.nSquare.send_plus l m)
-
 theorem ofNeutral_arr {f g} : l.Arr m f g ↔
     (L.ofNeutral l).Arr (L.ofNeutral m) (fun i => (f i).widen) g.widen := by
   refine ⟨fun h => ⟨h.host.mono (fun i hi => (W i).NIncl.arr_on hi),

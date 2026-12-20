@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectral.Pool
@@ -31,10 +32,6 @@ namespace Query
 @[simp] theorem vec_mk (v : Slant I) (T : Pick E) (q) : (mk v T q).vec = v := by standardize; rfl
 @[simp] theorem test_mk (v : Slant I) (T : Pick E) (q) : (mk v T q).test = T := by standardize; rfl
 @[simp] theorem rate_mk (v : Slant I) (T : Pick E) (q) : (mk v T q).rate = q := by standardize; rfl
-@[simp] theorem reverse_vec (u : Query E I) : u.reverse.vec = u.vec := by standardize; rfl
-@[simp] theorem reverse_rate (u : Query E I) : u.reverse.rate = u.rate := by standardize; rfl
-@[simp] theorem reverse_test (u : Query E I) :
-    pickRead u.reverse.test = opack (fun x => pickRead u.test (-x)) := by standardize; rfl
 
 end Query
 
@@ -52,9 +49,6 @@ variable (P : Pool E I)
 @[internal] def root : I ⟶ᵢ Rod E := ifst P
 @[internal] def rate : I ⟶ᵢ ℝˢ := isnd P
 @[internal] def mk (x : I ⟶ᵢ Rod E) (q : I ⟶ᵢ ℝˢ) : Pool E I := ipair x q
-
-@[simp] theorem root_mk (x : I ⟶ᵢ Rod E) (q) : (mk x q).root = x := by standardize; rfl
-@[simp] theorem rate_mk (x : I ⟶ᵢ Rod E) (q) : (mk x q).rate = q := by standardize; rfl
 
 abbrev world (E : Env) (I : Obj.{0}) : Obj :=
   ★[j := job E, X := ToneSpace E, C := Tile](Spectral.Pool j X C I)

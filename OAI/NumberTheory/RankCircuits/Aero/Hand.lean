@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Issue
@@ -26,9 +27,6 @@ lemma Hand.more (h : Hand x y) : Hand (x + z) y := by rw [Hand, add_right_comm,h
 
 lemma Hand.before (h : Hand x y) : Hand (z + x) y := by rw [add_comm]; exact h.more
 
-lemma Hand.trans (h : Hand x y) (g : Hand y z) : Hand x z := by
-  rw [Hand,← h.eq,add_assoc,g.eq]
-
 lemma Hand.map (h : Hand x y) {N F : Type*} [AddCommMonoid N]
     [FunLike F M N] [AddMonoidHomClass F M N] (f : F) : Hand (f x) (f y) := by
   rw [Hand,← map_add,h.eq]
@@ -52,10 +50,6 @@ lemma Hand.pay (h : Hand x y) {c} (g : z ≤ y + c) : x + z ≤ x + c :=
 
 lemma Hand.free (h : Hand x y) (hz : 0 ≤ z) (g : z ≤ y) : Hand x z :=
   le_antisymm (h.take g) (le_add_of_nonneg_right hz)
-
-lemma Hand.use (h : Hand x y) (hz : 0 ≤ x) : y ≤ x := by
-  nth_rw 1 [← h.eq]
-  exact le_add_of_nonneg_left hz
 
 variable {S K A : Type} [Field K] {P : Market S K} [CommSemiring A] [Algebra K A]
 

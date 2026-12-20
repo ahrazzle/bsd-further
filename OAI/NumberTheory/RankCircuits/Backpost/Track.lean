@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Envelope
 public import OAI.NumberTheory.RankCircuits.Flags.MeanValue
@@ -48,7 +49,6 @@ def symm : Track W V where
   owe_zero h k := (t.owe_zero h k).symm
 
 @[simp] theorem symm_symm : t.symm.symm = t := rfl
-theorem ticket_symm {x y c} : t.symm.Ticket y x c ↔ t.Ticket x y c := Iff.rfl
 
 variable {t} {x x' : V.Pt} {y y' : W.Pt} {c c' : g.R}
 

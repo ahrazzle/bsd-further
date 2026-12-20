@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Landing
 public import OAI.NumberTheory.HeckeWeil.G.Fee
@@ -132,20 +133,6 @@ lemma decode_height {x : T.X (L.r A)} (hx : L.gen.Fits x) :
     L.h (L.decodeX.get x) ≤ T.h x := by
   rw [h, L.val_decodeX hx]
   exact U.step.height hx.center
-
-/-- Landed system gives a launch. -/
-def launch : Launch T L.gen where
-  S := L.sys
-  hosted := ⟨_, ⟨L.hosting⟩⟩
-  localD := L.loc
-  localD_eq v A t := (L.agree v A t).symm
-  gen := L.decodeX
-  loc := L.decodeY
-  solar_dom v := fits_R (L.agree v _)
-  solar v _ hx := L.decode_solar v hx
-  height hx := by
-    rw [inv_one, one_pow, WithTop.coe_one, one_mul]
-    exact L.decode_height hx
 
 end Landing
 

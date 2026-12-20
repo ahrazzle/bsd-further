@@ -1,8 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.Yard.Graded
 public import OAI.NumberTheory.RankCircuits.Square.Yard.Pi
-public import OAI.NumberTheory.RankCircuits.Square.WC
+public import OAI.NumberTheory.RankCircuits.Square.WC.PolePi
+public import OAI.NumberTheory.RankCircuits.Square.WC.Damage
+public import OAI.NumberTheory.RankCircuits.Square.WC.Tilt
+public import OAI.NumberTheory.RankCircuits.Square.WC.Reclip
+public import OAI.NumberTheory.RankCircuits.Square.WC.Free
 public import OAI.NumberTheory.RankCircuits.Square.Modify.Pi
 public import OAI.NumberTheory.RankCircuits.Square.Modify.Grade
 
@@ -22,10 +27,6 @@ variable (z : Station)
 
 /-- Station work curve. -/
 abbrev curve : Curve z.C z.H z.roof := z.yard.modified
-
-example : z.curve.Graded := inferInstance
-example : z.curve.IsFree := inferInstance
-example : z.curve.HasPi := inferInstance
 
 end Station
 end OAI.NumberTheory.RankCircuits.Square

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Comp
@@ -54,10 +55,6 @@ variable {W} (H : V.Strong Z) (G : W.Strong V) (F : U.Strong W)
 @[simp] theorem comp_g_ob (x) : (G.comp F).g.ob x = G.g.ob (F.g.ob x) := rfl
 @[simp] theorem comp_g_arr (x) : (G.comp F).g.arr x = G.g.arr (F.g.arr x) := rfl
 @[simp] theorem comp_g_cut (x) : (G.comp F).g.cut x = G.g.cut (F.g.cut x) := rfl
-
-@[simp] theorem comp_id : F.comp (id U) = F := by apply ext <;> intro <;> rfl
-
-@[simp] theorem id_comp : (id W).comp F = F := by apply ext <;> intro <;> rfl
 
 theorem comp_assoc : (H.comp G).comp F = H.comp (G.comp F) := by apply ext <;> intro <;> rfl
 

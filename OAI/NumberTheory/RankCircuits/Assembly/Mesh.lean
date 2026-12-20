@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 
@@ -132,8 +133,3 @@ lemma position (f : ℝ → ℝ) (hf : Continuous f) :
   rw [P.weigh_avg f hf] at e
   exact e.unique (HasSt.of_std _)
 
-lemma riemann (f : ℝ → ℝ) (hf : Continuous f) (g : P.I → ℝˢ) (hg : Legal g)
-    (h : ∀ i, HasSt (g i) (f (P.place i))) :
-    HasSt (heval P.measure g) (∫ t in 0..P.d, f t) := by
-  rw [← P.position f hf]
-  exact P.extends_span.eq _ g hg h

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.PP
 
@@ -36,14 +37,6 @@ theorem iso_arrT (i : f.Iso) : (F.arr f).Iso :=
 
 theorem arr_invT (i : f.Iso) : F.arr f.inv = (F.arr f).inv :=
   F.arr_inv i (F.dom_all _)
-
-theorem addator_inlT (X : C.Ob) (Y : C.Ob) :
-    F.addator X Y ⊚ F.arr (X.inl Y) = (F.ob X).inl (F.ob Y) :=
-  F.addator_inl (F.dom_all _) (F.dom_all _)
-
-theorem addator_inrT (X : C.Ob) (Y : C.Ob) :
-    F.addator X Y ⊚ F.arr (X.inr Y) = (F.ob X).inr (F.ob Y) :=
-  F.addator_inr (F.dom_all _) (F.dom_all _)
 
 theorem iso_addatorT (X : C.Ob) (Y : C.Ob) : (F.addator X Y).Iso :=
   F.iso_addator (F.dom_all _) (F.dom_all _)
@@ -94,9 +87,6 @@ theorem cut_le_fullT (u : U ≤ X.full) : F.cut U ≤ (F.ob X).full :=
 theorem cut_le_srcT (u : U ≤ f.src.full) : F.cut U ≤ (F.arr f).src.full :=
   F.cut_le_src (F.dom_all _) u
 
-theorem cut_le_tgtT (u : U ≤ f.tgt.full) : F.cut U ≤ (F.arr f).tgt.full :=
-  F.cut_le_tgt (F.dom_all _) u
-
 theorem cut_infT (u : U ≤ X.full) (v : V ≤ X.full) : F.cut (U ⊓ V) = F.cut U ⊓ F.cut V :=
   F.cut_inf (F.dom_all _) u v
 
@@ -114,13 +104,6 @@ theorem cut_kerT (f : C.Arr) : F.cut f.ker = (F.arr f).ker :=
 
 theorem link_cutT (u : U ≤ X.full) : (F.link X).cut U = F.cut U :=
   F.link_cut (F.dom_all _) u
-
-theorem addator_boxT (u : U ≤ X.full) (v : V ≤ Y.full) :
-    (F.addator X Y).map (F.cut (X.box Y U V)) = (F.ob X).box (F.ob Y) (F.cut U) (F.cut V) :=
-  F.addator_box (F.dom_all _) (F.dom_all _) u v
-
-theorem addator_graphT (f : C.Arr) : (F.addator f.src f.tgt).map (F.cut f.graph) = (F.arr f).graph :=
-  F.addator_graph (F.dom_all _) (F.dom_all _)
 
 variable [F.StrictAdd]
 

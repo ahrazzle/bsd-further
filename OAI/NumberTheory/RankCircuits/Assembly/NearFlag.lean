@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -50,11 +51,6 @@ end Nudged
 
 
 namespace Close
-
-theorem refl (X : V.Flag) : X.Close X := (Nudged.refl X).close (by trop)
-
-theorem symm : X.Close Y → Y.Close X
-  | ⟨k,p,f,h⟩ => ⟨k,p,f,h.symm⟩
 
 theorem trans : X.Close Y → Y.Close Z → X.Close Z
   | ⟨_,_,_,h⟩,⟨_,_,_,i⟩ => (h.trans i).close (by trop)

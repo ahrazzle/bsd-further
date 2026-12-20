@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Linear
@@ -34,16 +35,5 @@ theorem Return.exists_linear [r.roundtrip.Linear K] :
   · rw [show r.back.comp r.up = r.roundtrip from
       Strong.ext r.roundtrip_eq.c_arr r.roundtrip_eq.g_arr]
     infer_instance
-
-/-- Pull existence of scalar extensions back along a return. -/
-theorem Returns.exists_extension [Small.{0} K] (h : Returns F)
-    {L : Type*} [Field L] [Algebra K L]
-    [V.Linear L] [V.Tower K L] :
-    ∃ _ : W.Linear L, W.Tower K L := by
-  obtain ⟨D, c, d, t, r, h⟩ := h (W.near_linear K)
-  obtain ⟨k, _, _, _⟩ := r.exists_linear K
-  obtain ⟨l, _⟩ := r.via.exists_pullLinear L
-  obtain ⟨l', _⟩ := r.back.exists_linear L
-  refine ⟨l', r.back.tower_iff.mp (r.via.tower_iff.mpr inferInstance)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

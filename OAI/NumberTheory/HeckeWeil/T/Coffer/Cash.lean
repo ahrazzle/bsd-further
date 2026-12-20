@@ -199,8 +199,6 @@ namespace Bond
 
 variable {P : Policy K S I} {x y : Obj K S} {a a' : ℝ} {b b' : I → ℝ}
 
-lemma zero : Bond P (0 : Obj K S) a b := fun h => (h rfl).elim
-
 lemma mono (h : Bond P x a b) (ha : a ≤ a') (hb : ∀ i, b i ≤ b' i) :
     Bond P x a' b' := by
   intro hx
@@ -266,14 +264,6 @@ lemma prod {J : Type*} (t : Finset J) (x : J → Obj K S) (a : J → ℝ) (b : J
     simp only [Finset.prod_insert hj, Finset.sum_insert hj]
     exact (h j (Finset.mem_insert_self ..)).mul
       (ih fun _ hk => h _ (Finset.mem_insert_of_mem hk))
-
-lemma pow (h : Bond P x a b) (n : ℕ) :
-    Bond P (x ^ n) (n * a) (fun i => n * b i) := by
-  induction n with
-  | zero => simpa using (one (P := P))
-  | succ n ih =>
-    simp only [pow_succ, Nat.cast_succ, add_mul, one_mul]
-    exact ih.mul h
 
 /-- Crude bound on a fixed object after arbitrary site relabeling. -/
 theorem crude (x : Obj K S) :

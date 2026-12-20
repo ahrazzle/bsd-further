@@ -96,6 +96,4 @@ theorem score_uses (d : Tag) :
 
 end Tag
 
-example : Legal (fun f : Fuel => (Tag.burn f 1).score E) := by legal
-
 end OAI.NumberTheory.RankCircuits.Hearth

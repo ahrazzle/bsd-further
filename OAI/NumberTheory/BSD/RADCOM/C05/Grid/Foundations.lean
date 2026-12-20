@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeDouble
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Restrict
@@ -111,13 +112,6 @@ theorem IsGrid.mass_nonneg (g : W.IsGrid s rw m) : 0 ≤ m := by
 theorem IsGrid.mass_unique (g : W.IsGrid s rw m) (g' : W.IsGrid s rw n) : m = n := by
   obtain ⟨P, hp, hc⟩ := s.exists_point
   rw [← g.rk_std hp hc (s.valid_self rw), g'.rk_std hp hc (s.valid_self rw)]
-
-theorem StableGrid.mass_le [C.Reg] (u : W.StableGrid s rw n U) (g : W.IsGrid s rw m) :
-    n ≤ m := by
-  obtain ⟨P, hp, hc⟩ := s.exists_point
-  rw [← u.sub.rk_std hp hc (s.valid_self rw), ← g.rk_std hp hc (s.valid_self rw),
-    sub_X, Ob.rk_sub (u.le hp.node (s.valid_self rw))]
-  exact OAI.NumberTheory.HeckeWeil.AR.len_mono (u.le hp.node (s.valid_self rw))
 
 /-! ## Cutting costs -/
 

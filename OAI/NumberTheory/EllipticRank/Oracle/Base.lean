@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oracle.Select
 public import OAI.NumberTheory.EllipticRank.Oracle.Eval
@@ -103,13 +104,6 @@ theorem Reward.of_eval (low : Low G) (r : I → Read)
   exact of_menus ⟨_,safe⟩ (fun i => single (r i))
     (fun i => offers_single (e i) ⟨(fun _ _ g => g i), fun n => (n low).elim⟩)
 
-theorem Reward.res_eval (low : Low G) {r : I → Read}
-    (m : ∀ i, G.Mod (master.eval (r i)))
-    (safe : ∀ᶠ ω in master.around, ∀ i, Guarded (ω.eval (r i)))
-    (hr : IsInternal r := by is_internal) :
-    Reward (fun i => G.res (master.eval (r i))) :=
-  .of_eval low r (fun i => Scale.res_approx (m i)) safe hr
-
 theorem Global.reward (hf : Global f) : Reward f := by
   obtain ⟨r,h⟩ := hf
   refine Reward.of_menus Site.all (fun i => single (iconst _ (r i)))
@@ -120,8 +114,5 @@ theorem Global.reward (hf : Global f) : Reward f := by
 
 theorem Reward.const (x : G.R) : Reward (fun _ : I => x) :=
   (Global.const x).reward
-
-theorem Legal.reward [Testable I] (hf : Legal f) : Reward f :=
-  hf.global.reward
 
 end OAI.NumberTheory.RankCircuits.NSA

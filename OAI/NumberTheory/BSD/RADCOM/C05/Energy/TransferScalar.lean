@@ -67,10 +67,6 @@ lemma eFin : e.EFin ↔ d.EFin :=
   ⟨fun he => ⟨h.eBase.mp he.toEBase, h.small.mp he.small⟩,
    fun hd => ⟨h.eBase.mpr hd.toEBase, h.small.mpr hd.small⟩⟩
 
-lemma eGood : e.EGood ↔ d.EGood :=
-  ⟨fun he => ⟨h.eFin.mp he.toEFin, h.eClosed.mp he.closed⟩,
-   fun hd => ⟨h.eFin.mpr hd.toEFin, h.eClosed.mpr hd.closed⟩⟩
-
 lemma opt (hd : d.EFin) : e.opt = pushF f d.opt := by
   apply (h.eFin.mpr hd).opt_eq_of_support
   · rw [h.size_pushF, hd.size_opt, h.sigma]

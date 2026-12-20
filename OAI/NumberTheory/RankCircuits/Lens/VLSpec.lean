@@ -1,6 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
-public import OAI.NumberTheory.RankCircuits.Lens.VL
+public import OAI.NumberTheory.RankCircuits.Lens.CellCriterion
+public import OAI.NumberTheory.RankCircuits.Lens.StableSlot
+public import OAI.NumberTheory.RankCircuits.Lens.VLShape
+public import OAI.NumberTheory.RankCircuits.Lens.Radial
+public import OAI.NumberTheory.RankCircuits.Lens.VLHot
+public import OAI.NumberTheory.RankCircuits.Lens.VLFee
 public import OAI.NumberTheory.RankCircuits.Square.WC.Spec
 public import OAI.NumberTheory.RankCircuits.Square.WC.Free
 
@@ -53,12 +59,6 @@ theorem radialModel [H.Rolls] [W.IsFree] (h : a.RadialSpec s p P E) :
   slice x y := (h.spec_slice x y).red_image
   compl x y := ((a.spec_id h.mem).sub (h.spec_slice x y)).red_image
 
-theorem prod (h : a.RadialSpec s p P E) (k : b.RadialSpec s p Q F) :
-    (a ×ᵥ b).RadialSpec s p (P.prod Q) (E.prod F) where
-  cold := h.cold.prod k.cold
-  hot := h.hot.prod k.hot
-  spec_cut x := (h.spec_cut x).prod (k.spec_cut x)
-
 end RadialSpec
 end
 
@@ -93,15 +93,6 @@ theorem vlModel [W.IsFree] (h : a.VLSpec z s p θ P v E f) :
   toRadialModel := h.toRadialSpec.radialModel
   action := h.action
   power m := (h.spec_power m).red_image
-
-theorem prod (h : a.VLSpec z s p θ P v E f) (k : b.VLSpec z s p θ Q w F g) :
-    (a ×ᵥ b).VLSpec z s p θ
-      (P.prod Q) (fun A => (v A).prod (w A))
-      (E.prod F) (fun i => (f i).prod (g i)) where
-  toVLShape := h.toVLShape.prod k.toVLShape
-  toRadialSpec := h.toRadialSpec.prod k.toRadialSpec
-  action := h.action.prod k.action
-  spec_power m := (h.spec_power m).prod (k.spec_power m)
 
 end VLSpec
 end Curve.Bundle

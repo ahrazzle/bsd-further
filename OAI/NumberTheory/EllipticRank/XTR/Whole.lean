@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Data.Int.Interval
@@ -33,9 +34,6 @@ variable {a b : ℤˢ}
     val (mk x l r) = x := by standardize; rfl
 theorem lo (i : ZSeg a b) : a ≤ val i := by standardize; exact (Finset.mem_Icc.mp i.2).1
 theorem hi (i : ZSeg a b) : val i ≤ b := by standardize; exact (Finset.mem_Icc.mp i.2).2
-
-@[simp] theorem eta (i : ZSeg a b) : mk (val i) (lo i) (hi i) = i := by
-  standardize; rfl
 
 theorem val_injective : Function.Injective (@val a b) := by
   unfold Function.Injective; standardize; exact fun _ _ => Subtype.ext

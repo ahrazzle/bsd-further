@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -37,19 +38,12 @@ lemma weak {f} (l : f ≤ g) : Dark f X Y := ⟨h.fwd.weaken l,h.rev.weaken l⟩
 
 lemma sup (k : Dark g Z T) : Dark g (X ⊔ Z) (Y ⊔ T) := ⟨h.fwd.sup k.fwd,h.rev.sup k.rev⟩
 lemma inf (k : Dark g Z T) : Dark g (X ⊓ Z) (Y ⊓ T) := ⟨h.fwd.inf k.fwd,h.rev.inf k.rev⟩
-lemma add (k : Dark g Z T) : Dark g (X + Z) (Y + T) := ⟨h.fwd.add k.fwd,h.rev.add k.rev⟩
 
-
-lemma seg (k : Dark g Z T) (a) : Dark g (X.seg Z a) (Y.seg T a) :=
-  ⟨h.fwd.seg k.fwd a,h.rev.seg k.rev a⟩
 
 lemma shift (a ma) : Dark g (X.shift a ma) (Y.shift a ma) := ⟨h.fwd.shift a ma,h.rev.shift a ma⟩
 
 lemma scale {a ma} (m : g.Mod a) : Dark g (X.scale a ma) (Y.scale a ma) :=
   ⟨h.fwd.scale m,h.rev.scale m⟩
-
-lemma smul (u : V.Aut) : Dark g (u • X) (u • Y) :=
-  ⟨h.fwd.smul (by simp),h.rev.smul (by simp)⟩
 
 lemma left {f : V ⟶ₕ W} {Z : W.Flag} (k : Hears g Y f Z) : Hears g X f Z := by
   simpa using h.fwd.trans k

@@ -41,10 +41,6 @@ lemma kind_eq : x.kind = y.kind ↔ x.copy = y.copy ∧ x.src = y.src := Prod.mk
 lemma copy_eq (h : x.kind = y.kind) : x.copy = y.copy := congrArg Prod.fst h
 lemma src_eq (h : x.kind = y.kind) : x.src = y.src := congrArg Prod.snd h
 
-lemma exists_notMem (p : Finset Pos) (k : ℕ × Color) : ∃ x ∉ p, kind x = k := by
-  obtain ⟨i, hi⟩ := Finset.exists_notMem (p.image n)
-  exact ⟨⟨k.1,k.2,i⟩, fun h => hi (Finset.mem_image_of_mem _ h), rfl⟩
-
 lemma kind_swap (h : x.kind = y.kind) (z) : (swap x y z).kind = z.kind := by
   rw [swap_apply_def]; split_ifs <;> subst_vars <;> simp [h]
 
@@ -56,7 +52,6 @@ def recopy (f : ℕ → ℕ) (x : Pos) : Pos :=
 @[simp] lemma src_recopy (f) (x : Pos) : (recopy f x).src = x.src := rfl
 @[simp] lemma n_recopy (f) (x : Pos) : (recopy f x).n = x.n := rfl
 @[simp] lemma recopy_id : recopy id = id := rfl
-lemma recopy_comp (f g) : recopy (g ∘ f) = recopy g ∘ recopy f := rfl
 
 lemma recopy_injective {f : ℕ → ℕ} (h : Injective f) : Injective (recopy f) := by
   intro x y he
@@ -239,9 +234,6 @@ lemma Shift.comp (hg : Shift j k g) (hf : Shift i j f) : Shift i k (g ∘ f) :=
 
 lemma Shift.mono_left (hf : Shift j k f) (h : i ⊆ j) : Shift i k f :=
   hf.comp (Shift.same h)
-
-lemma Shift.mono_right (hf : Shift i j f) (h : j ⊆ k) : Shift i k f :=
-  (Shift.same h).comp hf
 
 lemma Sw.mono (h : Sw i x y) (e : i ⊆ j) : Sw j x y :=
   ⟨e h.left, e h.right, h.kind⟩

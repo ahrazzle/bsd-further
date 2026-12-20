@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.Algebra.Order.MultiplicationBounds
@@ -38,8 +39,6 @@ theorem eta : ofEntries U.a U.b U.x = U := by
 theorem ext {U V : Block} (a : U.a = V.a) (b : U.b = V.b) (x : U.x = V.x) : U = V := by
   rw [← U.eta, a, b, x, V.eta]
 
-@[simp] theorem zero_a : (0 : Block).a = 0 := add_zero _
-@[simp] theorem zero_b : (0 : Block).b = 0 := add_zero _
 @[simp] theorem zero_x : (0 : Block).x = 0 := rfl
 
 @[simp] theorem add_a : (U + V).a = U.a + V.a := add_add_add_comm ..

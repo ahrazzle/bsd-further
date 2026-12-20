@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 
@@ -43,9 +44,6 @@ theorem natural_on (h : f :ₒ X ⟶ Y) (d : F.Dom X) (e : F.Dom Y) :
     G.arr f ⊚ η.app X = η.app Y ⊚ F.arr f := by
   rwₒ [← h.src, ← h.tgt, natural]
 
-theorem natural_src (h : f.src = X) (d : F.Dom X) (e : F.Dom f.tgt) :
-    G.arr f ⊚ η.app X = η.app f.tgt ⊚ F.arr f := by subst X; rwₒ [natural]
-
 theorem natural_tgt (h : f.tgt = Y) (d : F.Dom f.src) (e : F.Dom Y) :
     G.arr f ⊚ η.app f.src = η.app Y ⊚ F.arr f := by subst Y; rwₒ [natural]
 
@@ -70,20 +68,10 @@ end
 section
 variable [F.PP] [G.PP]
 
-theorem Pres.map_cut_le (h : η.Pres) (d : F.Dom X) (u : U ≤ X.full) :
-    (η.app X).map (F.cut U) ≤ G.cut U := h X d U u
 theorem Respects.map_cut (h : η.Respects) (d : F.Dom X) (u : U ≤ X.full) :
     (η.app X).map (F.cut U) = G.cut U := h X d U u
-theorem Respects.pres (h : η.Respects) : η.Pres := fun X d U u => (h X d U u).le
 
 variable [C.Reg] [F.ClosedSub]
-
-theorem pres (η : F.Trans G) : η.Pres := by
-  intro X d U u
-  have e := η.dom d
-  have k := η.dom (F.dom_sub d U)
-  rwₒ [← im_incl u, cut_im, cut_im, ← im_comp, ← natural_tgt]
-  exact im_comp_le_im ..
 
 theorem respects (epi : ∀ X, F.Dom X → (η.app X).Epi) : η.Respects := by
   intro X d U u
@@ -184,8 +172,6 @@ variable (F : C.Map D)
 
 @[simp] theorem refl_app (X) : (refl F).app X = (F.ob X).id := rfl
 theorem isId_refl : (refl F).IsId := fun _ _ => rfl
-theorem respects_refl [F.PP] : (refl F).Respects :=
-  (isId_refl F).respects (by intros; rfl)
 theorem monoidal_refl [C.Tensor] [D.Tensor] [F.Sym] : (refl F).Monoidal :=
   (isId_refl F).monoidal rfl (by intros; rfl)
 end
@@ -244,10 +230,6 @@ theorem Respects.comp (t : θ.Respects) (h : η.Respects) : (θ.comp η).Respect
   intro X d U u
   rwₒ [comp_app, map_comp, h.map_cut, t.map_cut (η.dom d)]
 
-theorem Pres.comp (t : θ.Pres) (h : η.Pres) : (θ.comp η).Pres := by
-  intro X d U u
-  rw [comp_app, map_comp]
-  exact ((θ.app X).map_mono (h X d U u)).trans (t X (η.dom d) U u)
 end
 
 theorem Monoidal.comp [C.Tensor] [D.Tensor] [F.Sym] [G.Sym] [H.Sym]
@@ -313,9 +295,6 @@ def pre (η : F.Trans G) (K : E.Map C) : (F.comp K).Trans (G.comp K) where
 @[simp] theorem pre_app (η : F.Trans G) (K : E.Map C) (X) :
     (η.pre K).app X = η.app (K.ob X) := rfl
 
-theorem IsId.pre (h : η.IsId) : (η.pre K).IsId :=
-  fun _ d => h _ d.2
-
 theorem IsIso.pre (h : η.IsIso) : (η.pre K).IsIso :=
   fun _ d => h _ d.2
 
@@ -325,8 +304,6 @@ variable [F.PP] [G.PP] [K.PP]
 theorem Respects.pre (h : η.Respects) : (η.pre K).Respects :=
   fun _ d _ _ => h _ d.2 _ (by wt)
 
-theorem Pres.pre (h : η.Pres) : (η.pre K).Pres :=
-  fun _ d _ _ => h _ d.2 _ (by wt)
 end
 
 theorem Monoidal.pre [C.Tensor] [D.Tensor] [E.Tensor] [F.Sym] [G.Sym] [K.Sym]
@@ -385,11 +362,6 @@ theorem Respects.post (h : η.Respects) : (η.post K w).Respects := by
   have := w _ d
   rwₒ [post_app, comp_cut, ← cut_map, h.map_cut, comp_cut]
 
-theorem Pres.post (h : η.Pres) : (η.post K w).Pres := by
-  intro X d U u
-  have := w _ d
-  rwₒ [post_app, comp_cut, ← cut_map, comp_cut]
-  exact K.cut_mono (h _ d.1 _ u)
 end
 
 theorem Monoidal.post [C.Tensor] [D.Tensor] [E.Tensor] [F.Sym] [G.Sym] [K.Sym]

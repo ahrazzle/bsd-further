@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Post
@@ -33,11 +34,6 @@ def pre (f : β → α) : Ledger P α →+o Ledger P β :=
 
 @[simp] lemma pre_coin (f : β → α) (c) :
     pre (P := P) f (coin c) = coin c := issue_coin ..
-
-@[simp] lemma pre_id (x : Ledger P α) : pre id x = x := by
-  obtain ⟨D,rfl⟩ := mint_surj P x
-  rw [pre_mint]
-  rfl
 
 @[gcongr] lemma pre_le_pre (f : β → α) {x y : Ledger P α} (h : x ≤ y) :
     pre f x ≤ pre f y := (pre f).monotone' h

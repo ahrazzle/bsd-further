@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.Rank
-public import OAI.NumberTheory.HeckeWeil.AR.WindowSum
+public import OAI.NumberTheory.HeckeWeil.AR.LatticeDefs
 
 /-!
 # Gaps of sums. Rank additivity defects.
@@ -37,15 +37,6 @@ lemma gap_sup_sum [OrderBot L] (s : Finset α) (x : α → L) (z : L) :
     rw [Finset.sup_insert, Finset.sum_insert h]
     exact (v.gap_add_source ..).trans (add_le_add le_rfl ih)
 
-lemma gap_ws_sum [Zero L] (s : Finset α) (x : α → L) {z : L} (hz : 0 ≤ z) :
-    v.gap (ws s x) z ≤ ∑ i ∈ s, v.gap (x i) z := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [v.gap_of_le hz]
-  | insert i s h ih =>
-    rw [ws_insert h, Finset.sum_insert h]
-    exact (v.gap_add_source ..).trans (add_le_add le_rfl ih)
-
 end Val
 
 section
@@ -60,10 +51,6 @@ lemma gap_add_target (x y z : L) : gap x (y ⊓ z) ≤ gap x y + gap x z :=
 lemma gap_sup_sum [OrderBot L] (s : Finset α) (x : α → L) (z : L) :
     gap (s.sup x) z ≤ ∑ i ∈ s, gap (x i) z :=
   (lenVal L).gap_sup_sum ..
-
-lemma gap_ws_sum [Zero L] (s : Finset α) (x : α → L) {z : L} (hz : 0 ≤ z) :
-    gap (ws s x) z ≤ ∑ i ∈ s, gap (x i) z :=
-  (lenVal L).gap_ws_sum s x hz
 
 end
 
@@ -93,23 +80,11 @@ lemma len_sum_eq (s : Finset α) (x : α → L) :
 
 variable {s t : Finset α} {x y : α → L}
 
-lemma redundancy_union [DecidableEq α] (h : Disjoint s t) (x : α → L) :
-    redundancy (s ∪ t) x = redundancy s x + redundancy t x + len (s.sup x ⊓ t.sup x) := by
-  unfold redundancy
-  rw [Finset.sum_union h, Finset.sup_union]
-  linarith [len_val (s.sup x) (t.sup x)]
-
 lemma redundancy_insert [DecidableEq α] {i} (h : i ∉ s) (x : α → L) :
     redundancy (insert i s) x = redundancy s x + len (x i ⊓ s.sup x) := by
   unfold redundancy
   rw [Finset.sum_insert h, Finset.sup_insert]
   linarith [len_val (x i) (s.sup x)]
-
-lemma redundancy_subset (h : s ⊆ t) (x : α → L) :
-    redundancy s x ≤ redundancy t x := by
-  classical
-  rw [← Finset.union_sdiff_of_subset h, redundancy_union Finset.disjoint_sdiff]
-  exact le_add_of_le_of_nonneg (le_add_of_nonneg_right (redundancy_nonneg ..)) (len_nonneg _)
 
 lemma redundancy_mono (h : ∀ i ∈ s, x i ≤ y i) : redundancy s x ≤ redundancy s y := by
   classical
@@ -129,25 +104,6 @@ namespace Nominal
 
 variable {w : α → ℝ} {e : ℝ} (h : Nominal s x w e)
 include h
-
-lemma mono {e' : ℝ} (he : e ≤ e') : Nominal s x w e' := le_trans h he
-
-lemma error : (∑ i ∈ s, |len (x i) - w i|) ≤ e :=
-  le_trans (le_add_of_nonneg_right (redundancy_nonneg ..)) h
-
-lemma direct : redundancy s x ≤ e := by
-  unfold Nominal at h
-  refine le_trans (le_add_of_nonneg_left ?_) h
-  exact Finset.sum_nonneg (fun i _ => abs_nonneg _)
-
-lemma subset (ht : t ⊆ s) : Nominal t x w e :=
-  le_trans (add_le_add
-    (Finset.sum_le_sum_of_subset_of_nonneg ht (fun _ _ _ => abs_nonneg _))
-    (redundancy_subset ht x)) h
-
-lemma sum_len : |(∑ i ∈ s, len (x i)) - ∑ i ∈ s, w i| ≤ e := by
-  rw [← Finset.sum_sub_distrib]
-  exact le_trans (Finset.abs_sum_le_sum_abs ..) h.error
 
 lemma span : |len (s.sup x) - ∑ i ∈ s, w i| ≤ e := by
   rw [len_sum_eq, sub_right_comm, ← Finset.sum_sub_distrib]

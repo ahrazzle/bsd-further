@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Tide
@@ -189,5 +190,4 @@ lemma Pose.rotor (p : Pose E a b) {z : F} (r : z^5 = 1) :
   rw [mul_pow,r,mul_one]
   ring
 
-lemma Pose.a_ne (p : Pose E a b) : a ≠ 0 := fun e => p.d (by simp [e,D])
 lemma Pose.b_ne (p : Pose E a b) : b ≠ 0 := fun e => p.d (by simp [e,D])

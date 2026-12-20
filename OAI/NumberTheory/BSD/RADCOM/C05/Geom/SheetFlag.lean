@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
@@ -66,15 +67,6 @@ def Cut.ofCuts (U : C.Cut) (g : ℝ → C.Cut) : U.Flag :=
 /-- Assemble a flag from cuts in the object. -/
 abbrev Ob.ofCuts (X : C.Ob) := X.full.ofCuts
 
-/-- Push cuts along a given map. Use for appropriate `Push`es that stay below
-the given endpoint. -/
-def Cut.via (V : C.Cut) (f : C.Cut → C.Cut) (x : U.Flag) : V.Flag :=
-  V.ofCuts fun t => f (x.atCut t)
-
-/-- Reindex along a (possibly nondefinitional) equality X = Y. -/
-def Ob.Flag.rebase (x : X.Flag) (Y : C.Ob) : Y.Flag :=
-  Y.ofCuts x.atCut
-
 theorem Cut.ofCuts_atCut (x : U.Flag) : U.ofCuts x.atCut = x := by
   simp only [ofCuts]
   have h : (fun t => U.bound (x.atCut t)) = cut x :=
@@ -82,27 +74,8 @@ theorem Cut.ofCuts_atCut (x : U.Flag) : U.ofCuts x.atCut = x := by
   rw [h]
   exact cut_ext fun t => congrFun (cut_assemble (isFil_cut x)) t
 
-theorem atCut_rebase (x : X.Flag) (h : X = Y) (t : ℝ) :
-    (x.rebase Y).atCut t = x.atCut t := by
-  subst Y
-  rw [Ob.Flag.rebase, Ob.ofCuts, Cut.ofCuts_atCut]
-
-theorem Ob.Flag.rebase_eq_iff {x : X.Flag} {y : Y.Flag} (h : X = Y) :
-    x.rebase Y = y ↔ ∀ t, x.atCut t = y.atCut t := by
-  subst Y
-  rw [rebase, Ob.ofCuts, Cut.ofCuts_atCut]
-  exact ⟨by rintro rfl; exact fun _ => rfl, atCut_ext⟩
-
 /-- Push by an epimorphism. `f : X → Y` and X.Flag. -/
 def Arr.pushFlag (f : C.Arr) (Y : C.Ob) (x : U.Flag) : Y.Flag :=
   Y.ofCuts fun t => f.map (x.atCut t)
-
-/-- Pull by a monomorphism. `f : X → Y` and Y.Flag. -/
-def Arr.pullFlag (f : C.Arr) (X : C.Ob) (y : V.Flag) : X.Flag :=
-  X.ofCuts fun t => f.comap (y.atCut t)
-
-/-- Direct sum of flags. -/
-def Ob.boxFlag (X Y : C.Ob) (x : X.Flag) (y : Y.Flag) : (X ⊞ Y).Flag :=
-  (X ⊞ Y).ofCuts fun t => X.box Y (x.atCut t) (y.atCut t)
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

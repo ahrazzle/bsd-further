@@ -171,9 +171,6 @@ lemma symm : S.c X Y = S.c Y X := covariance_comm X Y
   rw [c, show ⇑(∑ i ∈ A, f i) = fun ω => ∑ i ∈ A, f i ω from funext fun ω => by simp]
   exact covariance_fun_sum_left' (fun i _ => S.L2 (f i)) (S.L2 Z)
 
-@[simp] lemma c_zero_right : S.c Z 0 = 0 :=
-  covariance_zero_right
-
 @[simp] lemma c_neg_right : S.c Z (-X) = -S.c Z X :=
   covariance_neg_right
 
@@ -194,8 +191,6 @@ lemma symm : S.c X Y = S.c Y X := covariance_comm X Y
 lemma variance_eq : Var[X; S.P] = S.c X X :=
   (covariance_self X.measurable.aemeasurable).symm
 
-lemma psd : 0 ≤ S.c X X := by rw [← S.variance_eq]; exact variance_nonneg ..
-
 lemma mean : ∫ ω, X ω ∂S.P = 0 := (S.normal X).mean
 
 lemma law : HasLaw X (gaussianReal 0 (S.c X X).toNNReal) S.P := by
@@ -207,12 +202,6 @@ lemma mgf_eq : mgf X S.P r = exp (S.c X X * r ^ 2 / 2) := by
 
 lemma moment_eq : ∫ ω, X ω * Y ω ∂S.P = S.c X Y := by
   simp [c, covariance, mean]
-
-lemma c_congr {X₁ X₂ Y₁ Y₂ : RV ι}
-    (hx : X₁ =ᵐ[S.P] X₂) (hy : Y₁ =ᵐ[S.P] Y₂) :
-    S.c X₁ Y₁ = S.c X₂ Y₂ := by
-  rw [← S.moment_eq, ← S.moment_eq]
-  exact integral_congr_ae (hx.mul hy)
 
 lemma zero_ae (h : S.c X X = 0) : ∀ᵐ ω ∂S.P, X ω = 0 := by
   rw [← S.mean X]

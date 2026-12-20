@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -22,9 +23,6 @@ theorem via (h : X.Via i Y) : Hears g X i Y := by
   unfold Hears; rw [h.leak]; rtrop only
 
 theorem weaken {f : Scale} (h : Hears g X i Y) (hf : f ≤ g) : Hears f X i Y := by rtrop
-
-theorem zero (X : V.Flag) (Y : W.Flag) : Hears g X 0 Y := by
-  rtrop only [X.leak_zero Y]
 
 theorem add (h : Hears g X i Y) (k : Hears g Z i T) : Hears g (X+Z) i (Y+T) := by
   rtrop only [h, k, (X+Z).leak_nonneg i (Y+T), X.leak_add_add i Y Z T]
@@ -64,9 +62,6 @@ theorem smul (h : Hears g X i Y) {u : V.Aut} {v : W.Aut}
 
 theorem order (h : X ≤ Z) : Hears g X (Hom.id V) Z := by
   unfold Hears; rw [Flag.leak_id, Flag.over_of_le h]; rtrop only
-
-theorem const (i : V ⟶ₕ W) (a ma) : Hears g (V.const a ma) i (W.const a ma) :=
-  via (fun t => by simp; split <;> simp)
 
 end Hears
 

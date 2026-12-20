@@ -17,14 +17,6 @@ variable {k : NF} {I J L : Obj.{0}}
 namespace Iris
 variable {i : k.Iris} {t : ℝˢ} {A B : k.mat I J}
 
-lemma Capped.zero (h : 0 ≤ t) : i.Capped t (0 : k.mat I J) := by
-  standardize with h; simp [h]
-
-lemma Capped.add (h : i.Capped t A) (g : i.Capped t B) : i.Capped t (A+B) := by
-  standardize with h g
-  intro x y; rw [Matrix.add_apply,map_add]
-  exact (IsUltrametricDist.norm_add_le_max ..).trans (max_le (h x y) (g x y))
-
 lemma Capped.mul [fj : HFinite J] {u : ℝˢ} {C : k.mat J L}
     (h : i.Capped t A) (g : i.Capped u C) (nonneg : 0 ≤ t) (nonneg' : 0 ≤ u) :
     i.Capped (t*u) (A*C) := by

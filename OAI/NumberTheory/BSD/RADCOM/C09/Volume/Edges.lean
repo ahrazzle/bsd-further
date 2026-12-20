@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Star.BigOperators
@@ -41,8 +42,6 @@ def vaug (k : ι → α) (x : α) : ι ⊕ Unit → α := Sum.elim k (fun _ => x
 @[simp] lemma vaug_inl (k : ι → α) (x : α) (i : ι) : vaug k x (.inl i) = k i := rfl
 
 @[simp] lemma vaug_inr (k : ι → α) (x : α) (u : Unit) : vaug k x (.inr u) = x := rfl
-
-@[simp] lemma vaug_zero [Zero α] : vaug (0 : ι → α) 0 = 0 := by funext i; cases i <;> rfl
 
 lemma vaug_add [Add α] (k l : ι → α) (x y : α) :
     vaug (k + l) (x + y) = vaug k x + vaug l y := by funext i; cases i <;> rfl
@@ -130,9 +129,6 @@ def submatrix (E : Edges ι M) (f : κ → ι) : Edges κ M where
 
 @[simp] lemma submatrix_id (E : Edges ι M) : E.submatrix id = E := rfl
 
-lemma submatrix_submatrix (E : Edges ι M) (f : κ → ι) (g : α → κ) :
-    (E.submatrix f).submatrix g = E.submatrix (f ∘ g) := rfl
-
 /-- Delete one vertex. -/
 def erase (E : Edges ι M) (i : ι) : Edges {j // j ≠ i} M := E.submatrix Subtype.val
 
@@ -153,9 +149,6 @@ def map (E : Edges ι M) (f : M → N) (h0 : f 0 = 0)
 
 @[simp] lemma map_apply (E : Edges ι M) (f : M → N) (h0 hs) (i j : ι) :
     E.map f h0 hs i j = f (E i j) := rfl
-
-@[simp] lemma map_zero (f : M → N) (h0 hs) :
-    (0 : Edges ι M).map f h0 hs = 0 := by ext; simp [h0]
 
 /-- Concatenate, specifying forward edges between old and new. -/
 def block (E : Edges ι M) (F : Edges κ M) (g : ι → κ → M) : Edges (ι ⊕ κ) M where
@@ -248,15 +241,6 @@ lemma single_star (i j : ι) (x : M) : single i j (star x) = single j i x := by
   simp only [single_apply, star_star]
   split_ifs <;> grind
 
-@[simp] lemma single_zero (i j : ι) : single i j (0 : M) = 0 := by
-  ext; simp [single_apply]
-
-lemma single_add (i j : ι) (x y : M) :
-    single i j (x + y) = single i j x + single i j y := by
-  ext
-  simp only [single_apply, add_apply, star_add]
-  split_ifs <;> simp
-
 @[simp] lemma erase_single_left (i j : ι) (x : M) : (single i j x).erase i = 0 := by
   ext a b; simp [single_apply, a.2, b.2]
 
@@ -285,9 +269,6 @@ lemma sum_single (E : Edges ι M) (s : Finset (ι × ι))
 
 /-- Every coefficient. -/
 def All (E : Edges ι M) (p : M → Prop) : Prop := ∀ i j, p (E i j)
-
-lemma All.submatrix {E : Edges ι M} {p : M → Prop} (h : E.All p) (f : κ → ι) :
-    (E.submatrix f).All p := fun _ _ => h _ _
 
 end Edges
 end OAI.NumberTheory.BSD.RADCOM.C09

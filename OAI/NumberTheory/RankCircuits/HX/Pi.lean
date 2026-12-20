@@ -39,7 +39,6 @@ def eval (x : C.Pin s (Knobs.pi W)) (i : I) : C.Pin s (W i) :=
 variable (x y : C.Pin s (Knobs.pi W)) (i : I)
 @[simp] theorem eval_zero : (0 : C.Pin s (Knobs.pi W)).eval i = 0 := act_zero _
 @[simp] theorem eval_add : (x+y).eval i = x.eval i + y.eval i := C.act_add ..
-@[simp] theorem eval_neg : (-x).eval i = -x.eval i := act_neg ..
 @[simp] theorem eval_sub : (x-y).eval i = x.eval i - y.eval i := act_sub ..
 
 variable [s.q.Small I]
@@ -55,16 +54,6 @@ theorem pi_ext {x y : C.Pin s (Knobs.pi W)}
     (h : ∀ i, x.eval i = y.eval i) (hW : Legal W := by legal) : x = y :=
   C.tuple_ext hW _ _ h
 
-
-@[simp] theorem pi_eta (hW : Legal W := by legal) : pi (fun i => x.eval i) = x := by
-  refine pi_ext ?_
-  have := s.small I
-  simp (disch := licit)
-
-@[simp] theorem pi_zero (hW : Legal W := by legal) :
-    pi (fun i => (0 : C.Pin s (W i))) = 0 := by
-  refine pi_ext ?_
-  simp (disch := licit)
 
 end Pin
 
@@ -161,9 +150,6 @@ scoped notation3 "Πₕ " (...) ", " r:(scoped f => Obj.pi f) => r
 variable {X : I → C.Obj}
 
 namespace Obj
-
-theorem pi_wire :
-    (Πₕ i, X i).wire = Knobs.pi fun i => (X i).wire := rfl
 
 theorem pi_den :
     (Πₕ i, X i).den = Zone.pi fun i => (X i).den := rfl
@@ -301,15 +287,6 @@ theorem lift_view₂ {T : Probe} {J : T → NSA.Obj.{0}} {Y : ∀ t, J t → C.O
 
 namespace El
 variable [s.q.Small I]
-
-theorem exists_pi {p : (Πₕ i, X i).El s → Prop} (hX : Legal X := by legal) :
-    (∃ x, p x) ↔ ∃ a, Legal a ∧ p (pi a) :=
-  ⟨fun ⟨x,h⟩ => ⟨x.eval, by legal, by simpa⟩,
-    fun ⟨_,_,h⟩ => ⟨_,h⟩⟩
-
-theorem forall_pi {p : (Πₕ i, X i).El s → Prop} (hX : Legal X := by legal) :
-    (∀ x, p x) ↔ ∀ a, Legal a → p (pi a) :=
-  ⟨fun h _ _ => h _, fun h x => by simpa using h x.eval (by legal)⟩
 
 end El
 end Obj

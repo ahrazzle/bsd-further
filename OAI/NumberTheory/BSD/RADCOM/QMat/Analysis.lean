@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Coords
 
@@ -150,25 +151,11 @@ theorem abs_tr_mul_le (A : QMat ι κ) (B : QMat κ ι) :
   rw [norm_sq_eq_sum (rows_univ _) (cols_univ _)]
   simp
 
-theorem norm_sq_diagId (s : Finset ι) : ‖diagId s‖ ^ 2 = s.card := by
-  rw [← tr_adj_mul_self, adj_diagId, diagId_self, tr_diagId]
-
-theorem norm_diagId (s : Finset ι) : ‖diagId s‖ = Real.sqrt s.card := by
-  rw [← norm_sq_diagId, Real.sqrt_sq (norm_nonneg _)]
-
 theorem norm_sq_one [Finite ι] : ‖(1 : QMat ι ι)‖ ^ 2 = Nat.card ι := by
   rw [← tr_adj_mul_self, adj_one, one_mul, tr_one]
 
 theorem norm_one [Finite ι] : ‖(1 : QMat ι ι)‖ = Real.sqrt (Nat.card ι) := by
   rw [← norm_sq_one, Real.sqrt_sq (norm_nonneg _)]
-
-theorem Rows.abs_tr_le {A : QMat ι ι} {s} (h : A.Rows s) :
-    |A.tr| ≤ Real.sqrt s.card * ‖A‖ := by
-  simpa only [h.diagId_mul, norm_diagId] using abs_tr_mul_le (diagId s) A
-
-theorem Cols.abs_tr_le {A : QMat ι ι} {s} (h : A.Cols s) :
-    |A.tr| ≤ Real.sqrt s.card * ‖A‖ := by
-  simpa using h.adj.abs_tr_le
 
 theorem abs_tr_le [Finite ι] (A : QMat ι ι) :
     |A.tr| ≤ Real.sqrt (Nat.card ι) * ‖A‖ := by
@@ -182,10 +169,6 @@ theorem hermitian_unit {A : QMat Unit Unit} (h : A.adj = A) :
     simpa only [two_smul] using h₂
   exact smul_right_injective _ (by norm_num : (2 : ℝ) ≠ 0) he
 
-theorem row_mul_adj (v : QRow ι) : v * v.adj = ‖v‖ ^ 2 • 1 := by
-  rw [← tr_mul_self_adj]
-  exact hermitian_unit (by simp)
-
 theorem adj_mul_col (v : QCol ι) : v.adj * v = ‖v‖ ^ 2 • 1 := by
   rw [← tr_adj_mul_self]
   exact hermitian_unit (by simp)
@@ -195,9 +178,6 @@ theorem norm_col_mul_row (v : QCol ι) (w : QRow κ) :
   apply (sq_eq_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg _) (norm_nonneg _))).mp
   rw [← tr_adj_mul_self, adj_mul, mul_assoc, ← mul_assoc v.adj, adj_mul_col,
     smul_mul, one_mul, mul_smul, tr_smul, tr_adj_mul_self, mul_pow]
-
-@[simp] theorem norm_scalar_mul (q : ℍ) (v : QRow ι) :
-    ‖scalar q * v‖ = ‖q‖ * ‖v‖ := by rw [norm_col_mul_row, norm_scalar]
 
 @[simp] theorem norm_mul_scalar (v : QCol ι) (q : ℍ) :
     ‖v * scalar q‖ = ‖v‖ * ‖q‖ := by rw [norm_col_mul_row, norm_scalar]
@@ -209,12 +189,6 @@ theorem norm_sq_eq_sum_row {A : QMat ι κ} {s} (h : A.Rows s) :
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [norm_sq_eq_sum (rows_univ _) (ht.mul _)]
   simp only [unitRow_mul_apply, Fintype.sum_unique]
-
-theorem norm_sq_eq_sum_col {A : QMat ι κ} {t} (h : A.Cols t) :
-    ‖A‖ ^ 2 = ∑ j ∈ t, ‖A * unitCol j‖ ^ 2 := by
-  rw [← norm_adj A, norm_sq_eq_sum_row h.adj]
-  exact Finset.sum_congr rfl fun j _ => by
-    rw [← norm_adj (_ * _), adj_mul, adj_adj, adj_unitRow]
 
 private theorem norm_row_mul_le (v : QRow ι) (B : QMat ι κ) :
     ‖v * B‖ ≤ ‖v‖ * ‖B‖ := by
@@ -320,12 +294,6 @@ theorem continuous_mul :
 @[fun_prop] theorem continuous_scalar : Continuous scalar :=
   scalarₗᵢ.continuous
 
-theorem continuous_tr_mul :
-    Continuous (fun p : QMat ι κ × QMat κ ι => (p.1 * p.2).tr) := by
-  have h : Continuous (fun p : QMat ι κ × QMat κ ι => ⟪p.1, p.2.adj⟫) :=
-    continuous_fst.inner (continuous_adj.comp continuous_snd)
-  simpa only [inner_def, adj_adj] using h
-
 open scoped Topology
 
 section
@@ -346,30 +314,10 @@ theorem _root_.Filter.Tendsto.qmat_mul {f : X → QMat ι κ} {f₀ : QMat ι κ
     Filter.Tendsto (fun x => f x * g x) l (𝓝 (f₀ * g₀)) :=
   (continuous_mul.continuousAt.tendsto.comp (hf.prodMk_nhds hg) :)
 
-theorem _root_.Filter.Tendsto.qmat_tr [Finite ι] {f : X → QMat ι ι} {f₀ : QMat ι ι}
-    (hf : Filter.Tendsto f l (𝓝 f₀)) :
-    Filter.Tendsto (fun x => (f x).tr) l (𝓝 ((f₀).tr)) :=
-  (continuous_tr.continuousAt.tendsto.comp hf :)
-
-theorem _root_.Filter.Tendsto.qmat_tr_mul {f : X → QMat ι κ} {f₀ : QMat ι κ} {g : X → QMat κ ι} {g₀ : QMat κ ι}
-    (hf : Filter.Tendsto f l (𝓝 f₀)) (hg : Filter.Tendsto g l (𝓝 g₀)) :
-    Filter.Tendsto (fun x => (f x * g x).tr) l (𝓝 ((f₀ * g₀).tr)) :=
-  (continuous_tr_mul.continuousAt.tendsto.comp (hf.prodMk_nhds hg) :)
-
 end
 
 section
 variable {X : Type*} [TopologicalSpace X]
-
-theorem _root_.Continuous.qmat_entry {f : X → QMat ι κ}
-    (hf : Continuous f) (i : ι) (j : κ) :
-    Continuous (fun x => f x i j) :=
-  ((continuous_entry i j).comp hf :)
-
-theorem _root_.Continuous.qmat_adj {f : X → QMat ι κ}
-    (hf : Continuous f) :
-    Continuous (fun x => (f x).adj) :=
-  (continuous_adj.comp hf :)
 
 @[fun_prop]
 theorem _root_.Continuous.qmat_mul {f : X → QMat ι κ} {g : X → QMat κ γ}
@@ -377,32 +325,10 @@ theorem _root_.Continuous.qmat_mul {f : X → QMat ι κ} {g : X → QMat κ γ}
     Continuous (fun x => f x * g x) :=
   (continuous_mul.comp (hf.prodMk hg) :)
 
-theorem _root_.Continuous.qmat_tr [Finite ι] {f : X → QMat ι ι}
-    (hf : Continuous f) :
-    Continuous (fun x => (f x).tr) :=
-  (continuous_tr.comp hf :)
-
-theorem _root_.Continuous.qmat_tr_mul {f : X → QMat ι κ} {g : X → QMat κ ι}
-    (hf : Continuous f) (hg : Continuous g) :
-    Continuous (fun x => (f x * g x).tr) :=
-  (continuous_tr_mul.comp (hf.prodMk hg) :)
-
 end
 
 section
 variable {X : Type*} [TopologicalSpace X] {x₀ : X}
-
-@[fun_prop]
-theorem _root_.ContinuousAt.qmat_entry {f : X → QMat ι κ}
-    (hf : ContinuousAt f x₀) (i : ι) (j : κ) :
-    ContinuousAt (fun x => f x i j) x₀ :=
-  ((continuous_entry i j).continuousAt.comp hf :)
-
-@[fun_prop]
-theorem _root_.ContinuousAt.qmat_adj {f : X → QMat ι κ}
-    (hf : ContinuousAt f x₀) :
-    ContinuousAt (fun x => (f x).adj) x₀ :=
-  (continuous_adj.continuousAt.comp hf :)
 
 @[fun_prop]
 theorem _root_.ContinuousAt.qmat_mul {f : X → QMat ι κ} {g : X → QMat κ γ}
@@ -410,84 +336,15 @@ theorem _root_.ContinuousAt.qmat_mul {f : X → QMat ι κ} {g : X → QMat κ �
     ContinuousAt (fun x => f x * g x) x₀ :=
   (continuous_mul.continuousAt.comp (hf.prodMk hg) :)
 
-@[fun_prop]
-theorem _root_.ContinuousAt.qmat_tr [Finite ι] {f : X → QMat ι ι}
-    (hf : ContinuousAt f x₀) :
-    ContinuousAt (fun x => (f x).tr) x₀ :=
-  (continuous_tr.continuousAt.comp hf :)
-
-theorem _root_.ContinuousAt.qmat_tr_mul {f : X → QMat ι κ} {g : X → QMat κ ι}
-    (hf : ContinuousAt f x₀) (hg : ContinuousAt g x₀) :
-    ContinuousAt (fun x => (f x * g x).tr) x₀ :=
-  (continuous_tr_mul.continuousAt.comp (hf.prodMk hg) :)
-
 end
 
 section
 variable {X : Type*} [TopologicalSpace X] {s : Set X} {x₀ : X}
 
-@[fun_prop]
-theorem _root_.ContinuousWithinAt.qmat_entry {f : X → QMat ι κ}
-    (hf : ContinuousWithinAt f s x₀) (i : ι) (j : κ) :
-    ContinuousWithinAt (fun x => f x i j) s x₀ :=
-  ((continuous_entry i j).continuousAt.comp_continuousWithinAt hf :)
-
-@[fun_prop]
-theorem _root_.ContinuousWithinAt.qmat_adj {f : X → QMat ι κ}
-    (hf : ContinuousWithinAt f s x₀) :
-    ContinuousWithinAt (fun x => (f x).adj) s x₀ :=
-  (continuous_adj.continuousAt.comp_continuousWithinAt hf :)
-
-@[fun_prop]
-theorem _root_.ContinuousWithinAt.qmat_mul {f : X → QMat ι κ} {g : X → QMat κ γ}
-    (hf : ContinuousWithinAt f s x₀) (hg : ContinuousWithinAt g s x₀) :
-    ContinuousWithinAt (fun x => f x * g x) s x₀ :=
-  (continuous_mul.continuousAt.comp_continuousWithinAt (hf.prodMk hg) :)
-
-@[fun_prop]
-theorem _root_.ContinuousWithinAt.qmat_tr [Finite ι] {f : X → QMat ι ι}
-    (hf : ContinuousWithinAt f s x₀) :
-    ContinuousWithinAt (fun x => (f x).tr) s x₀ :=
-  (continuous_tr.continuousAt.comp_continuousWithinAt hf :)
-
-theorem _root_.ContinuousWithinAt.qmat_tr_mul {f : X → QMat ι κ} {g : X → QMat κ ι}
-    (hf : ContinuousWithinAt f s x₀) (hg : ContinuousWithinAt g s x₀) :
-    ContinuousWithinAt (fun x => (f x * g x).tr) s x₀ :=
-  (continuous_tr_mul.continuousAt.comp_continuousWithinAt (hf.prodMk hg) :)
-
 end
 
 section
 variable {X : Type*} [TopologicalSpace X] {s : Set X}
-
-@[fun_prop]
-theorem _root_.ContinuousOn.qmat_entry {f : X → QMat ι κ}
-    (hf : ContinuousOn f s) (i : ι) (j : κ) :
-    ContinuousOn (fun x => f x i j) s :=
-  ((continuous_entry i j).comp_continuousOn hf :)
-
-@[fun_prop]
-theorem _root_.ContinuousOn.qmat_adj {f : X → QMat ι κ}
-    (hf : ContinuousOn f s) :
-    ContinuousOn (fun x => (f x).adj) s :=
-  (continuous_adj.comp_continuousOn hf :)
-
-@[fun_prop]
-theorem _root_.ContinuousOn.qmat_mul {f : X → QMat ι κ} {g : X → QMat κ γ}
-    (hf : ContinuousOn f s) (hg : ContinuousOn g s) :
-    ContinuousOn (fun x => f x * g x) s :=
-  (continuous_mul.comp_continuousOn (hf.prodMk hg) :)
-
-@[fun_prop]
-theorem _root_.ContinuousOn.qmat_tr [Finite ι] {f : X → QMat ι ι}
-    (hf : ContinuousOn f s) :
-    ContinuousOn (fun x => (f x).tr) s :=
-  (continuous_tr.comp_continuousOn hf :)
-
-theorem _root_.ContinuousOn.qmat_tr_mul {f : X → QMat ι κ} {g : X → QMat κ ι}
-    (hf : ContinuousOn f s) (hg : ContinuousOn g s) :
-    ContinuousOn (fun x => (f x * g x).tr) s :=
-  (continuous_tr_mul.comp_continuousOn (hf.prodMk hg) :)
 
 end
 
@@ -506,24 +363,6 @@ theorem isClosed_cols (t : Finset κ) : IsClosed {A : QMat ι κ | A.Cols t} := 
 
 theorem isClosed_on (s : Finset ι) : IsClosed {A : QMat ι ι | A.On s} :=
   (isClosed_rows s).inter (isClosed_cols s)
-
-theorem continuousOn_tr_rows (s : Finset ι) :
-    ContinuousOn tr {A : QMat ι ι | A.Rows s} := by
-  have h := (continuous_const (y := diagId s)).qmat_tr_mul continuous_id
-  refine h.continuousOn.congr ?_
-  intro A hA
-  simp only [id_eq, Rows.diagId_mul hA]
-
-theorem continuousOn_tr_cols (s : Finset ι) :
-    ContinuousOn tr {A : QMat ι ι | A.Cols s} := by
-  have h := continuous_id.qmat_tr_mul (continuous_const (y := diagId s))
-  refine h.continuousOn.congr ?_
-  intro A hA
-  simp only [id_eq, Cols.mul_diagId hA]
-
-theorem continuousOn_tr_on (s : Finset ι) :
-    ContinuousOn tr {A : QMat ι ι | A.On s} :=
-  (continuousOn_tr_rows s).mono fun _ h => h.1
 
 end Continuity
 
@@ -595,11 +434,6 @@ def supportedEquiv : QMat (↑s) (↑t) ≃ₗᵢ[ℝ] supported s t where
 
 instance : FiniteDimensional ℝ (supported s t) :=
   (supportedEquiv s t).toLinearEquiv.finiteDimensional
-
-theorem finrank_supported :
-    Module.finrank ℝ (supported s t) = 4 * s.card * t.card := by
-  rw [← (supportedEquiv s t).toLinearEquiv.finrank_eq, finrank]
-  simp
 
 end Supported
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.InnerProductSpace.ProdL2
@@ -79,8 +80,6 @@ theorem y_smul (a : S.Apt E) {t : ℝ} (ht : 0 ≤ t) (v) :
 theorem site_smul (a : S.Apt E) {t : ℝ} (ht : 0 ≤ t) (v) :
     a.site (t • v) = t • a.site v :=
   Prod.ext rfl (a.y_smul ht _)
-
-theorem site_xy (a : S.Apt E) (r v) : a.site (xy r v) = (r,a.y v) := rfl
 
 @[simp] theorem site_xy_zero (a : S.Apt E) (r) : a.site (xy r 0) = S.core r :=
   Prod.ext rfl a.y_zero

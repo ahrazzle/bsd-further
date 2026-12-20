@@ -94,13 +94,4 @@ end
 
 variable (v : AV L (some p)) (f : K →+* L)
 
-/-- Functoriality. -/
-@[expose] def Vmap : (v.comp f).V →+* v.V :=
-  (f.comp ((v.comp f).V.subtype)).codRestrict v.V fun x =>
-    v.mem_V.mpr ((v.comp f).V_le x)
-
-instance : IsLocalHom (v.Vmap f) where
-  map_nonunit x h :=
-    ((v.comp f).V_unit x).mpr ((v.V_unit _).mp h)
-
 end OAI.NumberTheory.BSD.RADCOM.AV

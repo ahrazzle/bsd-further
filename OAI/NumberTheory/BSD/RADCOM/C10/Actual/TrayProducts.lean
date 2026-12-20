@@ -137,15 +137,6 @@ lemma trayProject_surj :
     rw [e₁.verts, h₁, project_map]
     rfl
 
-lemma trayRetag_surj :
-    s.trayRetag A d =
-      s.trayRetag A₁ (e₁.ind.trans d) := by
-  unfold trayRetag
-  refine Finset.ten_univ_pull e₁.ind h (s.commuteTrayRetag A d 0 (fun k => (A.ind k).h)) ?_
-  · intro k
-    rw [h₁, e₁.verts, Fees.indPlug_map]
-    rfl
-
 end
 
 section
@@ -155,17 +146,6 @@ variable (d : A.K ↪ ℕ) (l r l' r' : A.K → ℝ)
   (h₁ : ∀ k, A.ink (e₁.ind k) = A₁.ink k)
   (h₂ : ∀ k, A.ink (e₂.ind k) = A₂.ink k)
 include h h₁ h₂
-
-lemma tray_split :
-    s.tray A =
-      s.tray A₁ *
-      s.tray A₂ := by
-  unfold tray
-  refine Finset.ten_univ_split e₁.ind e₂.ind h.disj h.cover (s.commuteTrayFull A) ?_ ?_
-  · intro k
-    rw [e₁.verts, h₁, full_map]
-  · intro k
-    rw [e₂.verts, h₂, full_map]
 
 lemma trayProject_split :
     s.trayProject A l r =

@@ -121,11 +121,6 @@ lemma Primary.of_zero (h : Respects 0 q) : Primary 0 q :=
 lemma Primary.zero : Primary (0 : D K) (0 : D K →+ A) :=
   of_zero (fun _ _ ↦ rfl)
 
-lemma Primary.neg (h : Primary F q) : Primary F (-q) where
-  nn := h.nn
-  respects x n := by simp [h.respects x n]
-  witness v hv := by simpa using h.witness v hv
-
 lemma Primary.eq_zero (h : Primary F q) (z : ∀ I, Away F.bad I → q I = 0) :
     F = 0 ∧ q = 0 := by
   have : F = 0 := by

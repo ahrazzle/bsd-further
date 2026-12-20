@@ -43,7 +43,6 @@ abbrev root : Equiv.Perm E.Root where
 @[simp] lemma ht (r) : (π.root r).ht = r.ht := rfl
 @[simp] lemma root_mul (r) : (π * ρ).root r = π.root (ρ.root r) := rfl
 @[simp] lemma root_one (r) : (1 : E.Perm).root r = r := rfl
-lemma root_inv : π⁻¹.root = π.root.symm := rfl
 
 def name (π : E.Perm) (n : ℕ) (k : E.Kind) (a : E.Name n k) : E.Name n k :=
   (Name.equiv _ _).symm fun x =>
@@ -146,7 +145,6 @@ lemma act_mul : (π * ρ).act = ρ.act ∘ π.act := by
       rfl
 
 @[simp] lemma act_inv_act : π.act ∘ (π⁻¹).act = id := by rw [← act_mul, inv_mul_cancel, act_one]
-@[simp] lemma inv_act_act : (π⁻¹).act ∘ π.act = id := by rw [← act_mul, mul_inv_cancel, act_one]
 
 lemma act_surjective : Function.Surjective π.act := Function.RightInverse.surjective
   (show Function.RightInverse (π⁻¹).act π.act from congrFun π.act_inv_act)

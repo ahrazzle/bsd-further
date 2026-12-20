@@ -26,19 +26,6 @@ theorem tensorJoin_eq :
 @[simp, wt] theorem iso_tensorJoin : (X.tensorJoin Y ι κ).Iso := by
   rw [tensorJoin_eq]; exact Stack.iso_compare _ _ rfl
 
-theorem pr_tensorJoin (i : ι) (j : κ) :
-    ((X * Y).colsStack (ι × κ)).pr (i,j) ⊚ X.tensorJoin Y ι κ =
-      (X.colsStack ι).pr i * (Y.colsStack κ).pr j := by
-  rw [tensorJoin_eq, Stack.pr_compare]
-  · rfl
-  · rfl
-
-theorem tensorJoin_inc (i : ι) (j : κ) :
-    X.tensorJoin Y ι κ ⊚ ((X.colsStack ι).inc i * (Y.colsStack κ).inc j) =
-      ((X * Y).colsStack (ι × κ)).inc (i,j) := by
-  rw [tensorJoin_eq]
-  exact ((X.colsStack ι).tensor (Y.colsStack κ)).compare_inc ((X * Y).colsStack _) rfl (i,j)
-
 theorem tensorJoinRight_eq :
     X.tensorJoinRight Y ι = ((X.colsStack ι).tensorRight Y).compare ((X * Y).colsStack ι) := by
   rw [Stack.compare_eq_lift]; rfl
@@ -53,32 +40,6 @@ theorem pr_tensorJoinRight (i : ι) :
   · rfl
   · rfl
 
-theorem tensorJoinRight_inc (i : ι) :
-    X.tensorJoinRight Y ι ⊚ ((X.colsStack ι).inc i * Y.id) =
-      ((X * Y).colsStack ι).inc i := by
-  rw [tensorJoinRight_eq]
-  exact ((X.colsStack ι).tensorRight Y).compare_inc ((X * Y).colsStack _) rfl i
-
-theorem tensorJoinLeft_eq :
-    X.tensorJoinLeft Y κ = ((Y.colsStack κ).tensorLeft X).compare ((X * Y).colsStack κ) := by
-  rw [Stack.compare_eq_lift]; rfl
-
-@[simp, wt] theorem iso_tensorJoinLeft : (X.tensorJoinLeft Y κ).Iso := by
-  rw [tensorJoinLeft_eq]; exact Stack.iso_compare _ _ rfl
-
-theorem pr_tensorJoinLeft (j : κ) :
-    ((X * Y).colsStack κ).pr j ⊚ X.tensorJoinLeft Y κ =
-      X.id * (Y.colsStack κ).pr j := by
-  rw [tensorJoinLeft_eq, Stack.pr_compare]
-  · rfl
-  · rfl
-
-theorem tensorJoinLeft_inc (j : κ) :
-    X.tensorJoinLeft Y κ ⊚ (X.id * (Y.colsStack κ).inc j) =
-      ((X * Y).colsStack κ).inc j := by
-  rw [tensorJoinLeft_eq]
-  exact ((Y.colsStack κ).tensorLeft X).compare_inc ((X * Y).colsStack _) rfl j
-
 variable {X' Y' : C.Ob} {f g : C.Arr}
 
 theorem tensorJoin_natural (hf : f :ₒ X ⟶ X') (hg : g :ₒ Y ⟶ Y') :
@@ -90,24 +51,6 @@ theorem tensorJoin_natural (hf : f :ₒ X ⟶ X') (hg : g :ₒ Y ⟶ Y') :
   rw [← Stack.tensor_diag]
   · apply Stack.compare_diag <;> rfl
   · exact fun _ => hf
-  · exact fun _ => hg
-
-theorem tensorJoinRight_natural (hf : f :ₒ X ⟶ X') (hg : g :ₒ Y ⟶ Y') :
-    X'.tensorJoinRight Y' ι ⊚ (f.cols ι * g) =
-      (f*g).cols ι ⊚ X.tensorJoinRight Y ι := by
-  rw [tensorJoinRight_eq, tensorJoinRight_eq, Arr.cols_eq ι hf, Arr.cols_eq _ (hf.mul hg)]
-  unfold colsMap
-  rw [← Stack.tensorRight_diag _ _ _ hg]
-  · apply Stack.compare_diag <;> rfl
-  · exact fun _ => hf
-
-theorem tensorJoinLeft_natural (hf : f :ₒ X ⟶ X') (hg : g :ₒ Y ⟶ Y') :
-    X'.tensorJoinLeft Y' κ ⊚ (f * g.cols κ) =
-      (f*g).cols κ ⊚ X.tensorJoinLeft Y κ := by
-  rw [tensorJoinLeft_eq, tensorJoinLeft_eq, Arr.cols_eq κ hg, Arr.cols_eq _ (hf.mul hg)]
-  unfold colsMap
-  rw [← Stack.tensorLeft_diag _ _ _ hf]
-  · apply Stack.compare_diag <;> rfl
   · exact fun _ => hg
 
 variable [C.Rectangle]

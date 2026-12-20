@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oracle.Realize
 public import OAI.NumberTheory.RankCircuits.Grid.Array
@@ -39,7 +40,6 @@ def Observer.functional : Read →ₗ[ℝˢ] ℝˢ where
 
 @[simp] theorem Observer.functional_apply (f : Read) : ω.functional f = ω.eval f := rfl
 
-@[simp] theorem Observer.eval_zero : ω.eval 0 = 0 := ω.functional.map_zero
 @[simp] theorem Observer.eval_neg (f : Read) : ω.eval (-f) = -ω.eval f := map_neg ω.functional f
 @[simp] theorem Observer.eval_sub (f g : Read) : ω.eval (f-g) = ω.eval f - ω.eval g := map_sub ω.functional f g
 
@@ -70,26 +70,6 @@ theorem Bounded.smul (hf : Bounded f) (x : ℝˢ) : Bounded (x • f) :=
   ⟨|x| * a,fun w => by
     rw [Arr.smul_apply,abs_mul]
     exact mul_le_mul_of_nonneg_left (ha w) (abs_nonneg _)⟩
-
-theorem Observer.eval_nonneg (hf : Bounded f) (h : ∀ w, 0 ≤ f w) : 0 ≤ ω.eval f := by
-  obtain ⟨σ,n,e⟩ := (ω.normal.and (ω.see f)).exists
-  rw [e]
-  standardize with n hf h
-  obtain ⟨b,hb⟩ := hf
-  exact n.positive _ b hb (fun w _ => h w)
-
-theorem Observer.eval_mono (hf : Bounded f) (hg : Bounded g)
-    (h : ∀ w, f w ≤ g w) : ω.eval f ≤ ω.eval g :=
-  sub_nonneg.mp ((ω.eval_sub ..) ▸ ω.eval_nonneg (hg.sub hf)
-    (fun w => by rw [Arr.sub_apply,sub_nonneg]; exact h w))
-
-theorem Observer.abs_eval_le {b : ℝˢ} (h : ∀ w, |f w| ≤ b) : |ω.eval f| ≤ b := by
-  have hf : Bounded f := ⟨b,h⟩
-  rw [abs_le]
-  exact ⟨(ω.eval_const (-b)).symm.le.trans (ω.eval_mono (bounded_const _) hf
-      (fun w => by rw [iconst_apply]; exact (abs_le.mp (h w)).1)),
-    (ω.eval_mono hf (bounded_const b)
-      (fun w => by rw [iconst_apply]; exact (abs_le.mp (h w)).2)).trans (ω.eval_const b).le⟩
 
 /-- A world including the given tickets, within the size budget. -/
 @[internal] def Good (t w : Worlds) := rcard w ≤ width ∧ ★(t ⊆ w)

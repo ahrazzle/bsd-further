@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Flow
 import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Space
@@ -36,11 +37,6 @@ def stage (i : Stage) (e : ℕ) (a : QCol ℕ) : Stage :=
 theorem move_z (a : QCol ℕ) (X : HMat ℕ) : (d.move a X).z = d.z + X.mat * a := rfl
 
 theorem move_k (a : QCol ℕ) (X : HMat ℕ) : (d.move a X).k = d.k + X.quad a := rfl
-
-@[simp] theorem move_zero_left (X : HMat ℕ) : d.move 0 X = d := by
-  simp [move]
-
-theorem axes (i : Stage) (e a) : (d.stage i e a).axes = insert e i.axes := rfl
 
 theorem stage_A (i : Stage) (e a) :
     (d.stage i e a).border.A = i.border.A +

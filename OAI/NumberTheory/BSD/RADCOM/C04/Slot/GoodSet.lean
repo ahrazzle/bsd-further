@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Data.Nat.PrimeFin
@@ -52,8 +53,6 @@ lemma exists_pair (s : GoodSet) :
 instance : OrderTop GoodSet where
   top := ⟨Set.univ, by simp⟩
   le_top _ := Set.subset_univ _
-
-@[simp] lemma mem_top (p : Nat.Primes) : p ∈ (⊤ : GoodSet) := trivial
 
 instance : Inhabited GoodSet := ⟨⊤⟩
 

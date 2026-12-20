@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.HX.Sub
@@ -113,8 +114,6 @@ def sub (t : Sector s.obj) : Sector V :=
 
 @[legal] theorem legal_sub : Legal (@sub G κ C) := by unfold sub; legal
 
-theorem sub_obj (t : Sector s.obj) : (s.sub t).obj = t.obj := rfl
-
 theorem sub_down (t : Sector s.obj) (U : V.Sub) :
     (s.sub t).down U = t.down (s.down U) := by
   apply (s.sub t).up_injective
@@ -159,8 +158,6 @@ instance : BoundedOrder (Sector V) where
   bot_le _ := ⟨bot_le,bot_le⟩
 
 variable (a b : Sector V)
-
-theorem le_def : a ≤ b ↔ a.lo ≤ b.lo ∧ a.hi ≤ b.hi := .rfl
 
 @[simp] theorem lo_top : (⊤ : Sector V).lo = ⊤ := rfl
 @[simp] theorem lo_bot : (⊥ : Sector V).lo = ⊥ := rfl

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality (Rich). -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Iso
@@ -76,11 +77,6 @@ theorem clip (X : V.Pt) (a : g.R) : L (X.clip a) ≤ L X := by
   unfold Pt.clip
   cash
 
-theorem sort_shifted (X Y : V.Pt) (a : g.R) :
-    L (X ⊓ Y.shift a) + L (X.shift (-a) ⊔ Y) ≤ L X + L Y := by
-  rw [← L.shift (_ ⊔ _) a,show (X.shift (-a) ⊔ Y).shift a = X ⊔ Y.shift a by flat X Y; cash]
-  simpa using L.sort X (Y.shift a)
-
 /-! ## Operations -/
 
 def nil (V : A.Obj) : Loss V :=
@@ -121,10 +117,6 @@ instance : AddCommMonoid (Loss V) where
   add_assoc _ _ _ := by ext; simp [add_assoc]
   add_comm _ _ := by ext; simp [add_comm]
   nsmul := nsmulRec
-
-@[simp] theorem sum_apply {ι} (s : Finset ι) (f : ι → Loss V) (X : V.Pt) :
-    (∑ i ∈ s, f i) X = ∑ i ∈ s, f i X := by
-  classical induction s using Finset.induction_on <;> simp_all
 
 @[legal] theorem legal_zero : Legal (fun v : A.Obj => (0 : Loss v)) := by
   change Legal (@nil _ A)

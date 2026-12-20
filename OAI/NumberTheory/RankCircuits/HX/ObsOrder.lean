@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Obs
 
@@ -31,8 +32,6 @@ scoped notation:50 u:51 " ≡[" s "] " v:51 => EqAt s u v
 
 
 @[simp] theorem leAt_top : u ⊆[⊤] v ↔ u ≤ v := ObsOrder.holdsTop ..
-@[simp] theorem eqAt_top : u ≡[⊤] v ↔ u = v := by
-  simp [EqAt, le_antisymm_iff]
 
 theorem LeAt.of_le (h : u ≤ v) : u ⊆[s] v := ObsOrder.spec s h
 
@@ -40,8 +39,6 @@ theorem LeAt.of_le (h : u ≤ v) : u ⊆[s] v := ObsOrder.spec s h
 
 theorem LeAt.trans (h : u ⊆[s] v) (g : v ⊆[s] w) : u ⊆[s] w :=
   ObsOrder.transitive s h g
-
-theorem LeAt.antisymm (h : u ⊆[s] v) (g : v ⊆[s] u) : u ≡[s] v := ⟨h,g⟩
 
 @[simp, refl] theorem EqAt.refl (u : L) : u ≡[s] u := ⟨.refl _,.refl _⟩
 

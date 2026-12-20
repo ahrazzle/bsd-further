@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Natural
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
@@ -423,11 +424,6 @@ theorem ob_apart (hx : Fits U X) (hy : Fits U Y)
     (ob U X).Apart (ob U Y) := by
   rw [Ob.Apart, ← arr_swap hx hy, ← ob_mul hx hy, ← arr_id (hx.mul hy)]
   exact arr_congr h
-
-theorem tensor_unit_rank : (1 : (UP U C).Ob).rk = 1 := by
-  rw [← ob_one]
-  refine tendsto_nhds_unique (ob_rk fits_one) ?_
-  exact tendsto_const_nhds.congr fun _ => rank_one.symm
 
 theorem tensor_length (a b : (UP U C).Arr) :
     len (a*b) = len a * len b := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Rect
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
@@ -38,13 +39,6 @@ theorem Hom.epi [C.RightExact] (h : S.Hom T F) (hs : S.Good) (ht : T.Good)
   intro a b d _ _ ha hb
   wt
 
-theorem Good.zip_mono [C.Biexact] (hs : S.Good) (ht : T.Good) {f : ι → C.Arr}
-    (hf : ∀ i ∈ s, f i :ₒ S.obj {i} ⟶ T.obj {i})
-    (hm : ∀ i ∈ s, (f i).Mono) : (S.zip T f s).Mono :=
-  (hs.hom_zip ht f).mono hs ht fun i hi => by
-    rw [hs.zip_singleton ht f (hf i hi)]
-    exact hm i hi
-
 variable [C.Rectangle] [C.Length] [C.ProductLength]
 
 theorem IsRect.len_prod (h : S.IsRect G) (hs : S.Good) (s) :
@@ -68,12 +62,6 @@ theorem Hom.len_prod (h : S.Hom T F) (hs : S.Good) (ht : T.Good) (s) :
     len (F s) = ∏ i ∈ s, len (F {i}) := by
   simpa only [← Arr.len_im, Arr.im, h.src] using
     (h.map_isRect hs ht hs.isRect_full).len_prod ht s
-
-theorem Good.len_zip (hs : S.Good) (ht : T.Good) {f : ι → C.Arr}
-    (hf : ∀ i ∈ s, f i :ₒ S.obj {i} ⟶ T.obj {i}) :
-    len (S.zip T f s) = ∏ i ∈ s, len (f i) := by
-  rw [(hs.hom_zip ht f).len_prod hs ht]
-  exact Finset.prod_congr rfl fun i hi => congrArg len (hs.zip_singleton ht f (hf i hi))
 
 theorem Good.len_rect (hs : S.Good) {g : ι → C.Cut}
     (hg : ∀ i ∈ s, g i ≤ (S.obj {i}).full) :

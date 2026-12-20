@@ -236,9 +236,5 @@ theorem tensorLeft_tensorRight (Y : C.Ob) :
     (s.tensorLeft X).tensorRight Y = (s.tensorRight Y).tensorLeft X := by
   refine ext_inc _ _ (funext fun i => ?_) ?_ (funext fun i => ?_) <;> simp [mul_assoc]
 
-theorem tensor_assoc {α : Type*} [Finite α] (u : C.Stack α) :
-    (s.tensor t).tensor u = (s.tensor (t.tensor u)).reindex (Equiv.prodAssoc _ _ _) := by
-  refine ext_inc _ _ (funext fun i => ?_) ?_ (funext fun i => ?_) <;> simp [mul_assoc]
-
 end Stack
 end OAI.NumberTheory.BSD.RADCOM.Sheet

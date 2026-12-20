@@ -34,10 +34,6 @@ lemma eqv (s : Symb W) (γ : QG) (g : GA) (x y : P) :
     s (irat γ * g) (γ • x) (γ • y) = s g x y := by
   rw [Sect.equiv, Paths.shift_smul]
 
-lemma rational (s : Symb W) (γ : QG) (g : GA) (x y : P) :
-    s (irat γ * g) x y = s g (γ⁻¹ • x) (γ⁻¹ • y) := by
-  rw [Sect.equiv, Paths.shift_apply]
-
 /-- Symbol constructor. -/
 def of (f : GA → P → P → W)
     (chain : ∀ g x y z, f g x y + f g y z = f g x z)
@@ -66,12 +62,6 @@ lemma push_shift (u : W →+ V) (a : GA) (s : Symb W) :
     push u (a • s) = a • push u s := rfl
 
 variable {R : Type*} [Semiring R] [Module R W] [Module R V]
-
-def pushL (u : W →ₗ[R] V) : Symb W →ₗ[R] Symb V :=
-  Sect.mapL (Paths.mapL u) (by intros; rfl)
-
-@[simp] lemma pushL_apply (u : W →ₗ[R] V) (s : Symb W) (g x y) :
-    pushL u s g x y = u (s g x y) := rfl
 
 variable (R) in
 def value (g : GA) (x y : P) : Symb W →ₗ[R] W where

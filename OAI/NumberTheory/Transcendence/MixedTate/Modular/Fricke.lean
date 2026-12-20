@@ -5,7 +5,8 @@ public import Mathlib.NumberTheory.DirichletCharacter.Basic
 public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
 public import Mathlib.NumberTheory.ModularForms.QExpansion
 public import Mathlib.NumberTheory.LSeries.Basic
-public import OAI.NumberTheory.Transcendence.Basic
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.FieldTheory.AlgebraicClosure
 
 /-! Rational slash matrices and the weight-two Fricke transform. -/
 

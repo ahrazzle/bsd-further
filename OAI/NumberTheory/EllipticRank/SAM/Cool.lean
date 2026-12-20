@@ -102,7 +102,6 @@ variable {k : ℕˢ}
 
 @[internal] def finalStop (k : ℕˢ) : Stop k := ★(Fin.last k)
 @[internal] def prev (i : Stop k) : Stop k := ★(Cool.Std.prev i)
-@[simp] theorem val_finalStop : hval (finalStop k) = k := by standardize; rfl
 theorem stop_le (i : Stop k) : hval i ≤ k := by standardize; omega
 @[simp] theorem val_prev (i : Stop k) : hval (prev i) = hval i - 1 := by standardize; rfl
 

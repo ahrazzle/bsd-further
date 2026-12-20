@@ -52,7 +52,6 @@ end Bounds
 open scoped Bounds
 
 theorem N_pos : 0 < S.N := by trop
-theorem N_high : 1 ≺ₐ[z.G.v] S.N := by trop
 theorem live : z.Live S.s := by trop [S.good]
 theorem ok : S.s.Mod z.u := by trop [S.good]
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Sum
 
@@ -192,10 +193,6 @@ theorem desc_inc (hf : ∀ i, f i :ₒ s.part i ⟶ Y) (i : ι) :
     s.desc Y f ⊚ s.inc i = f i := by
   rw [desc_inc', comp_id (hf i).src, id_comp (hf i).tgt]
 
-theorem desc_inc_apply (hf : ∀ i, f i :ₒ s.part i ⟶ Y) (i : ι) (x : C.El) :
-    s.desc Y f (s.inc i x) = f i x :=
-  congr_apply (s.desc_inc hf i) x
-
 theorem lift_comp (ha : a :ₒ Y ⟶ X) (f : ι → C.Arr) :
     s.lift X f ⊚ a = s.lift Y fun i => f i ⊚ a := by
   rw [lift, sumAll_comp _ ha]
@@ -248,10 +245,6 @@ theorem diag_inc (hf : ∀ i, f i :ₒ s.part i ⟶ t.part i) (i : ι) :
 theorem pr_diag_apply (hf : ∀ i, f i :ₒ s.part i ⟶ t.part i) (i : ι) (x : C.El) :
     t.pr i (s.diag t f x) = f i (s.pr i x) :=
   congr_apply (s.pr_diag t hf i) x
-
-theorem diag_inc_apply (hf : ∀ i, f i :ₒ s.part i ⟶ t.part i) (i : ι) (x : C.El) :
-    s.diag t f (s.inc i x) = t.inc i (f i x) :=
-  congr_apply (s.diag_inc t hf i) x
 
 theorem diag_pack (hf : ∀ i, f i :ₒ s.part i ⟶ t.part i) (x : ι → C.El) :
     s.diag t f (s.pack x) = t.pack fun i => f i (x i) := by
@@ -339,13 +332,6 @@ theorem ext_inc (hp : s.part = t.part) (ht : s.total = t.total)
     rw [compare_eq_desc, ← ht, ← hi, desc_inc_id]
   rw [← s.pr_compare t hp i, e, comp_id (t.src_pr i)]
 
-theorem ext_pr (hp : s.part = t.part) (ht : s.total = t.total)
-    (hp' : s.pr = t.pr) : s = t := by
-  refine s.ext_inc t hp ht (funext fun i => ?_)
-  have e : s.compare t = s.total.id := by
-    rw [compare_eq_lift, ht, hp', lift_pr]
-  rw [← s.compare_inc t hp i, e, id_comp (s.tgt_inc i)]
-
 /-! Reindexing -/
 
 variable [Finite κ] (e : κ ≃ ι)
@@ -357,9 +343,6 @@ variable [Finite κ] (e : κ ≃ ι)
 
 @[simp] theorem reindex_refl : s.reindex (Equiv.refl ι) = s := rfl
 
-theorem reindex_reindex {α : Type*} [Finite α] (d : α ≃ κ) :
-    (s.reindex e).reindex d = s.reindex (d.trans e) := rfl
-
 theorem reindex_pack (x : ι → C.El) :
     (s.reindex e).pack (fun i => x (e i)) = s.pack x := by
   let := Fintype.ofFinite ι
@@ -367,21 +350,9 @@ theorem reindex_pack (x : ι → C.El) :
   rw [pack_eq, pack_eq]
   exact e.sum_comp (fun i => s.inc i (x i))
 
-theorem reindex_lift (X : C.Ob) (f : ι → C.Arr) :
-    (s.reindex e).lift X (fun i => f (e i)) = s.lift X f :=
-  sumAll_reindex _ _ e fun i => s.inc i ⊚ f i
-
-theorem reindex_desc (Y : C.Ob) (f : ι → C.Arr) :
-    (s.reindex e).desc Y (fun i => f (e i)) = s.desc Y f :=
-  sumAll_reindex _ _ e fun i => f i ⊚ s.pr i
-
 theorem reindex_diag (f : ι → C.Arr) :
     (s.reindex e).diag (t.reindex e) (fun i => f (e i)) = s.diag t f :=
   sumAll_reindex _ _ e fun i => t.inc i ⊚ f i ⊚ s.pr i
-
-@[simp] theorem reindex_compare :
-    (s.reindex e).compare (t.reindex e) = s.compare t :=
-  s.reindex_diag t e (fun i => (s.part i).id)
 
 end Stack
 end OAI.NumberTheory.BSD.RADCOM.Sheet

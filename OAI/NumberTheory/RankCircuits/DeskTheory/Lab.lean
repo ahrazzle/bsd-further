@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.API
@@ -141,9 +142,6 @@ variable [Finite α] [Nonempty α] {h : ℝ} {x y : Config S K α} {w u : Tape P
 lemma mono_cfg (hx : Legit h x w) (hy : y.Good) :
     L.cost h x w ≤ L.cost h (x+y) w := by
   simpa using L.mono hx (y := y) (u := 0) (by simpa using hx.add_cfg hy)
-
-lemma mono_tape (hx : Legit h x (w+u)) : L.cost h x w ≤ L.cost h x (w+u) := by
-  simpa using L.mono hx.left (y := 0) (u := u) (by simpa using hx)
 
 lemma chord (h : ℝ) (w : Tape P α) :
     ChordCompatible (fun x => Legit h x w) (fun x => L.cost h x w) where

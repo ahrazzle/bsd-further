@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -162,11 +163,6 @@ theorem stop :
     P.read a n (f.stop U V) ≤ (Hom.block g).stop (P.read a n U) (Q.read b m V) :=
   le_inf (P.read_mono a n h.legal_left (f.stop_le U V)) (Hom.image_le.mp
     ((h.image _).trans (Q.read_mono b m h.legal_right (f.image_stop U V))))
-
-theorem pass_le :
-    (Hom.block g).pass (P.read a n U) (Q.read b m V) ≤ Q.read b m (f.pass U V) :=
-  sup_le ((h.image U).trans (Q.read_mono b m h.legal_right (f.image_le_pass U V)))
-    (Q.read_mono b m h.legal_right (f.le_pass U V))
 
 omit [W.Sound] in
 theorem pass_eq :

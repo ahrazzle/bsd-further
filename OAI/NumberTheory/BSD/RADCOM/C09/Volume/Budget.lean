@@ -38,8 +38,6 @@ lemma le_budget [Fintype ι] (k : ι → ℝ) :
   refine max_le ?_ (Real.exp_pos _).le
   simpa using Real.add_one_le_exp (k i - 1)
 
-@[simp] lemma budget_one : budget (1 : ι → ℝ) = 1 := by simp [budget]
-
 lemma sum_verase {M : Type*} [AddCommMonoid M] [Fintype ι] (i : ι) (f : ι → M)
     [Fintype {j // j ≠ i}] :
     (∑ j : {j // j ≠ i}, f j) + f i = ∑ j, f j := by
@@ -54,24 +52,6 @@ lemma budget_mono {k l : ι → ℝ} (h : k ≤ l) : budget k ≤ budget l := by
   rw [budget_eq, budget_eq, Real.exp_le_exp]
   exact Finset.sum_le_sum fun i _ => sub_le_sub_right (h i) 1
 
-lemma budget_reindex (k : ι → ℝ) (f : κ ≃ ι) : budget (k ∘ f) = budget k := by
-  let := Fintype.ofFinite ι
-  let := Fintype.ofFinite κ
-  rw [budget_eq, budget_eq, ← Equiv.sum_comp f (fun i => k i - 1)]
-  rfl
-
-@[simp] lemma budget_sum (k : ι → ℝ) (l : κ → ℝ) :
-    budget (Sum.elim k l) = budget k * budget l := by
-  let := Fintype.ofFinite ι
-  let := Fintype.ofFinite κ
-  simp only [budget_eq, Fintype.sum_sum_type, Real.exp_add]
-  rfl
-
-@[simp] lemma budget_vaug (k : ι → ℝ) (t : ℝ) :
-    budget (vaug k t) = budget k * Real.exp (t - 1) := by
-  rw [vaug, budget_sum]
-  simp [budget_eq]
-
 lemma budget_verase (k : ι → ℝ) (i : ι) :
     budget (verase k i) = budget k * Real.exp (1 - k i) := by
   classical
@@ -83,12 +63,6 @@ lemma budget_verase_le {k : ι → ℝ} {i : ι} (h : 0 ≤ k i) :
     budget (verase k i) ≤ budget k * Real.exp 1 := by
   rw [budget_verase]
   exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (sub_le_self _ h)) (budget_nonneg _)
-
-@[simp] lemma budget_add_atOne (k : ι → ℝ) (i : ι) (s : ℝ) :
-    budget (k + atOne i s) = budget k * Real.exp s := by
-  classical
-  let := Fintype.ofFinite ι
-  simp [budget_add, atOne]
 
 @[fun_prop] lemma continuous_budget : Continuous (budget (ι := ι)) := by
   let := Fintype.ofFinite ι

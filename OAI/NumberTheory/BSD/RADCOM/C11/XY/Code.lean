@@ -183,16 +183,8 @@ lemma act_eq (p : T → Rˣ) (f : T → R) :
 @[simp] lemma act_apply (p : T → Rˣ) (f : T → R) (t : T) :
     act p f t = (p t : R) * f t := rfl
 
-@[simp] lemma act_one (f : T → R) : act 1 f = f := by ext; simp
-
 lemma act_comp (p q : T → Rˣ) (f : T → R) :
     act (p * q) f = act p (act q f) := by ext; simp [mul_assoc]
-
-@[simp] lemma act_inv (p : T → Rˣ) (f : T → R) :
-    act p (act p⁻¹ f) = f := by rw [← act_comp, mul_inv_cancel, act_one]
-
-@[simp] lemma inv_act (p : T → Rˣ) (f : T → R) :
-    act p⁻¹ (act p f) = f := by rw [← act_comp, inv_mul_cancel, act_one]
 
 /-- Remove a pointwise gauge. -/
 def strip (p : T → Rˣ) (U : Set (T → R)) := {f | act p f ∈ U}

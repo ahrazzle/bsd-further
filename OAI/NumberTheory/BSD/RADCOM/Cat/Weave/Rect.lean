@@ -157,60 +157,8 @@ theorem rect_inf [C.PureRects] (hs : S.Good)
   rw [hs.rect_singleton g (hg i hi), hs.rect_singleton g' (hg' i hi)]
 
 open scoped Function
-theorem rect_group (hs : S.Good) [DecidableEq ι]
-    {p : κ → Finset ι} (hp : Pairwise (Disjoint on p))
-    (g : ι → C.Cut) (t : Finset κ) :
-    (S.group p).rect (fun i => S.rect g (p i)) t =
-      S.rect g (t.biUnion p) := by
-  symm
-  apply ((hs.isRect g).group hp).eq_rect (hs.group hp)
-  intro i _
-  rw [singleton_biUnion]
-
-theorem zip_map_rect (hs : S.Good) (ht : T.Good) {f : ι → C.Arr}
-    (hf : ∀ i ∈ s, f i :ₒ S.obj {i} ⟶ T.obj {i})
-    (hg : ∀ i ∈ s, g i ≤ (S.obj {i}).full) :
-    (S.zip T f s).map (S.rect g s) = T.rect (fun i => (f i).map (g i)) s := by
-  apply ((hs.hom_zip ht f).map_isRect hs ht (hs.isRect g)).eq_rect ht
-  intro i hi
-  rw [hs.zip_singleton ht f (hf i hi), hs.rect_singleton g (hg i hi)]
-
-theorem zip_im (hs : S.Good) (ht : T.Good) {f : ι → C.Arr}
-    (hf : ∀ i ∈ s, f i :ₒ S.obj {i} ⟶ T.obj {i}) :
-    (S.zip T f s).im = T.rect (fun i => (f i).im) s := by
-  rw [im, hs.src_zip ht]
-  apply ((hs.hom_zip ht f).map_isRect hs ht hs.isRect_full).eq_rect ht
-  intro i hi
-  rw [hs.zip_singleton ht f (hf i hi), im, (hf i hi).src]
-
-theorem zip_epi (hs : S.Good) (ht : T.Good) {f : ι → C.Arr}
-    (hf : ∀ i ∈ s, f i :ₒ S.obj {i} ⟶ T.obj {i})
-    (he : ∀ i ∈ s, (f i).Epi) : (S.zip T f s).Epi := by
-  rw [Epi, hs.zip_im ht hf, hs.tgt_zip ht]
-  apply ht.rect_full_of
-  intro i hi
-  rw [(he i hi).im, (hf i hi).tgt]
 
 variable [C.PureRects]
-
-theorem zip_comap_rect (hs : S.Good) (ht : T.Good) {f : ι → C.Arr}
-    (hf : ∀ i ∈ s, f i :ₒ S.obj {i} ⟶ T.obj {i})
-    (hg : ∀ i ∈ s, g i ≤ (T.obj {i}).full) :
-    (S.zip T f s).comap (T.rect g s) =
-      (S.zip T f s).ker ⊔ S.rect (fun i => (f i).comap (g i)) s := by
-  have one (i : ι) (hi : i ∈ s) : (f i).im ≤ (T.obj {i}).full := by
-    have := hf i hi; wt
-  let h := S.zip T f s
-  let U := S.rect (fun i => (f i).comap (g i)) s
-  have hu : U ≤ h.src.full := by unfold U h; wt
-  have him : h.im = T.rect (fun i => (f i).im) s := hs.zip_im ht hf
-  have e : h.map (h.comap (T.rect g s)) = h.map U := by
-    rw [map_comap, him, ← ht.rect_inf one hg]
-    unfold h U
-    rw [hs.zip_map_rect ht hf (fun i hi => by have := hf i hi; wt)]
-    simp only [map_comap]
-  simpa only [comap_map_of_le (ker_le_comap ..) (comap_le_full ..),
-      comap_map, inf_of_le_left hu] using congrArg h.comap e
 
 end Good
 end

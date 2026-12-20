@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Defs
 
@@ -103,9 +104,6 @@ namespace Ob
 theorem id_mem (X : C.Ob) (x : C.El) : X.id x ∈ X.full := X.id.apply_mem x
 
 theorem id_apply (hx : x ∈ X.full) : X.id x = x := C.pr_self X hx
-
-theorem id_apply_iff : X.id x = x ↔ x ∈ X.full :=
-  ⟨fun e => e ▸ X.id_mem x, id_apply⟩
 
 theorem id_mem_of_mem (X : C.Ob) (hx : x ∈ U) : X.id x ∈ U :=
   C.adm_closed U.adm X x hx

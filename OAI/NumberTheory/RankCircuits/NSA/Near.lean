@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.NSA.Scale
@@ -97,9 +98,6 @@ theorem Near.tendsto (h : Near x a) : Tendsto id (hyperFilter x) (𝓝 a) :=
 
 theorem Near.ns (h : Near x a) : NS x := ⟨a, h⟩
 
-theorem Near.unique [T2Space A] (h : Near x a) {b : A} (k : Near x b) : a = b :=
-  tendsto_nhds_unique h.tendsto k.tendsto
-
 theorem Near.mem_of_closed (h : Near x a) {S : Set A} (hc : IsClosed S) (hx : HoldsSet S x) :
     a ∈ S := hc.mem_of_tendsto h.tendsto hx
 
@@ -119,9 +117,6 @@ theorem Near.pair (h : Near x a) (k : Near y b) : Near (hpair x y) (a,b) := by
   have hx := h.mem hU
   have hy := k.mem hV
   standardize with hx hy; exact le ⟨hx,hy⟩
-
-theorem NS.pair (h : NS x) (k : NS y) : NS (hpair x y) :=
-  (h.choose_spec.pair k.choose_spec).ns
 
 theorem Near.map' (h : Near x a) (f : A → B) (hf : ContinuousAt f a)
     (e : y = hmap f x) : Near y (f a) := e.symm ▸ h.map hf
@@ -145,8 +140,6 @@ theorem near_of_compact {K : Set A} (hK : IsCompact K) (hx : HoldsSet K x) :
 theorem ns_of_compact {K : Set A} (hK : IsCompact K) (hx : HoldsSet K x) : NS x :=
   (near_of_compact hK hx).choose_spec.2.ns
 
-theorem ns_of_compactSpace [CompactSpace A] (x : Hy A) : NS x :=
-  ns_of_compact isCompact_univ (by standardize; trivial)
 end Topology
 
 section Metric
@@ -214,9 +207,6 @@ variable [PseudoMetricSpace A]
 
 @[simp] theorem hdist_self (x : Hy A) : hdist x x = 0 := by standardize; simp
 
-@[simp] theorem hdist_std (x y : A) : hdist (std x) (std y) = std (dist x y) := by
-  standardize; rfl
-
 @[trop_trigger hdist] theorem hdist_nonneg (x y : Hy A) : 0 ≤ hdist x y := by
   standardize; exact dist_nonneg
 
@@ -225,12 +215,6 @@ theorem hdist_comm (x y : Hy A) : hdist x y = hdist y x := by standardize; exact
 theorem hdist_triangle (x y z : Hy A) : hdist x z ≤ hdist x y + hdist y z := by
   standardize; exact dist_triangle ..
 
-theorem Near.congr {x y : Hy A} {a : A} (h : Near x a) (k : NSA.hdist x y ≺ 1) :
-    Near y a := by
-  rw [hdist_comm] at k
-  rw [near_iff_hdist] at h ⊢
-  have := hdist_triangle y x (std a)
-  trop
 end
 
 end OAI.NumberTheory.RankCircuits.NSA

@@ -218,26 +218,6 @@ end
 variable [WallFreezeTheory] (l : W.Laws D) (l' : W'.Laws D) (l'' : W''.Laws D)
 include l l' l''
 
-omit l'' in
-private theorem left_inv
-    {i j : HMat ℕ → C.Arr}
-    (hi : W'.Hom D W'' i) (hj : W''.Hom D W' j)
-    (e : ∀ ⦃A⦄, D.Valid A → i A ⊚ f A = g A)
-    (e' : ∀ ⦃A⦄, D.Valid A → j A ⊚ g A = f A) :
-    ∀ ⦃A⦄, D.Valid A → j A ⊚ i A = (W'.X A).id := by
-  apply fz.uniq dc hp l l' l' fz.kills (hi.trans hj) (.id l'.typed)
-  intro A hA
-  rw [comp_assoc, e hA, e' hA, id_comp (fz.on hA).tgt]
-
-theorem iso (fg : W.Freeze D p W'' g) :
-    ∃ i, W'.Iso D W'' i ∧ ∀ ⦃A⦄, D.Valid A → i A ⊚ f A = g A := by
-  obtain ⟨i,hi,ei⟩ := fz.lift dc hp l l' l'' fg.kills fg.toHom
-  obtain ⟨j,hj,ej⟩ := fg.lift dc hp l l'' l' fz.kills fz.toHom
-  refine ⟨i, ⟨hi, ?_⟩, ei⟩
-  intro A hA
-  exact ⟨mono_of_left_inv (by rw [(hi.on hA).src]; exact fz.left_inv dc hp l l' hi hj ei ej hA),
-         epi_of_right_inv (by rw [(hi.on hA).tgt]; exact fg.left_inv dc hp l l'' hj hi ej ei hA)⟩
-
 end Freeze
 end WallRep
 end OAI.NumberTheory.BSD.RADCOM

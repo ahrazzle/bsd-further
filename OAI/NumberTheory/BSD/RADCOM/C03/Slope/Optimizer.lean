@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
 
@@ -74,13 +75,6 @@ lemma RelativeLaw.H_tail_atBot (h : D.RelativeLaw) (hx : D.Reg x)
   rw [d1_of_le (hi hy)] at hK
   linear_combination hK + mul_nonneg (sub_nonneg.mpr ht) (sub_nonneg.mpr (len_mono (hi hy)))
 
-lemma Good.H_tail (h : D.Good) : Tendsto D.H atTop (𝓝 0) := by
-  simpa [score, h.deg_bot, LenZero.len_bot] using h.relativeLaw.H_tail_atTop h.bot (fun _ _ ↦ bot_le)
-
-lemma FullOn.H_tail' (h : D.FullOn x) :
-    Tendsto (fun t ↦ D.H t - D.score t x) atBot (𝓝 0) :=
-  h.relativeLaw.H_tail_atBot h.top (fun _ ↦ h.le)
-
 variable {ι : Type*} {l : Filter ι} {z : ι → ℝ} {p : ι → L}
 
 lemma RelativeLaw.opt_atTop (h : D.RelativeLaw) (hx : D.Reg x)
@@ -97,20 +91,6 @@ lemma RelativeLaw.opt_atTop (h : D.RelativeLaw) (hx : D.Reg x)
   rw [score] at k ⊢
   linear_combination k + h.tangent_of_opt hi (z i - 1)
 
-lemma RelativeLaw.opt_atBot (h : D.RelativeLaw) (hx : D.Reg x)
-    (up : ∀ ⦃y⦄, D.Reg y → y ≤ x) (tz : Tendsto z l atBot)
-    (hp : ∀ᶠ i in l, D.Opt (z i) (p i)) :
-    Tendsto p l (𝓝 x) := by
-  have tu : Tendsto (fun i ↦ z i + 1) l atBot := tendsto_atBot_add_const_right _ _ tz
-  rw [DistRank.tendsto_iff]
-  apply squeeze_zero' (Eventually.of_forall fun _ ↦ d1_nonneg ..) _
-    ((h.H_tail_atBot hx up).comp tu)
-  filter_upwards [hp] with i hi
-  rw [d1_of_le (up hi.1), Function.comp_apply]
-  have k := h.score_le_H (z i) hx
-  rw [score] at k ⊢
-  linear_combination k + h.tangent_of_opt hi (z i + 1)
-
 end Tail
 
 section
@@ -118,15 +98,6 @@ variable [MetricSpace L] [DistRank L] [IicComplete L]
 
 lemma Good.tendsto_hi (h : D.Good) : Tendsto D.hi atTop (𝓝 ⊥) :=
   h.relativeLaw.opt_atTop h.bot (fun _ _ ↦ bot_le) tendsto_id (Eventually.of_forall h.hi_opt)
-
-lemma Good.tendsto_lo (h : D.Good) : Tendsto D.lo atTop (𝓝 ⊥) :=
-  h.relativeLaw.opt_atTop h.bot (fun _ _ ↦ bot_le) tendsto_id (Eventually.of_forall h.lo_opt)
-
-lemma FullOn.tendsto_hi' (h : D.FullOn x) : Tendsto D.hi atBot (𝓝 x) :=
-  h.relativeLaw.opt_atBot h.top (fun _ ↦ h.le) tendsto_id (Eventually.of_forall h.hi_opt)
-
-lemma FullOn.tendsto_lo' (h : D.FullOn x) : Tendsto D.lo atBot (𝓝 x) :=
-  h.relativeLaw.opt_atBot h.top (fun _ ↦ h.le) tendsto_id (Eventually.of_forall h.lo_opt)
 
 end
 
@@ -164,32 +135,6 @@ lemma of_increment (hd : D.Sortable) (e : ∀ x, D.Reg x ↔ E.Reg x)
 variable (h : D.SortLe E b)
 include h
 
-lemma mono {a : ℝ} (hab : a ≤ b) : D.SortLe E a where
-  inf := h.inf
-  sup := h.sup
-  le hx hy := (add_le_add le_rfl (mul_le_mul_of_nonneg_right hab (gap_nonneg ..))).trans (h.le hx hy)
-
-lemma restrict {p q : L → Prop}
-    (inf : ∀ x y, p x → q y → p (x ⊓ y))
-    (sup : ∀ x y, p x → q y → q (x ⊔ y)) :
-    (D.restrict p).SortLe (E.restrict q) b where
-  inf hx hy := ⟨h.inf hx.1 hy.1, inf _ _ hx.2 hy.2⟩
-  sup hx hy := ⟨h.sup hx.1 hy.1, sup _ _ hx.2 hy.2⟩
-  le hx hy := h.le hx.1 hy.1
-
-lemma restrict_le {a c : L} (le : a ≤ c) :
-    (D.restrict (· ≤ a)).SortLe (E.restrict (· ≤ c)) b :=
-  h.restrict (fun _ _ hx _ ↦ inf_le_left.trans hx) (fun _ _ hx hy ↦ sup_le (hx.trans le) hy)
-
-lemma restrict_ge {a c : L} (le : a ≤ c) :
-    (D.restrict (a ≤ ·)).SortLe (E.restrict (c ≤ ·)) b :=
-  h.restrict (fun _ _ hx hy ↦ le_inf hx (le.trans hy)) (fun _ _ _ hy ↦ hy.trans le_sup_right)
-
-lemma restrict_Icc {a c a' c' : L} (ha : a ≤ a') (hc : c ≤ c') :
-    (D.restrict (· ∈ Icc a c)).SortLe (E.restrict (· ∈ Icc a' c')) b :=
-  h.restrict (fun _ _ hx hy ↦ ⟨le_inf hx.1 (ha.trans hy.1), inf_le_left.trans hx.2⟩)
-    (fun _ _ hx hy ↦ ⟨hy.1.trans le_sup_right, sup_le (hx.2.trans hc) hy.2⟩)
-
 lemma sort (hx : D.Reg x) (hy : E.Reg y) (s t : ℝ) :
     D.score s x + E.score t y + (s+b-t) * gap x y ≤
       D.score s (x ⊓ y) + E.score t (x ⊔ y) := by
@@ -198,23 +143,11 @@ lemma sort (hx : D.Reg x) (hy : E.Reg y) (s t : ℝ) :
   linear_combination h.le hx hy + s * hg
     - t * gap_eq_sup x y
 
-lemma sort_strikes (hx : D.Reg x) (hy : E.Reg y) (hst : s ≤ t) :
-    D.score s x + E.score (t+b) y ≤ D.score t (x ⊓ y) + E.score (s+b) (x ⊔ y) := by
-  have hh := mul_nonneg (sub_nonneg.mpr hst)
-    (sub_nonneg.mpr (len_mono (show x ⊓ y ≤ y from inf_le_right)))
-  unfold score
-  linear_combination h.le hx hy + hh + s * len_val x y - b * gap_eq_sup x y
-
 end
 
 section
 variable (h : D.SortLe E b) (hd : D.Feasible) (he : E.Feasible)
 include h hd he
-
-lemma gap_le (hx : D.Reg x) (hy : E.Reg y) (s t : ℝ) :
-    (s+b-t) * gap x y ≤ D.H s - D.score s x + (E.H t - E.score t y) := by
-  linear_combination h.sort hx hy s t + hd.score_le_H s (h.inf hx hy)
-    + he.score_le_H t (h.sup hx hy)
 
 lemma opt (hx : D.Opt s x) (hy : E.Opt t y) (le : t ≤ s+b) :
     D.Opt s (x ⊓ y) ∧ E.Opt t (x ⊔ y) := by
@@ -228,21 +161,6 @@ lemma opt (hx : D.Opt s x) (hy : E.Opt t y) (le : t ≤ s+b) :
   refine ⟨⟨hi, si.antisymm ?_⟩, ⟨hs, ss.antisymm ?_⟩⟩
   · linear_combination k + ss
   · linear_combination k + si
-
-lemma opt_le [Strict L] (hx : D.Opt s x) (hy : E.Opt t y) (lt : t < s+b) : x ≤ y := by
-  have k := h.gap_le hd he hx.1 hy.1 s t
-  rw [hx.2, hy.2, sub_self, sub_self, zero_add] at k
-  exact gap_eq_zero.mp ((nonpos_of_mul_nonpos_right k (sub_pos.mpr lt)).antisymm (gap_nonneg ..))
-
-lemma antitone_sub_H : Antitone (fun t ↦ E.H (t+b) - D.H t) := by
-  intro s t hst
-  change _ - _ ≤ _ - _
-  rw [sub_le_iff_le_add, sub_add_eq_add_sub, he.H_le_iff]
-  intro y hy
-  rw [le_sub_comm, hd.H_le_iff]
-  intro x hx
-  linear_combination h.sort_strikes hx hy hst + hd.score_le_H t (h.inf hx hy)
-    + he.score_le_H (s+b) (h.sup hx hy)
 
 end
 
@@ -311,23 +229,12 @@ lemma FullOn.H_eq_score_iff (h : D.FullOn x) :
   ⟨fun he ↦ (h.le (h.hi_reg _)).antisymm (h.le_hi ⟨h.top, he.symm⟩),
     fun he ↦ by rw [← (h.hi_opt t).2, he]⟩
 
-lemma ClosedLaw.le_hi_of_score (h : D.ClosedLaw) (hx : D.Reg x)
-    (hu : ∀ y, D.Reg y → y ≤ x → D.score t y ≤ D.score t x) : x ≤ D.hi t := by
-  have hy := h.hi_opt t
-  have s := h.sup hx hy.1
-  refine le_sup_left.trans (h.le_hi ⟨s, (h.score_le_H t s).antisymm ?_⟩)
-  linear_combination h.score_supermod hx hy.1 t + hu _ (h.inf hx hy.1) inf_le_left - hy.2
-
 lemma ClosedLaw.lo_le_of_score (h : D.ClosedLaw) (hx : D.Reg x)
     (hu : ∀ y, D.Reg y → x ≤ y → D.score t y ≤ D.score t x) : D.lo t ≤ x := by
   have hy := h.lo_opt t
   have i := h.inf hx hy.1
   refine (h.lo_le ⟨i, (h.score_le_H t i).antisymm ?_⟩).trans inf_le_left
   linear_combination h.score_supermod hx hy.1 t + hu _ (h.sup hx hy.1) le_sup_left - hy.2
-
-lemma Good.le_hi_of_score (h : D.Good) (hx : D.Reg x)
-    (hu : ∀ y, D.Reg y → y ≤ x → D.score t y ≤ D.score t x) : x ≤ D.hi t :=
-  h.closedLaw.le_hi_of_score hx hu
 
 lemma Good.lo_le_of_score (h : D.Good) (hx : D.Reg x)
     (hu : ∀ y, D.Reg y → x ≤ y → D.score t y ≤ D.score t x) : D.lo t ≤ x :=

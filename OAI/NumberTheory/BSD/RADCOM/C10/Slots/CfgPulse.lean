@@ -29,10 +29,6 @@ variable (x : Cfg G ι)
 @[simp] theorem q_pulse (i : ι) (t : ℝ) : (x.pulse i t).q = x.actual i := by
   cases x <;> rfl
 
-@[simp] theorem pulse_comp (f : κ → ι) (j : κ) (t : ℝ) :
-    (x.comp f).pulse j t = x.pulse (f j) t := by
-  cases x <;> rfl
-
 theorem pulse_eq_of_isH (U : Ultrafilter ι) (h : x.IsH) (i : ι) (t : ℝ) :
     x.pulse i t = .make (x.value U) t := by
   cases x with

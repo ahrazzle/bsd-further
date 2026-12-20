@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Injective
@@ -31,14 +32,6 @@ lemma Floats.smooth {x : M} (hx : Floats p x) (a : ℤ_[p]) :
     (show ∀ᶠ x in 𝓝 (residue p n a), x = residue p n a by simp [nhds_discrete])]
     with b hb
   exact smul_of_residue hn hb
-
-lemma Floats.map_smul {x : M} (hx : Floats p x) (f : M →+ N) (a : ℤ_[p]) :
-    f (a • x) = a • f x := by
-  obtain ⟨n, hn⟩ := hx
-  have hn' : (p.val^n : ℕ) • f x = 0 := by rw [← map_nsmul, hn, map_zero]
-  have e : residue p n a = residue p n (residue p n a).val := by simp
-  rw [smul_of_residue hn e, smul_of_residue hn' e]
-  simp_rw [Nat.cast_smul_eq_nsmul, map_nsmul]
 
 lemma divs_end (f : End ℤ_[p] (Divs p)) :
     ∃ a : ℤ_[p], ∀ x, f x = a • x := by
@@ -121,28 +114,6 @@ lemma Light.hom_finite (hm : Light p M) (hn : Light p N) :
   intro f hf
   ext x
   exact hb (f x) fun i => DFunLike.congr_fun (congrFun hf i) x
-
-lemma Light.finite_torsion (hm : Light p M) (n : ℕ) :
-    {x : M | (p.val ^ n : ℕ) • x = 0}.Finite := by
-  obtain ⟨ι, _, b, hb⟩ := hm.separates
-  let f := LinearMap.pi b
-  have hinj : Function.Injective f :=
-    (injective_iff_map_eq_zero f).mpr fun x hx => hb _ (congrFun hx)
-  refine ((Set.Finite.pi (fun _ : ι => Divs.finite_torsion p n)).preimage hinj.injOn).subset ?_
-  intro x hx i _
-  change (p.val ^ n : ℕ) • b i x = 0
-  change (p.val ^ n : ℕ) • x = 0 at hx
-  rw [← map_nsmul, hx, map_zero]
-
-lemma Light.of_injective (hn : Light p N) (f : M →ₗ[ℤ_[p]] N)
-    (hf : Function.Injective f) : Light p M where
-  torsion x := by
-    obtain ⟨n, hn⟩ := hn.torsion (f x)
-    exact ⟨n, hf (by rw [map_nsmul, hn, map_zero])⟩
-  fin := (hn.fin.preimage hf.injOn).subset (fun x hx => by
-    change p.val • x = 0 at hx
-    change p.val • f x = 0
-    rw [← map_nsmul, hx, map_zero])
 
 /-- p-divisible submodule. -/
 def Spills (S : Submodule ℤ_[p] M) : Prop := ∀ x ∈ S, ∃ y ∈ S, p.val • y = x

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral
@@ -119,9 +120,5 @@ private theorem column [C.Tensor] [C.Rectangle] [C.Linear KB]
 public theorem strongTheory [HiddenEI] [FreeTheory] : StrongTheory where
   sub h ha _ hx hd := Strong.sub h ha hx hd
   plane hw _ _ _ _ q := ⟨(column hw q).setup, (column hw q).strong⟩
-
-public theorem planeSubEI [HiddenEI] [FreeTheory] : PlaneSubEI where
-  ei hw _ _ _ _ _ _ _ _ hf m h0 := (Neutral.of_mono (column hw _).setup ((column hw _).embed _) hf m
-    (by rw [Chart.d_test, h0, map_zero])).ei
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

@@ -39,9 +39,6 @@ def fst : J →L[ℝ] L₁ :=
 def snd : J →L[ℝ] L₂ :=
   ((1 : Beta).form.toLinearMap.comp (Form.proj (dims β R S) true)).toContinuousLinearMap
 
-lemma fst_apply (x : J) (i) : fst x i = x false := rfl
-lemma snd_apply (x : J) (i) : snd x i = x true := rfl
-
 def both (x : L₁) (y : L₂) : J :=
   ⟨Bool.rec (x ()) (y ())⟩
 
@@ -54,7 +51,6 @@ lemma ext {x y : J} (hl : fst x = fst y) (hr : snd x = snd y) : x = y := by
 
 @[simp] lemma fst_both (x : L₁) (y : L₂) : fst (both x y) = x := rfl
 @[simp] lemma snd_both (x : L₁) (y : L₂) : snd (both x y) = y := rfl
-@[simp] lemma both_fst_snd (x : J) : both (fst x) (snd x) = x := ext rfl rfl
 @[simp] lemma fst_one : fst (1 : J) = 1 := rfl
 @[simp] lemma snd_one : snd (1 : J) = 1 := rfl
 
@@ -99,12 +95,6 @@ lemma dot_split (x y : J) : x.dot y = (fst x).dot (fst y) + (snd x).dot (snd y) 
   rw [dot_split]; simp
 
 @[simp] lemma inr_dot (x : L₂) (y : J) : (inr β R x).dot y = x.dot (snd y) := by
-  rw [dot_split]; simp
-
-@[simp] lemma dot_inl (x : J) (y : L₁) : x.dot (inl S y) = (fst x).dot y := by
-  rw [dot_split]; simp
-
-@[simp] lemma dot_inr (x : J) (y : L₂) : x.dot (inr β R y) = (snd x).dot y := by
   rw [dot_split]; simp
 
 lemma xy_false (β : Beta) (x y : R → ℝ) :

@@ -105,12 +105,6 @@ lemma momentR_cont : Continuous momentR := by
       (by unfold Function.uncurry; fun_prop) _ _
   exact this.mul (this.comp continuous_id.neg)
 
-lemma moment_cont : Continuous moment := by
-  have : Continuous boxC :=
-    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-      (by unfold Function.uncurry; fun_prop) _ _
-  exact this.mul (this.comp continuous_id.neg)
-
 lemma boxC_eq (hs : s ≠ 0) : boxC s = (Complex.exp (s*width) - 1) / s := by
   simp [boxC, integral_exp_mul_complex hs]
 

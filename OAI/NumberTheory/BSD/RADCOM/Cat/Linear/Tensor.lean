@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Map
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
@@ -170,11 +171,6 @@ theorem arr_unit_mul {f : C.Arr} (d : F.Dom f.src) (e : F.Dom f.tgt) (a : C.Unit
   rwₒ [link_arr, link_arr] at h
   exact h
 
-theorem arr_unitCenter [C.UnitStable] [D.UnitStable] {X : C.Ob} (d : F.Dom X) (a : C.UnitEnd) :
-    F.arr ((C.unitCenter a).app X) = (D.unitCenter (F.mapUnit a)).app (F.ob X) := by
-  change F.arr (a.arr * X.id) = (F.mapUnit a).arr * (F.ob X).id
-  rwₒ [arr_unit_mul, arr_id]
-
 section
 variable [C.Linear K] [C.Compatible K]
 
@@ -214,22 +210,6 @@ theorem linear_push :
   exact ⟨fun _ d a => F.arr_sca_unit d a⟩
 
 end
-
-include F in
-theorem reflect_compatible [C.Linear K] [D.Linear K] [F.Linear K]
-    [F.Total] [F.Faithful] [D.Compatible K] : C.Compatible K where
-  tensor X Y a := by
-    rwₒ [← Link.arr_inj (F.link X * F.link Y) (F.link X * F.link Y),
-      Link.arr_sca_of, Link.arr_mul, Link.arr_sca_of, Link.arr_id_of, Link.tgt_mul, sca_tensor]
-
-variable (K) in
-theorem compatible_pull [F.PP] [F.Total] [F.Reflects] [F.Full]
-    [D.Linear K] [D.Compatible K] :
-    letI := F.pullLinear K
-    C.Compatible K := by
-  let := F.pullLinear K
-  let : F.Linear K := F.linear_pull K
-  exact F.reflect_compatible
 
 end Map
 

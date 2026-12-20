@@ -240,12 +240,6 @@ theorem tr_of_rows {A : QMat ι ι} {s} (hA : A.Rows s) :
     intro i p
     exact hA (i := i) (j := i) (fun h => p (congrArg (fun q : ℍ => q.re) h)))
 
-theorem tr_of_cols {A : QMat ι ι} {s} (hA : A.Cols s) :
-    A.tr = ∑ i ∈ s, (A i i).re :=
-  finsum_eq_sum_of_support_subset _ (by
-    intro i p
-    exact hA (i := i) (j := i) (fun h => p (congrArg (fun q : ℍ => q.re) h)))
-
 theorem tr_fintype [Fintype ι] (A : QMat ι ι) :
     A.tr = ∑ i, (A i i).re :=
   tr_of_rows (rows_univ _)

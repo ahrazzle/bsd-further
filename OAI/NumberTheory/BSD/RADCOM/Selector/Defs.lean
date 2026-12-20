@@ -104,8 +104,6 @@ def map (f : α → β) : Selector R β where
 
 @[simp] theorem map_id : P.map id = P := rfl
 
-theorem map_map (f : α → β) (g : β → γ) : (P.map f).map g = P.map (g ∘ f) := rfl
-
 section
 variable {F : Type*} [FunLike F R S] [RingHomClass F R S]
 
@@ -116,7 +114,6 @@ def post (φ : F) : Selector S α where
   event_compl s := by rw [P.event_compl, map_sub, map_one]
   event_inter s t := by rw [P.event_inter, map_mul]
 
-theorem post_event (φ : F) (s) : P.post φ s = φ (P s) := rfl
 end
 
 /-- Assertion that every event projector commutes with x. -/

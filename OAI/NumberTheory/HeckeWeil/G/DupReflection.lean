@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.DupWeb
 
@@ -73,11 +74,6 @@ def lift : Emb (web W) W' where
 
 lemma Rep.lift {a : web W A} {x : W (A ▣ T)} (hx : Rep x a) :
     e x = (lift e) a ⊗ᵍ 0 := hx.extend e
-
-lemma lift_inject (x : W A) : (lift e) ((inject W) x) = e x := by
-  apply (isometry_ten_r (0 : W' A)).injective; beta_reduce
-  rw [← (rep_inject x A).lift, e.ten]
-  simp [o]
 
 variable {G : Frame} (Y : Web G) (r : Recode F G)
 

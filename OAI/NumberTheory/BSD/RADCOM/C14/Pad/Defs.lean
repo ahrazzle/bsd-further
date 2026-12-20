@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Enc
 
@@ -34,10 +35,6 @@ def move (b : S.book.Enc α) (f : α → G) : W.C.Back.Arr :=
 
 def shift (b : S.book.Enc α) (f : α → G) : W.G.Back.Arr :=
   W.Harr (S.move b f)
-
-/-- Plain move on `S.sep`. -/
-def slide (r : G) : W.C.Back.Arr :=
-  S.u.arrow S.u (Equiv.addRight r) * S.aux.back.id
 
 end Pad
 end OAI.NumberTheory.BSD.RADCOM.C14

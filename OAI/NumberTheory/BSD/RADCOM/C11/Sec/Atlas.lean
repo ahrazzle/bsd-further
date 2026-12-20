@@ -32,13 +32,8 @@ def width : ℤ := qval (A.T i) x
 
 lemma l_mat : (A.l i).mat = (A.T i).map (↑) := rfl
 
-lemma width_eq : A.width i x = qval (A.T i) x := rfl
-
 lemma l_ev : (A.l i).ev (fun j ↦ x j) (fun j ↦ x j) = A.width i x := by
   simp [SymMat.ev_eq, l_mat, width, qval, Matrix.mulVec, dotProduct]
-
-@[simp] lemma width_zero : A.width i 0 = 0 := qval_zero _
-@[simp] lemma width_neg : A.width i (-x) = A.width i x := qval_neg _ _
 
 lemma width_zsmul (n : ℤ) : A.width i (n • x) = n^2 * A.width i x := qval_smul _ _ _
 
@@ -76,11 +71,6 @@ def LHom (i : Λ) : Atlas I Λ →+ Line (mp I) where
   map_zero' := rfl
   map_add' _ _ := rfl
 
-def THom (i : Λ) : Atlas I Λ →+ Matrix I I ℤ where
-  toFun A := A.T i
-  map_zero' := rfl
-  map_add' _ _ := rfl
-
 @[simp] lemma zero_L : (0 : Atlas I Λ).L i = 0 :=
   map_zero (LHom (I := I) i)
 
@@ -90,32 +80,8 @@ def THom (i : Λ) : Atlas I Λ →+ Matrix I I ℤ where
 @[simp] lemma sub_L : (A - B).L i = A.L i - B.L i :=
   map_sub (LHom i) A B
 
-@[simp] lemma neg_L : (-A).L i = -A.L i :=
-  map_neg (LHom i) A
-
-@[simp] lemma zero_T : (0 : Atlas I Λ).T i = 0 :=
-  map_zero (THom (I := I) i)
-
-@[simp] lemma add_T : (A + B).T i = A.T i + B.T i :=
-  map_add (THom i) A B
-
-@[simp] lemma sub_T : (A - B).T i = A.T i - B.T i :=
-  map_sub (THom i) A B
-
-@[simp] lemma neg_T : (-A).T i = -A.T i :=
-  map_neg (THom i) A
-
 @[simp] lemma zero_l : (0 : Atlas I Λ).l i = 0 :=
   map_zero (lHom (I := I) i)
-
-@[simp] lemma add_l : (A + B).l i = A.l i + B.l i :=
-  map_add (lHom i) A B
-
-@[simp] lemma sub_l : (A - B).l i = A.l i - B.l i :=
-  map_sub (lHom i) A B
-
-@[simp] lemma neg_l : (-A).l i = -A.l i :=
-  map_neg (lHom i) A
 
 @[simp] lemma zero_width : (0 : Atlas I Λ).width i x = 0 :=
   map_zero (widthHom i x)
@@ -126,16 +92,8 @@ def THom (i : Λ) : Atlas I Λ →+ Matrix I I ℤ where
 @[simp] lemma sub_width : (A - B).width i x = A.width i x - B.width i x :=
   map_sub (widthHom i x) A B
 
-@[simp] lemma neg_width : (-A).width i x = -A.width i x :=
-  map_neg (widthHom i x) A
-
 section reindex
 variable (A₁ : Atlas I₁ Λ₁) (e : I₁ ≃ I) (s : Λ → Λ₁)
-
-def reindex : Atlas I Λ where
-  L i := (A₁.L (s i)).pull (rename e)
-  T i := (A₁.T (s i)).submatrix e.symm e.symm
-  isMat i := (A₁.isMat (s i)).pull_rename_equiv e (by ext; simp)
 
 end reindex
 

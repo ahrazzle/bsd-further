@@ -86,9 +86,6 @@ theorem arr_bijective : Function.Bijective F.arr :=
 @[simp] theorem inverse_arr (f) : F.inverse.arr (F.arr f) = f :=
   F.arr_bijective.injective (F.arr_inverse _)
 
-theorem comp_inverse : F.comp F.inverse = D.idMap := ext_total F.arr_inverse
-theorem inverse_comp : F.inverse.comp F = C.idMap := ext_total F.inverse_arr
-
 instance [F.StrictAdd] : F.inverse.StrictAdd where
   zero := F.ob_bijective.injective (by rw [ob_inverse, ob_zero])
   fst _ _ _ _ := F.arr_bijective.injective (by rwₒ [arr_inverse, arr_fst, ob_inverse, ob_inverse])
@@ -103,12 +100,6 @@ instance : F.inverse.IsEquiv := inferInstanceAs F.inverseData.lift.IsEquiv
 @[simp] theorem cut_inverse (V) : F.cut (F.inverse.cut V) = V := by
   induction V using Cut.induction_sup with
   | single Y V v => exact F.isId_compare.cut F.inverseData.respects_compare (by wt) v
-  | sup _ _ h k => rw [cut_sup, cut_sup, h, k]
-
-@[simp] theorem inverse_cut (U) : F.inverse.cut (F.cut U) = U := by
-  induction U using Cut.induction_sup with
-  | single X U u =>
-    rwₒ [← F.cut_inj (F.dom_all X), cut_inverse]
   | sup _ _ h k => rw [cut_sup, cut_sup, h, k]
 
 instance [C.Reg] [D.Reg] [F.StrictSub] : F.inverse.StrictSub where
@@ -138,22 +129,6 @@ theorem split_inverse (X Y) :
     F.split (F.inverse.ob X) (F.inverse.ob Y) ⊚ F.arr (F.inverse.split X Y) = (X * Y).id :=
   (F.isId_compare.split F.inverseData.monoidal_compare (X := X) (Y := Y)
     (by wt) (by wt)).trans (D.idMap.split_id (by wt) (by wt))
-
-theorem inverse_unit : F.inverse.unit ⊚ F.inverse.arr F.unit = 1 := by
-  apply F.arr_bijective.injective
-  rwₒ [arr_comp, arr_inverse, ← id_one, arr_id]
-  apply F.iso_unit.mono.cancel (by wt) (by wt)
-  rwₒ [← comp_assoc, unit_inverse, ← id_one, id_comp, comp_id]
-
-theorem inverse_split (X Y) :
-    F.inverse.split (F.ob X) (F.ob Y) ⊚ F.inverse.arr (F.split X Y) = (X * Y).id := by
-  apply F.arr_bijective.injective
-  rwₒ [arr_comp, arr_inverse, arr_id]
-  have i := F.iso_split (F.dom_all X) (F.dom_all Y)
-  apply i.mono.cancel (by wt) (by wt)
-  have e := F.split_inverse (F.ob X) (F.ob Y)
-  rw [inverse_ob, inverse_ob] at e
-  rwₒ [← comp_assoc, e, id_comp, comp_id]
 
 instance [F.StrictMul] : F.inverse.StrictMul where
   unit_one := by

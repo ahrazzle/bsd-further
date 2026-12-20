@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Gate.Rates
@@ -28,7 +29,6 @@ def linear (h : R.Lin f) : R.A →ₗ[K] R.A :=
   { toFun := f, map_add' := h.add, map_smul' := h.smul }
 
 lemma zero (h : R.Lin f) : f 0 = 0 := map_zero h.linear
-lemma neg (h : R.Lin f) (x) : f (-x) = -f x := map_neg h.linear x
 lemma sub (h : R.Lin f) (x y) : f (x-y) = f x - f y := map_sub h.linear x y
 
 lemma sum (h : R.Lin f) {J : Type*} (s : Finset J) (x : J → R.A) :
@@ -101,12 +101,6 @@ lemma slice (i) : R.Blade (R.slice i) :=
 
 lemma above (hc : c ≠ 0) : R.Blade (R.above c) :=
   ⟨.of_map _ (fun _ _ h => h.above c),fun _ _ h => h.above hc⟩
-
-lemma below (hc : c ≠ 0) : R.Blade (R.below c) :=
-  ⟨.of_map _ (fun _ _ h => h.below c),fun _ _ h => h.below hc⟩
-
-lemma slab (ha : a ≠ 0) (hb : b ≠ 0) : R.Blade (R.slab a b) :=
-  (above ha).comp (below hb)
 
 end Blade
 
@@ -199,17 +193,9 @@ lemma le (hf : R.Form f) (hx : R.Le a x) (hy : R.Le b y) :
     R.Le (a+b) (f x y) :=
   hf.pass le_all.hardy le_all.hardy le_all.hardy le_prod hx hy
 
-lemma pos (hf : R.Form f) (hx : R.Pos x) (hy : R.Pos y) :
-    R.Pos (f x y) :=
-  hf.pass ge_all.hardy ge_all.hardy ge_all.hardy pos_prod hx hy
-
 lemma rate (hf : R.Form f) (hx : R.Rate a x) (hy : R.Rate b y) :
     R.Rate (a+b) (f x y) :=
   ⟨hf.ge hx.ge hy.ge,hf.le hx.le hy.le⟩
-
-lemma mark (hf : R.Form f) (hl : l.axis ≠ spindle) (hx : R.Mark l a x) (hy : R.Mark l b y) :
-    R.Mark l (a+b) (f x y) :=
-  hf.pass (mark_hardy hl) (mark_hardy hl) (mark_hardy hl) mark_prod hx hy
 
 end Form
 
@@ -283,14 +269,6 @@ lemma port (hf : R.Double r f x) (h : ∀ i j a b, R.Join i j a b r → P (f i j
     exact h i j _ _ hj
   · rw [hf.support i j hj]
     exact P.zero
-
-lemma sub (hf : R.Double r f x) (hg : R.Double r g y) :
-    R.Double r (fun i j => f i j - g i j) (x-y) where
-  total := by
-    obtain ⟨_,p,q⟩ := hf.total
-    obtain ⟨_,p',q'⟩ := hg.total
-    exact ⟨_,p.sub p',fun i => (q i).sub (q' i)⟩
-  support i j h := sub_eq_zero.mpr ((hf.support i j h).trans (hg.support i j h).symm)
 
 lemma sum {J : Type*} {f : J → R.I → R.I → R.A} {x : J → R.A}
     (h : ∀ k, R.Double r (f k) (x k)) (s : Finset J) :

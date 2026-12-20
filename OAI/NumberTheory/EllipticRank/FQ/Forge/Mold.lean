@@ -41,9 +41,6 @@ def Same (y : Mold F v a) :=
     Ties x.block.t (y.block.t.pull r.b) ∧
     ∀ s, x.out s = y.out (r.b s)
 
-@[refl] theorem Same.refl : Same x x :=
-  ⟨.refl _,fun _ => rfl,by simpa [Ctx.Reindex.refl] using Ties.refl x.block.t,fun _ => rfl⟩
-
 namespace Same
 variable {x y z : Mold F v a}
 

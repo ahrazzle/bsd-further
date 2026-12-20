@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Band
 public import OAI.NumberTheory.RankCircuits.NSA.Scale
@@ -43,7 +44,6 @@ theorem HB.ext {I J : HB} (ha : I.a = J.a) (hb : I.b = J.b) : I = J := by standa
 theorem HB.b_pos (I : HB) : 0 < I.b := by standardize; exact I.pos'
 @[trop_trigger HB.ell] theorem HB.ell_pos (I : HB) : 0 < I.ell := by standardize; exact I.ell_pos
 
-theorem HB.mem {I : HB} {x : ℝˢ} : x ∈ I ↔ I.a < x ∧ x < I.b := by standardize; rfl
 theorem HB.subset {I J : HB} : I ⊆ J ↔ J.a ≤ I.a ∧ I.b ≤ J.b := by standardize; exact Band.subset_iff
 
 @[trop_trigger HB.b] theorem HB.lt (I : HB) : I.a < I.b := by standardize; exact I.lt

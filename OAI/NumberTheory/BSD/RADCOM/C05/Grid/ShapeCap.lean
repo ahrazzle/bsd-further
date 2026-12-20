@@ -239,10 +239,6 @@ theorem Critical.face (h : s.Critical F P A) : s.IsFace F := h.large.face
 
 theorem Critical.refines (h : s.Critical F P A) : P.Refines F := h.large.refines
 
-theorem Critical.congr (h : s.Critical F P A) (he : F.cost.TEq A B) :
-    s.Critical F P B :=
-  ⟨h.point, h.subset, he.symm.trans h.teq⟩
-
 theorem Critical.mono (h : s.Critical F P A) (hg : F ⊆ G) (hp : G ⊆ P) :
     s.Critical G P A :=
   ⟨h.point, hp, h.teq.mono ((h.point.face.subset hp).subset_rowLE hg)⟩
@@ -301,10 +297,6 @@ theorem Apart.cap_union [DecidableEq (Wall ℤ)] (h : s.Apart t)
 namespace IsFace
 
 theorem cap_nonneg (h : s.IsFace F) (A) : 0 ≤ s.cap F A := h.isCost.capacity_nonneg A
-
-theorem cap_pos (h : s.IsFace F) (ha : s.Valid rw A) :
-    0 < s.cap F A ↔ s.I.TStrict F.cost A :=
-  h.isCost.capacity_pos ha.rowLE
 
 theorem cap_self_pos (h : s.IsFace F) : 0 < s.cap F s.I := h.isCost.capacity_self_pos
 
@@ -367,9 +359,6 @@ theorem cap_cost (h : s.Point P) (hf : F ⊆ P) (B) :
     F.cost.teq_self_zero.add (HMat.TEq.refl _ G.cost)
 
 end Point
-
-theorem Large.cap_le (h : s.Large F P A) (B) : s.cap F A ≤ s.cap P B :=
-  (h.face.cap_mono_tle h.tle).trans_eq (h.point.cap_cost h.subset B)
 
 theorem Critical.cap_eq (h : s.Critical F P A) (B) : s.cap F A = s.cap P B :=
   (h.face.cap_congr h.teq).trans (h.point.cap_cost h.subset B)

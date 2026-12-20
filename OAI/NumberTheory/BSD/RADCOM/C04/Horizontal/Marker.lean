@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Defs
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Bridge
@@ -83,8 +84,6 @@ def marker (s : Finset ℕ) : Pen T W.C where
   map := W.mark T
   map_on := W.mark_on T
 
-lemma marker_supp (s) : (W.marker T s).supp = s := rfl
-lemma marker_dom (s) : (W.marker T s).dom = Pen.pdDom s := rfl
 lemma marker_obj (s) : (W.marker T s).obj = W.horiz T.E := rfl
 lemma marker_map (s) : (W.marker T s).map = W.mark T := rfl
 

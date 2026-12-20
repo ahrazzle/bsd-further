@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.GradeAPI
 public import OAI.NumberTheory.HeckeWeil.EN.System
@@ -66,12 +67,5 @@ abbrev Sys.arith [SysAPI] [RecognitionAPI.{1}] (S : Sys s ν) (A : Reg s) :
   R := S.emR
   h := S.emH
   arith := S.arithmetic A
-
-/-- Use smaller local weights. -/
-abbrev Sys.restrict [SysAPI] (S : Sys s ν) {μ : ι → ℝ} (h : 0 ≤ μ) (h' : μ ≤ ν) :
-    Sys s μ :=
-  { S with
-    good := S.good_mono h h'
-    aug_split := S.aug_split_mono h h' }
 
 end OAI.NumberTheory.HeckeWeil.Ent

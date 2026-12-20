@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Polynomial.Taylor
@@ -38,9 +39,6 @@ lemma one : Tight v 1 := fun n => by simp [coeff_one]; split <;> simp
 
 lemma var : Tight v X := fun n => by rw [coeff_X]; split <;> simp
 
-lemma const {a : K} (ha : v a ≤ 1) : Tight v (C a) :=
-  fun n => by rw [coeff_C]; split <;> simp [ha]
-
 lemma neg (hp : Tight v p) : Tight v (-p) := fun n => by simpa using hp n
 
 lemma add (hp : Tight v p) (hq : Tight v q) (hv : IsNonarchimedean v) :
@@ -59,10 +57,6 @@ lemma pow (hp : Tight v p) (hv : IsNonarchimedean v) (n : ℕ) :
   induction n with
   | zero => rw [pow_zero]; exact one
   | succ n ih => rw [pow_succ]; exact ih.mul hp hv
-
-lemma prod (hv : IsNonarchimedean v) {ι : Type*} (s : Finset ι) (f : ι → K[X])
-    (h : ∀ i ∈ s, Tight v (f i)) : Tight v (∏ i ∈ s, f i) :=
-  Finset.prod_induction _ _ (fun _ _ h g => h.mul g hv) one h
 
 end Tight
 

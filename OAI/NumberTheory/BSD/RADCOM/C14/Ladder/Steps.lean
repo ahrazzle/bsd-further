@@ -195,17 +195,8 @@ theorem shift (hf : Stepped f) (c : ℝ) : Stepped (fun x => f (x-c)) :=
 theorem shift' (hf : Stepped f) (c : ℝ) : Stepped (fun x => f (x+c)) := by
   simpa only [sub_neg_eq_add] using hf.shift (-c)
 
-theorem add [Add α] {g : ℝ → α} (hf : Stepped f) (hg : Stepped g) :
-    Stepped (fun x => f x + g x) := hf.zip hg (· + ·)
-
 theorem sub [Sub α] {g : ℝ → α} (hf : Stepped f) (hg : Stepped g) :
     Stepped (fun x => f x - g x) := hf.zip hg (· - ·)
-
-theorem mul [Mul α] {g : ℝ → α} (hf : Stepped f) (hg : Stepped g) :
-    Stepped (fun x => f x * g x) := hf.zip hg (· * ·)
-
-theorem inf [Min α] {g : ℝ → α} (hf : Stepped f) (hg : Stepped g) :
-    Stepped (fun x => f x ⊓ g x) := hf.zip hg (· ⊓ ·)
 
 theorem sup [Max α] {g : ℝ → α} (hf : Stepped f) (hg : Stepped g) :
     Stepped (fun x => f x ⊔ g x) := hf.zip hg (· ⊔ ·)

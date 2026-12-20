@@ -41,8 +41,6 @@ variable [PrismAPI] (z : Params) {p : HPrime}
 
 
 @[internal] def dplus (d e : z.Pulse p) : z.Pulse p := ★(d+e)
-@[simp] lemma dplus_apply (d e : z.Pulse p) (c) : z.dplus d e c = d c + e c := by
-  standardize; rfl
 lemma gust_dplus (d e : z.Pulse p) : z.gust (z.dplus d e) = z.gust d * z.gust e := by
   standardize; funext; exact pow_add ..
 
@@ -57,9 +55,6 @@ lemma gust_anti {d e : z.Pulse p} (l : ∀ c, d c ≤ e c) (L : z.soil p) :
   obtain ⟨w,rfl⟩ : ∃ w, e = z.dplus d w := by
     standardize with l; exact ⟨e-d, funext fun c => (Nat.add_sub_cancel' (l c)).symm⟩
   rw [gust_dplus,Wind.mul,Wind.le_iff]; exact z.gust_le ..
-
-lemma ballast_zero : z.ballast (p := p) 0 = 1 := by
-  standardize; funext; exact zpow_zero _
 
 lemma ballast_add (a b) : z.ballast (p := p) (a+b) = z.ballast a * z.ballast b := by
   standardize; funext; exact zpow_add ..

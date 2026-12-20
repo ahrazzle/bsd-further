@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Polar
@@ -50,9 +51,6 @@ lemma inv_dil_dil (ht : 0 < t) (x : X) : dil t⁻¹ (dil t x) = x := by
 
 lemma dil_inv_dil (ht : 0 < t) (x : X) : dil t (dil t⁻¹ x) = x :=
   (dil_comm ..).trans (inv_dil_dil ht x)
-
-lemma dil_injective (ht : 0 < t) : Function.Injective (dil t : X → X) :=
-  Function.LeftInverse.injective (inv_dil_dil ht)
 
 lemma dist_to_dil (ht : 0 ≤ t) (x : X) : dist (dil t x) x = |t - 1| * size x := by
   simpa using dist_dil_self ht zero_le_one x

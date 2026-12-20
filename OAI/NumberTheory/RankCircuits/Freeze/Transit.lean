@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -56,13 +57,6 @@ theorem outbound_projects {X y}
     (z.Pool s).Projects ((z.main.poolHigh s hiSlot).map ((z.main.pilot hiSlot U).move X))
       (outbound s U y) := by
   rw [z.main.poolHigh_tether (z.stop_unram l) (h.tether l (by trop))]
-  exact p.act _
-
-theorem inbound_projects {X y}
-    (p : (z.Pool s).Projects ((z.main.poolLow s hiSlot).map X) y) :
-    (z.Pool s).Projects ((z.main.poolLow s hiSlot).map ((z.main.pilot s U).move X))
-      (inbound s U y) := by
-  rw [z.main.poolLow_tether (z.stop_unram l) (h.tether l (by trop [l.good]))]
   exact p.act _
 
 end Clearance

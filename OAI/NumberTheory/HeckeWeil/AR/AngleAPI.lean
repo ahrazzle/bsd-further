@@ -33,11 +33,6 @@ theorem nonneg (x : L) (t) : 0 ≤ S x t := (h.bot t).ge.trans (h.mono bot_le t)
 theorem cap (x : L) (ht : 0 ≤ t) : InCap 0 t (S x t) :=
   ⟨by simpa using h.nonneg x t, (h.mono le_top t).trans (h.top ht).le⟩
 
-theorem capped (x : L) (t) : Capped (S x t) := by
-  rcases le_total 0 t with hp | hn
-  · exact (h.cap x hp).capped
-  · simp [h.nonpos x hn]
-
 theorem mono_time (x : L) : Monotone (S x) := by
   intro s t hst
   rcases le_total 0 s with hp | hn
@@ -99,14 +94,6 @@ theorem gap_bound (hx : A.ht x ≤ ↑a) (hy : A.ht y ≤ ↑b)
   rw [add_comm, ← sub_le_iff_le_add, ← (A.isSpec i).defect_gap _ _ ht, le_div_iff₀' hi]
   have := (A.defect_le x y {i} (fun _ => t) (fun _ _ => ht)).trans (add_le_add hx hy)
   rwa [Finset.sum_singleton, ← WithTop.coe_add, WithTop.coe_le_coe] at this
-
-theorem dist_bound (hx : A.ht x ≤ ↑a) (hy : A.ht y ≤ ↑b)
-    (i : ι) (hi : 0 < ν i) (ht : 0 ≤ t) :
-    t * dist x y ≤ d1 (A.spec i x t) (A.spec i y t) + 2 * ((a + b) / ν i) := by
-  have h := A.gap_bound hy hx i hi ht
-  rw [add_comm b a] at h
-  rw [dist_eq_d1, d1, d1]
-  linarith [A.gap_bound hx hy i hi ht]
 
 end Arith
 end OAI.NumberTheory.HeckeWeil.AR

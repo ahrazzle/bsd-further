@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Momentum.Defect
@@ -45,8 +46,5 @@ lemma ac_Λ : Λ E ≪ volume := by
   change stdGaussian E ((r • ·) ⁻¹' s) = 0
   apply ac_stdGaussian
   rw [Measure.addHaar_preimage_smul _ hr.ne', h, mul_zero]
-
-lemma ac_ν (t) : ν E t ≪ volume :=
-  (Measure.absolutelyContinuous_of_le (ν_le_Λ E t)).trans (ac_Λ E)
 
 end OAI.NumberTheory.RankCircuits.Momentum

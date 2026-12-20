@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.WC.Pole
@@ -101,10 +102,6 @@ theorem fee_prod [W.Sound] (a : W.Bundle X X') (b : W.Bundle Y Y')
   refine Scale.sumOn_congr t.pays ?_ ?_ (fun p hp => a.wear_prod b i j U V (t.only hp)) <;> legal
 
 namespace Shrink
-
-theorem mono (h : a.Shrink a₀ i s) {s' : Scale} (hs : s' ≤ s) :
-    a.Shrink a₀ i s' :=
-  ⟨hs.trans h.le, h.legal_i, h.spec, by rtrop [h.pole_zero], by rtrop [h.volume]⟩
 
 theorem legal_wear_p (h : a.Shrink a₀ i s) (U : X.Sub) : Legal (a.wear i U) :=
   a.legal_wear_p a₀.legal_hot h.legal_i U

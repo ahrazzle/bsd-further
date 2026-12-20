@@ -123,16 +123,6 @@ def Split (b : Board S V) (X : V.Flag) :=
 lemma Split.match_self (k : b.Split X) (c) : b.Match c X X :=
   ⟨k c,k c⟩
 
-lemma Split.zero (b : Board S V) : b.Split 0 := by
-  intro c t
-  rw [Flag.cut_zero]
-  split
-  · exact le_top
-  · simp
-
-lemma Split.plus (k : b.Split X) (l : b.Split Y) :
-    b.Split (X+Y) := fun c => (k c).plus (l c)
-
 omit [HIdx S] in
 lemma mark_value {I : NSA.Obj} (f : S ⟶ᵢ I) (x i) :
     mark f x i = std true ↔ f i = x := by standardize; simp
@@ -143,9 +133,6 @@ lemma Striped.agree (h : b.Covers ok) {f g : Paint S}
     b.Match c X Y :=
   ⟨k.image h l (h.ok_mask c) (fits_mask same),
     l.image h k (h.ok_mask c) (fits_mask (fun i a => (same i a).symm))⟩
-
-lemma Striped.split (h : b.Covers ok) {f} (k : b.Striped f X) :
-    b.Split X := fun _ => (k.agree h k (fun _ _ => rfl)).1
 
 namespace Covers
 variable (h : b.Covers ok) [Nonempty S] {f : Paint S}
@@ -169,14 +156,6 @@ lemma ext_print (pf : Printable G f)
     X = Y :=
   le_antisymm (h.detect_print pf fun x m => (sense x m).1)
     (h.detect_print pf fun x m => (sense x m).2)
-
-lemma add_stripe (k : b.Split X) (l : b.Split Y)
-    (pf : Printable G f) :
-    (X+b.stripe f)+Y = (X+Y)+b.stripe f := by
-  refine h.ext_print pf fun x m => ?_
-  have a := (h.patch_shift k pf m).plus (l.match_self _)
-  rw [Flag.shift_add] at a
-  exact a.trans h (h.patch_shift (k.plus l) pf m).symm
 
 omit h [Nonempty S] in
 lemma map_split {κH : HX.Sig G} {H : HX G κH} {U : H.Obj} (d : Board S U)

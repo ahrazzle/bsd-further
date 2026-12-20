@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Mill
 public import OAI.NumberTheory.EllipticRank.Flux.Rich
@@ -28,9 +29,6 @@ structure Dye (F : FQ.Frame) (B : Shape F.g) where
   trap : Shape F.g
   out : src.Hom B
   lock : src.Hom trap
-
-def Dye.Allowed {F : FQ.Frame} {B : Shape F.g} (d : Dye F B) (book : F.C.Key → Prop) :=
-  ∀ i, book (d.batch.l.slot i)
 
 /-- Raw PP recipes without the constraints of `Paint`. -/
 @[internal] def Raw (z : FQ.Input) (B : z.shapes) : NSA.Obj.{1} :=

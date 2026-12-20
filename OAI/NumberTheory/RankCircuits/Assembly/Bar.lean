@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -28,9 +29,6 @@ def toBar (X : C.Obj) (a : G.R) : X ⟶ₕ X.bar a := (X.rollIm a).proj
 
 @[legal] theorem legal_bar : Legal (@bar G _ C _) := by unfold bar; legal
 @[legal] theorem legal_toBar : Legal (@toBar G _ C _) := by unfold toBar; legal
-
-theorem bar_dim (X : C.Obj) (a : G.R) : (X.bar a).dim = X.depth a :=
-  Sub.dim_quo _
 
 theorem Free.bar {B m} (h : X.Free B m) (lo : 0 ≤ a) (hi : a ≤ B) :
     (X.bar a).Free a m := h.quo_prefix lo hi
@@ -86,7 +84,6 @@ theorem bar_comp (g : Y ⟶ₕ Z) (a : G.R) :
 
 @[simp] theorem bar_id (a : G.R) : (Hom.id X).bar a = Hom.id _ := toBar_ext (by simp)
 
-@[simp] theorem bar_zero (a : G.R) : (0 : X ⟶ₕ Y).bar a = 0 := toBar_ext (by simp)
 theorem bar_add (g : X ⟶ₕ Y) (a : G.R) : (f+g).bar a = f.bar a + g.bar a :=
   toBar_ext (by simp)
 
@@ -110,9 +107,6 @@ def bar (f : X ≃ₕ Y) (a : G.R) : X.bar a ≃ₕ Y.bar a :=
 
 theorem bar_hom (f : X ≃ₕ Y) (a : G.R) : (f.bar a).hom = f.hom.bar a := rfl
 
-@[simp] theorem bar_toBar (f : X ≃ₕ Y) (a : G.R) (x : X.El s) :
-    f.bar a (X.toBar a x) = Y.toBar a (f x) := Hom.bar_toBar ..
-
 end Obj.Iso
 
 namespace Obj
@@ -126,18 +120,6 @@ variable (X) (h : a ≤ b)
 
 @[simp] theorem barCut_toBar (x : X.El s) :
     X.barCut h (X.toBar b x) = X.toBar a x := Hom.barDesc_toBar ..
-
-theorem barCut_comp_toBar :
-    (X.barCut h).comp (X.toBar b) = X.toBar a := by ext; simp
-
-@[simp] theorem barCut_image_toBar (U) :
-    (X.barCut h).image ((X.toBar b).image U) = (X.toBar a).image U := by
-  rw [← Hom.image_comp,barCut_comp_toBar]
-
-@[simp] theorem barCut_surjective : (X.barCut h).Surjective := by
-  intro s y
-  obtain ⟨x,rfl⟩ := X.toBar_surjective a y
-  exact ⟨_,barCut_toBar ..⟩
 
 @[simp] theorem barCut_ker : (X.barCut h).ker = (X.bar b).rollIm a := by
   ext y

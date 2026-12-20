@@ -228,13 +228,5 @@ lemma tendsto : Tendsto (g.adj F) atTop (𝓝 (g.limit F)) :=
   tendsto_helper (fun _ hx _ h => (g.shear F hx h).1)
     (fun _ hx => (abs_le.mp (g.bound F hx)).1)
 
-lemma estimate (hJ : 0 < J) :
-    g.limit F ≤ g.adj F J ∧ g.adj F J ≤ g.limit F + 8*g.b^2/J := by
-  constructor
-  · exact le_of_tendsto (g.tendsto F)
-      ((eventually_ge_atTop J).mono fun _ h => (g.shear F hJ h).1)
-  · exact ge_of_tendsto ((g.tendsto F).add_const _)
-      ((eventually_ge_atTop J).mono fun _ h => (g.shear F hJ h).2)
-
 end Reed
 end OAI.NumberTheory.BSD.RADCOM.Stamp

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Action.Basic
 
@@ -94,11 +95,6 @@ theorem star_sup_cut (U : R.Cut) (V V' : N.Cut) :
   apply a.ext_cut _ (piece_le a) (sup_le (piece_le a) (piece_le a))
   rwₒ [Map.cut_sup, forget_piece, forget_piece, forget_piece, mul_sup_cut]
 
-theorem star_cut_mono (hu : U ≤ U') (hv : V ≤ V') : U ⋆[a] V ≤ U' ⋆[a] V' := by
-  rw [← sup_eq_right.mpr hu, ← sup_eq_right.mpr hv,
-    sup_star_cut, star_sup_cut]
-  exact le_sup_left.trans le_sup_left
-
 @[wt] theorem star_le_full (hu : U ≤ X.full) (hv : V ≤ Y.full) :
     U ⋆[a] V ≤ (X ⋆[a] Y).full := by
   rw [single a hu hv]
@@ -117,29 +113,6 @@ theorem full_star (X : R.Ob) (Y : N.Ob) :
     (X ⋆[a] Y).full = X.full ⋆[a] Y.full := by
   refine a.ext_cut _ le_rfl (a.star_le_full le_rfl le_rfl) ?_
   rwₒ [Map.cut_full, ob_star, full_mul, cut_star, Map.cut_full]
-
-theorem assoc_cut (U : R.Cut) (V W : N.Cut) :
-    U ⋆[a] V ⋆[a] W = U ⋆[a] (V * W) := by
-  induction U using Cut.induction_sup with
-  | sup _ _ i j => rw [sup_star_cut, sup_star_cut, i, j, sup_star_cut]
-  | single X U hu =>
-    induction V using Cut.induction_sup with
-    | sup _ _ i j => rw [star_sup_cut, sup_star_cut, i, j, sup_mul_cut, star_sup_cut]
-    | single Y V hv =>
-      induction W using Cut.induction_sup with
-      | sup _ _ i j => rw [star_sup_cut, i, j, mul_sup_cut, star_sup_cut]
-      | single Z W hw =>
-        refine a.ext_cut _ (a.star_le_full (a.star_le_full hu hv) hw) ?_ ?_
-        · rw [assoc_ob]; wt
-        · rw [cut_star, cut_star, cut_star, mul_assoc]
-
-@[simp] theorem unit_cut (U : R.Cut) : U ⋆[a] 1 = U := by
-  induction U using Cut.induction_sup with
-  | sup _ _ i j => rw [sup_star_cut, i, j]
-  | single X U hu =>
-    apply a.ext_cut _ _ hu
-    · rw [cut_star, mul_one]
-    · simpa only [unit_ob] using a.star_le_full hu (one_le_full (C := N))
 
 variable {f : R.Arr} {g : N.Arr}
 

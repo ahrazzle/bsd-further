@@ -127,10 +127,6 @@ theorem mul_left [C.Tensor] [C.Biexact] (A : C.Ob) :
     SubRow (A * X) (A * Y) (fun i => A.id * f i) :=
   h.map A.tensorLeft
 
-theorem mul_right [C.Tensor] [C.Biexact] (A : C.Ob) :
-    SubRow (X * A) (Y * A) (fun i => f i * A.id) :=
-  h.map A.tensorRight
-
 end SubRow
 
 /-- An arrow represented by a diagonal matrix. -/

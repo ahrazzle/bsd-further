@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -37,8 +38,6 @@ lemma unit_scale (r : ℝ) :
 lemma nd_triangle : X.nd Z ≤ X.nd Y + Y.nd Z := X.unitPt.d_triangle ..
 
 lemma nd_comm : X.nd Y = Y.nd X := X.unitPt.d_comm ..
-
-@[simp] lemma nd_self : X.nd X = 0 := X.unitPt.d_self
 
 lemma nd_add : (X+Z).nd (Y+Z) ≤ X.nd Y := by
   rw [HX.Obj.Flag.nd_def, X.unitPt_add, Y.unitPt_add]
@@ -158,8 +157,6 @@ lemma nn (h : Span X Y r) : 0 ≤ r :=
 
 lemma of_tiny (h : X.nd Y ≺ 1) : Span X Y 0 :=
   Capped.zero.down (by trop only [h])
-
-lemma refl (X : V.Flag) : Span X X 0 := (Jog.refl X).span
 
 lemma mono (h : Span X Y r) (k : r ≤ s) : Span X Y s := h.cap.mono k
 

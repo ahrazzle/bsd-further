@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Ground
 
@@ -80,13 +81,6 @@ instance : NormOneClass (B K r) := by
   change ‖(1 : Emb K → Air r)‖ = 1
   exact norm_one
 instance : CharZero (B K r) := (eval r (Classical.arbitrary _)).charZero
-
-@[simp] lemma natCast_apply (n : ℕ) : (n : B K r) a = n := map_natCast (eval r a) n
-@[simp] lemma intCast_apply (n : ℤ) : (n : B K r) a = n := map_intCast (eval r a) n
-@[simp] lemma ofNat_apply (n : ℕ) [n.AtLeastTwo] : (ofNat(n) : B K r) a = ofNat(n) :=
-  natCast_apply a n
-
-@[simp] lemma pow_apply (n : ℕ) : (x^n) a = x a ^ n := map_pow (eval r a) x n
 
 @[simp] lemma sum_apply {ι : Type*} (s : Finset ι) (f : ι → B K r) :
     (∑ i ∈ s, f i) a = ∑ i ∈ s, f i a := map_sum (eval r a) _ _

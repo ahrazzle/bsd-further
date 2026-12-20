@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Reads
@@ -62,19 +63,11 @@ theorem mono : Monotone h.map := by
   apply ((Projects.const V e (V.up_val a)).map h).uniq
   rw [f.map_const]; exact Projects.const W e _
 
-@[simp] theorem zero : h.map 0 = 0 := h.const 0
-
 theorem shift (p : V.Pt) (a) : h.map (p.shift a) = (h.map p).shift a := by
   obtain ⟨P,hp⟩ := p.lift_raw
   have e : g.Tiny (a.val - a.val) := by rtrop
   apply ((hp.shift e (V.up_val a)).map h).uniq
   rw [f.map_shift]; exact (hp.map h).shift e _
-
-theorem scale (p : V.Pt) (a : g.R) : h.map (a • p) = a • h.map p := by
-  obtain ⟨P,hp⟩ := p.lift_raw
-  have e : g.Tiny (a.val - a.val) := by rtrop
-  apply ((hp.scale e (V.up_val a)).map h).uniq
-  rw [f.map_scale]; exact (hp.map h).scale e _
 
 end Descends
 

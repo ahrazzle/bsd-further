@@ -21,30 +21,18 @@ variable [Finite ι] [Finite κ] (s : C.Stack ι) (F : C.Map D) [F.Total]
 /-- Transport for a total functor. -/
 def map : D.Stack ι := s.send F fun _ => F.dom_all _
 
-theorem map_eq_send : s.map F = s.send F (fun _ => F.dom_all _) := rfl
-theorem via_eq_map : s.via F = s.map F := s.via_eq_send _ _
-
 @[simp, wt] theorem map_total : (s.map F).total = F.ob s.total := rfl
 @[simp, wt] theorem map_part : (s.map F).part = fun i => F.ob (s.part i) := rfl
 @[wt] theorem map_part_apply (i) : (s.map F).part i = F.ob (s.part i) := rfl
 @[simp] theorem map_inc (i) : (s.map F).inc i = F.arr (s.inc i) := rfl
 @[simp] theorem map_pr (i) : (s.map F).pr i = F.arr (s.pr i) := rfl
-theorem map_reindex (e : κ ≃ ι) : (s.reindex e).map F = (s.map F).reindex e := rfl
 
 end Stack
 
 namespace Map
 variable (F : C.Map D) [F.Total]
 
-theorem arr_sumT {s : Finset ι} {f : ι → C.Arr} (hf : ∀ i ∈ s, f i :ₒ X ⟶ Y) :
-    F.arr (X.sum Y s f) = (F.ob X).sum (F.ob Y) s (fun i => F.arr (f i)) :=
-  F.arr_sum (F.dom_all _) (F.dom_all _) hf
-
 variable [Finite ι] [Finite κ]
-
-theorem arr_sumAllT {f : ι → C.Arr} (hf : ∀ i, f i :ₒ X ⟶ Y) :
-    F.arr (X.sumAll Y f) = (F.ob X).sumAll (F.ob Y) (fun i => F.arr (f i)) :=
-  F.arr_sumAll (F.dom_all _) (F.dom_all _) hf
 
 variable (s t : C.Stack ι)
 

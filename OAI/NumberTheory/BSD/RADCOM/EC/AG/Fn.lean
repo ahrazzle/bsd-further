@@ -56,13 +56,6 @@ def eval (x : X R) : X.Fn →ₐ[A] R where
 @[simp] lemma algebraMap_apply (a : A) :
     (algebraMap A X.Fn a) x = algebraMap A R a := rfl
 
-@[simp] lemma natCast_apply (n : ℕ) : (n : X.Fn) x = n := map_natCast (eval x) n
-
-@[simp] lemma intCast_apply (n : ℤ) : (n : X.Fn) x = n := map_intCast (eval x) n
-
-@[simp] lemma ofNat_apply (n : ℕ) [n.AtLeastTwo] :
-    (ofNat(n) : X.Fn) x = ofNat(n) := natCast_apply x n
-
 @[simp] lemma pow_apply (n : ℕ) :
     (f ^ n : X.Fn) x = f x ^ n := map_pow (eval x) f n
 
@@ -94,9 +87,6 @@ def extend (X : Space A) (φ : A →+* B) : X.Fn →+* (X.base φ).Fn where
   map_zero' := rfl
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
-
-lemma extend_apply (φ : A →+* B) (s : X.Fn) {R} (x : X.base φ R) :
-    X.extend φ s x = @s (R.restrict φ) x := rfl
 
 lemma extend_smul (φ : A →+* B) (s : X.Fn) (a : A) :
     X.extend φ (a • s) = φ a • X.extend φ s := rfl

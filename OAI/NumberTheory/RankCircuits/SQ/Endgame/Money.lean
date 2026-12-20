@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Relay.Open
@@ -27,8 +28,6 @@ scoped notation:50 x:51 " ≐[" a "] " y:51 => Nearby a x y
 variable {a x y z : ℝˢ}
 
 theorem Leeway.trans (h : x ≲[a] y) (k : y ≲[a] z) : x ≲[a] z := by xtrop
-theorem Nearby.le (h : x ≐[a] y) : x ≲[a] y := by xtrop
-theorem Nearby.ge (h : x ≐[a] y) : y ≲[a] x := by xtrop
 
 variable {I : Type*}
 

@@ -86,9 +86,6 @@ def map (f : X → Y) (h : ∀ (γ : QG) x, f (γ • x) = γ • f x)
 @[simp] lemma map_apply (f : X → Y) (h) (s : Sect X) (g) :
     map f h s g = f (s g) := rfl
 
-lemma map_shift (f : X → Y) (h) (a : GA) (s : Sect X) :
-    map f h (a • s) = a • map f h s := rfl
-
 def map₂ (f : X → X → X)
     (h : ∀ (γ : QG) x y, f (γ • x) (γ • y) = γ • f x y)
     (s t : Sect X) : Sect X where
@@ -161,15 +158,6 @@ variable {R}
     (r • s) g = r • s g := rfl
 
 variable [Module R Y] [SMulCommClass QG R Y]
-
-def mapL (f : X →ₗ[R] Y) (h : ∀ (γ : QG) x, f (γ • x) = γ • f x) :
-    Sect X →ₗ[R] Sect Y where
-  toFun := map f h
-  map_add' _ _ := Sect.ext fun _ => map_add f _ _
-  map_smul' _ _ := Sect.ext fun _ => map_smul f _ _
-
-@[simp] lemma mapL_apply (f : X →ₗ[R] Y) (h) (s : Sect X) (g) :
-    mapL f h s g = f (s g) := rfl
 
 end Sect
 

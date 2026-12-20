@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Trial
@@ -208,13 +209,6 @@ lemma Has.weaken (h : p.Has μ V a) (hle : b ≤ a) : p.Has μ V b := by
 namespace Sound
 variable (hp : p.Sound μ)
 include hp
-
-lemma top (h : Shadow μ p.x p.k V) : p.Has μ V 0 :=
-  ⟨p.k, ⟨h,.of_forall fun _ => (hp.good _).top⟩, hp.low⟩
-
-lemma bot : p.Has μ ⊥ 0 :=
-  ⟨fun _ => ⊥, ⟨Shadow.bot, .of_forall fun _ => (hp.good _).bot⟩,
-    ⟨fun _ => 0, tendsto_const_nhds, .of_forall fun _ => (hp.good _).deg_bot.ge⟩⟩
 
 lemma inf_sup (hv : p.Has μ V a) (hw : p.Has μ Z b) :
     p.Has μ (V ⊓ Z) (a+b) ∧ p.Has μ (V ⊔ Z) (a+b) := by

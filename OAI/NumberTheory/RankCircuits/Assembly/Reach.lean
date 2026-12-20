@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Sheet
@@ -90,11 +91,6 @@ theorem Floor.moreau {w m : ℝ} (h : B.Floor) (hw : 0 < w)
 
 theorem Recovery.reach (h : B.Recovery X H) (r : Capped (X.d Y) D) :
     B.Reach Y D H := by simpa using Reach.trans h r
-
-theorem Recovery.mono (h : B.Recovery X H) {S : ℝ} (hs : H ≤ S) : B.Recovery X S := by
-  intro e he
-  obtain ⟨f,hf,d,c⟩ := h e he
-  exact ⟨f,hf,d,c.mono (by cash)⟩
 
 theorem Recovery.refine (h : B.Recovery X H)
     {test : F → Prop} (hs : ∀ f, B.test f → test f) :

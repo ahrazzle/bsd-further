@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Receipt
@@ -163,17 +164,6 @@ theorem exists_project_box (m : g.Mod b) (n : 0 ≤ b) {p : V.Pt} (hp : p.box (g
   obtain ⟨x,hx,rfl⟩ := V.exists_project p
   exact ⟨_,_,Flag.clip_box n,(V.project_clip hx m n (mb := V.up m)).trans hp.clip⟩
 
-theorem projects_box {I : NSA.Obj} [Testable I] {v : I → C.View g} {p : ∀ i, (v i).Pt}
-    {r : I → ℝˢ} (m : ∀ i, g.Mod (r i)) (n : ∀ i, 0 ≤ r i)
-    (hp : ∀ i, (p i).box (g.res (r i))) (l : Legal p)
-    (lv : Legal v := by legal) (lr : Legal r := by legal) :
-    ∃ x : ∀ i, (v i).carrier.Flag, Legal x ∧ (∀ i, (x i).box (r i)) ∧
-      ∃ hx : ∀ i, (x i).Fits g, p = fun i => (v i).project (x i) (hx i) := by
-  obtain ⟨x,lx,hx,rfl⟩ := projects l
-  exact ⟨fun i => (x i).clip _ ((v i).up (m i)),by legal,fun i => Flag.clip_box (n i),
-    fun i => Flag.fits_clip (m i) (n i),funext fun i =>
-      (((v i).project_clip (hx i) (m i) (n i)).trans (hp i).clip).symm⟩
-
 end OAI.NumberTheory.RankCircuits.Arena.Obj
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj
@@ -191,19 +181,5 @@ abbrev fine : C.View G := ⟨V,1,zero_lt_one,by rtrop,le_rfl⟩
 @[simp] theorem unit_fine : V.fine.unit = 1 := rfl
 @[simp] theorem read_fine (a) : V.fine.read a = a := by simp [Chart.read,Chart.rel]
 @[simp] theorem mass_fine : V.fine.mass = V.dim := by rw [Arena.Obj.mass_eq,read_fine]
-
-/-- Probability view on nonzero object. -/
-abbrev prob (g : Scale) (le : g ≤ G) (d : 0 < V.dim) : C.View g :=
-  ⟨V,V.dim,d,by rw [div_self d.ne']; rtrop,le⟩
-
-@[legal] theorem legal_prob :
-    Legal (fun V : C.Obj => V.prob g) := by unfold prob; legal
-
-@[simp] theorem carrier_prob (le d) : (V.prob g le d).carrier = V := rfl
-@[simp] theorem unit_prob (le d) : (V.prob g le d).unit = V.dim := rfl
-
-@[simp] theorem mass_prob (le d) : (V.prob g le d).mass = 1 := by
-  rw [Arena.Obj.mass_eq,carrier_prob]
-  simp [Chart.read,Chart.rel,d.ne']
 
 end OAI.NumberTheory.RankCircuits.HX.Obj

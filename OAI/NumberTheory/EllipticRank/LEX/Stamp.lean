@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Price
@@ -86,8 +87,6 @@ theorem four {motive : Test P Ω → Prop} (T : Test P Ω)
 @[simp] lemma retime_stamp (g) : (T.retime g).stamp a = T.stamp a :=
   retime_retime ..
 
-@[simp] lemma dil_stamp : (T.dil a).stamp b = T.stamp b := retime_stamp ..
-@[simp] lemma shift_stamp : (T.shift a).stamp b = T.stamp b := retime_stamp ..
 @[simp] lemma stamp_stamp : (T.stamp a).stamp b = T.stamp b := retime_stamp ..
 @[simp] lemma stamp_dil : (T.stamp a).dil b = T.stamp (b * a) := retime_retime ..
 
@@ -107,10 +106,6 @@ lemma dil_mono {T U : Test P Ω} (p : 0 ≤ a) (h : T ≤ U) : T.dil a ≤ U.dil
     (exact d f : Test P Ω).solid = exact d f := rfl
 @[simp] lemma probe_solid (d p f) : (probe d p f : Test P Ω).solid = exact d f := rfl
 @[simp] lemma add_solid : (T + U).solid = T.solid + U.solid := Multiset.map_add ..
-@[simp] lemma sum_solid (s : Finset ι) (T : ι → Test P Ω) :
-    (∑ i ∈ s, T i).solid = ∑ i ∈ s, (T i).solid := by
-  let h : Test P Ω →+ Exact Ω := ⟨⟨solid,rfl⟩,add_solid⟩
-  exact map_sum h T s
 
 @[simp] lemma pull_solid (f : A → Ω) : (T.pull f).solid = T.solid.pull f := by
   induction T using four <;> simp [*]
@@ -119,8 +114,6 @@ lemma dil_mono {T U : Test P Ω} (p : 0 ≤ a) (h : T ≤ U) : T.dil a ≤ U.dil
   induction T using four <;> simp [*]
 
 @[simp] lemma stamp_solid : (T.stamp a).solid = T.solid.stamp a := retime_solid ..
-@[simp] lemma dil_solid : (T.dil a).solid = T.solid.dil a := retime_solid ..
-@[simp] lemma shift_solid : (T.shift a).solid = T.solid.shift a := retime_solid ..
 
 @[simp] lemma widen_solid (X : Exact Ω) : (widen (J := P) X).solid = X := by
   induction X using plain_induction <;> simp [*]
@@ -196,11 +189,6 @@ lemma Stitch.pair {T U X X' : Test P Ω} {Q} {Y Y' : Test Q Ω}
     (h : Stitch X Y T) (j : Stitch X' Y' U) : Stitch (X + X') (Y + Y') (T + U) :=
   (h.up fst_le fst_le).add (j.up snd_le snd_le)
 
-lemma Stitch.parallel {Q} {s : Finset ι} {T X : ι → Test P Ω} {Y : ι → Test Q Ω}
-    (h : ∀ i ∈ s, Stitch (X i) (Y i) (T i)) :
-    Stitch (∑ i ∈ s, X i) (∑ i ∈ s, Y i) (∑ i ∈ s, T i) :=
-  Stitch.sum fun i m => (h i m).up (le_sum m) (le_sum m)
-
 lemma stitch_dil : Stitch (T.dil a) (T.solid.dil b) (T.dil (a+b)) := by
   induction T using Test.induction with
   | zero => exact .zero
@@ -231,8 +219,6 @@ variable {s : Set E.Root}
   induction T using Test.four <;> simp [*]
 
 @[simp] lemma stamp_iff : Based s (T.stamp a) ↔ Based s T := retime_iff
-@[simp] lemma dil_iff : Based s (T.dil a) ↔ Based s T := retime_iff
-@[simp] lemma shift_iff : Based s (T.shift a) ↔ Based s T := retime_iff
 
 end Based
 
@@ -247,7 +233,6 @@ variable {s : Set E.Spot}
 
 @[simp] lemma stamp_iff : Scoped s (T.stamp a) ↔ Scoped s T := retime_iff
 @[simp] lemma dil_iff : Scoped s (T.dil a) ↔ Scoped s T := retime_iff
-@[simp] lemma shift_iff : Scoped s (T.shift a) ↔ Scoped s T := retime_iff
 
 end Scoped
 

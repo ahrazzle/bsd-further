@@ -142,20 +142,10 @@ theorem _root_.Filter.Tendsto.meets [Finite ι]
 
 variable [Finite ι] [TopologicalSpace γ] {t : γ} {s : Set γ}
 
-@[fun_prop] theorem _root_.ContinuousWithinAt.meets
-    (h : ContinuousWithinAt X s t) (hf : ∀ i, ContinuousWithinAt (fun t => F t i) s t) :
-    ContinuousWithinAt (fun t => meets (X t) (F t)) s t :=
-  h.tendsto.meets hf
-
 @[fun_prop] theorem _root_.ContinuousAt.meets
     (h : ContinuousAt X t) (hf : ∀ i, ContinuousAt (fun t => F t i) t) :
     ContinuousAt (fun t => meets (X t) (F t)) t :=
   h.tendsto.meets hf
-
-@[fun_prop] theorem _root_.ContinuousOn.meets
-    (h : ContinuousOn X s) (hf : ∀ i, ContinuousOn (fun t => F t i) s) :
-    ContinuousOn (fun t => meets (X t) (F t)) s :=
-  fun t ht => (h t ht).meets (fun i => hf i t ht)
 
 @[fun_prop] theorem _root_.Continuous.meets
     (h : Continuous X) (hf : ∀ i, Continuous (fun t => F t i)) :
@@ -179,13 +169,6 @@ theorem pred_meets {P : α → Prop} (hc : IsClosed {x | P x})
     (Eventually.of_forall fun _ => pred_meetsFin h (fun i _ => step i))
 
 variable [TopologicalSpace β] [InfConvergenceClass β]
-
-theorem rel_meets {R : α → β → Prop} (hc : IsClosed {p : α × β | R p.1 p.2})
-    {x' : β} {g : ι → β} (h : R x x')
-    (step : ∀ i, ∀ ⦃z z'⦄, R z z' → R (z ⊓ f i) (z' ⊓ g i)) :
-    R (meets x f) (meets x' g) :=
-  (hc.mem_of_tendsto ((tendsto_meetsFin x f).prodMk_nhds (tendsto_meetsFin x' g))
-    (Eventually.of_forall fun _ => rel_meetsFin h (fun i _ => step i)) : _)
 
 theorem map_meets [T2Space β] {φ : α → β} (hc : ContinuousOn φ (Iic x))
     (h : ∀ i, ∀ z ≤ x, φ (z ⊓ f i) = φ z ⊓ φ (f i)) :

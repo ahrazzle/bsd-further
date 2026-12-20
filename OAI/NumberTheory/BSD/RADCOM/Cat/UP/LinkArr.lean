@@ -192,33 +192,11 @@ theorem eq_of_mono (h : l.src = m.src) (i : l.Arr n f a) (j : m.Arr n f a)
   · exact (tgt_iso l).trans i.src.symm
   · exact (tgt_iso m).trans j.src.symm
 
-theorem Arr.cmp (i : l.Arr m f a) (j : n.Arr p f b) :
-    b ⊚ l.cmp n = m.cmp p ⊚ a := by
-  rw [← i.transport, ← j.transport, UPLink.cmp, UPLink.cmp,
-    Link.arr_cmp _ _ _ (i.up_on.src.symm.trans j.up_on.src),
-    Link.cmp_arr _ _ _ i.up_on.tgt]
-
 section
 open Sheet.Arr Ob
 
-theorem eq_of_epi (h : l.src = m.src) (i : n.Arr l f a) (j : n.Arr m f a)
-    (ea : a.Epi) : l = m := by
-  apply eq_of_cmp h
-  have t := i.tgt
-  refine ea.cancel (by wt) (by wt) ?_
-  have s := i.src
-  rwₒ [← i.cmp j, cmp_self, id_comp, comp_id]
-
-theorem Cut.cmp [F.PP] (i : l.Cut A u) (j : m.Cut A v)
-    (h : ∀ᶠ t in (U : Filter _), l.src t = m.src t) :
-    (l.cmp m).map u = v :=
-  ((arr_cmp h).map i).unique (j.congr (i.host.mono fun _ ht => by rw [Ob.map_id, inf_eq_left.mpr ht]))
-
 theorem cmp_iso (h : ∀ᶠ i in (U : Filter _), l.src i = m.src i) :
     l.cmp m ⊚ l.iso = m.iso := Link.cmp_iso _ _ (src_ae_iff.mp h)
-
-theorem cmp_cmp (h : ∀ᶠ i in (U : Filter _), l.src i = m.src i) (n : F.UPLink) :
-    m.cmp n ⊚ l.cmp m = l.cmp n := Link.cmp_cmp _ _ _ (src_ae_iff.mp h)
 
 theorem inv_cmp (h : ∀ᶠ i in (U : Filter _), l.src i = m.src i) :
     (l.cmp m).inv = m.cmp l := Link.inv_cmp _ _ (src_ae_iff.mp h)
@@ -301,13 +279,6 @@ theorem Arr.swap (l m : F.UPLink) :
   rw [UP.arr_swap l.fits m.fits, toLink_mul, toLink_mul]
   exact Link.arr_swap ..
 
-theorem cmp_mul
-    (h : ∀ᶠ i in (U : Filter _), l.src i = n.src i)
-    (k : ∀ᶠ i in (U : Filter _), m.src i = p.src i) :
-    (l * m).cmp (n * p) = l.cmp n * m.cmp p := by
-  rw [cmp, toLink_mul, toLink_mul]
-  exact Link.cmp_mul _ _ _ _ (src_ae_iff.mp h) (src_ae_iff.mp k)
-
 end
 
 /-! ## Further change-of-link lemmas -/
@@ -371,8 +342,6 @@ theorem refl (l : F.UPLink) : Same l l := rfl
 
 theorem symm (h : l.Same m) : m.Same l := Eq.symm h
 
-theorem trans (h : l.Same m) (k : m.Same n) : l.Same n := Eq.trans h k
-
 theorem toLink (h : l.Same m) : l.toLink = m.toLink := h
 
 theorem src (h : l.Same m) : ∀ᶠ i in (U : Filter ι), l.src i = m.src i :=
@@ -387,15 +356,9 @@ theorem cmp (h : l.Same m) : l.cmp m = l.tgt.id := by
   rw [← h.toLink]
   exact Link.cmp_self _
 
-theorem ext (e : ∀ᶠ i in (U : Filter ι), l.src i = m.src i) (h : l.iso = m.iso) :
-    l.Same m := Link.ext (UP.ob_congr e) h
-
 theorem of_cmp (e : ∀ᶠ i in (U : Filter ι), l.src i = m.src i)
     (h : l.cmp m = l.tgt.id) : l.Same m :=
   Link.eq_of_cmp (UP.ob_congr e) h
-
-theorem of_id (h : l.Arr m (fun i => (l.src i).id) l.tgt.id) : l.Same m :=
-  of_cmp (h.host.mono fun _ hi => hi.tgt) (by rw [← arr_id_cmp, h.eq])
 
 theorem of_mono (h : l.Arr n f a) (k : m.Arr n f a) (b : a.Mono) :
     l.Same m :=
@@ -440,12 +403,6 @@ theorem Arr.same (h : l.Arr n f a) (e : l.Same m) (d : n.Same p) :
     rwa [← ei, ← di]
   eq := by rw [← e.arr d]; exact h.eq
 
-theorem Cut.same [F.PP] (h : l.Cut A u) (e : l.Same m) : m.Cut A u where
-  host := by
-    filter_upwards [h.host, e.src] with i hi ei
-    rwa [← ei]
-  eq := by rw [← e.cut]; exact h.eq
-
 /-! ## Change source or target -/
 
 section
@@ -489,12 +446,6 @@ theorem arr_post : l.Arr (l.post h j) (fun i => (l.src i).id) a := by
   rwa [l.cmp_post] at t
 
 end
-
-theorem Cut.post [F.PP] {y : D.Ob} (g : l.Cut A u)
-    (h : a :ₒ l.tgt ⟶ y) (j : a.Iso) :
-    (l.post h j).Cut A (a.map u) := by
-  have t := g.map_cmp (m := l.post h j) (.of_forall fun _ => rfl)
-  rwa [l.cmp_post] at t
 
 theorem Arr.post {y : D.Ob} (k : l.Arr m g b)
     (h : a :ₒ m.tgt ⟶ y) (j : a.Iso) :

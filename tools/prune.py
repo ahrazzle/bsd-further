@@ -361,7 +361,7 @@ def main():
 
     for d in ('checks', 'tools', 'scripts'):
         for fn in sorted(os.listdir(d)):
-            if fn in ('prune.py', 'Reach.lean'): continue
+            if fn in ('prune.py', 'Reach.lean') or not os.path.isfile(os.path.join(d, fn)): continue
             text = open(os.path.join(d, fn), encoding='utf-8').read()
             if fn.endswith(('.lean', '.lean.in')):
                 if re.search(r'^import OAI\b', text, re.M):
@@ -612,7 +612,7 @@ def main():
     check_imports = set()
     for d in ('checks', 'tools', 'scripts'):
         for fn in os.listdir(d):
-            if fn in ('prune.py', 'Reach.lean'): continue
+            if fn in ('prune.py', 'Reach.lean') or not os.path.isfile(os.path.join(d, fn)): continue
             for w in re.findall(r'OAI(?:\.[A-Za-z0-9_]+)+', open(os.path.join(d, fn), encoding='utf-8').read()):
                 if w in mods: check_imports.add(w)
     start = [ROOT_MOD] if test_roots is None else sorted(test_roots)

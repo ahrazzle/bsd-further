@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Defs
 
@@ -38,11 +39,6 @@ instance : CommMonoid (Key E) where
 @[simp] lemma m_mul (x y : Key E) : (x*y).m = x.m * y.m := rfl
 @[simp] lemma d_pow (x : Key E) (n : ℕ) : (x^n).d = n • x.d := rfl
 @[simp] lemma m_pow (x : Key E) (n : ℕ) : (x^n).m = x.m ^ n := rfl
-
-/-- Literal image containment against a list, for any allowed residual width. -/
-def Against (ks : List (Key E)) (k : Key E) : Prop :=
-  ∀ A, (A - k.d).Allowed →
-    ImgLE A k.d k.m (fun i => (ks.get i).d) (fun i => (ks.get i).m)
 
 /-- Local literal image containment against a list. -/
 def AgainstAt {q : Nat.Primes} (v : Abs (some q)) (b : ℝ)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Basic.Real.Basic
@@ -24,9 +25,5 @@ structure Separated (s : Finset ι) (x : ι → ℝ) : Prop where
 lemma Spaced.subset {s t : Finset ι} {x : ι → ℝ}
     (hs : Spaced s x) (ht : t ⊆ s) : Spaced t x :=
   fun i hi j hj => hs i (ht hi) j (ht hj)
-
-lemma Separated.subset {s t : Finset ι} {x : ι → ℝ}
-    (hs : Separated s x) (ht : t ⊆ s) : Separated t x :=
-  ⟨hs.spaced.subset ht, fun i hi j hj k hk => hs.avoid i (ht hi) j (ht hj) k (ht hk)⟩
 
 end OAI.NumberTheory.RankCircuits.Window

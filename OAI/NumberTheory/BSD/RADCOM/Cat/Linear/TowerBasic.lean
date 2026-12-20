@@ -45,9 +45,4 @@ instance [Algebra ℚ K] [C.Linear K] [s : C.Linear ℚ] : C.Tower ℚ K := by
 
 instance [C.Linear K] : C.Tower K K := ⟨fun _ _ => rfl⟩
 
-lemma Tower.trans (M : Type*) [Field M] [Algebra K L] [Algebra L M] [Algebra K M]
-    [IsScalarTower K L M] [C.Linear K] [C.Linear L] [C.Linear M]
-    [C.Tower K L] [C.Tower L M] : C.Tower K M where
-  sca X a := by rw [IsScalarTower.algebraMap_apply K L M, Tower.sca, Tower.sca]
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet

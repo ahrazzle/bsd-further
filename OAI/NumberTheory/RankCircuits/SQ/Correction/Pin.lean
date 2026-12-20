@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -129,50 +130,5 @@ theorem choose_pinned [Testable I] (d : I → G.R) (A : I → P.total.Sub)
     by legal, fun i => w.pinned_of_mask _ _ _ (h i)⟩
 
 end Wheel
-
-/-- Closing a schedule up to exact nesting. -/
-theorem close_tail {V : H.Obj} {s : Scale} {I : NSA.Obj.{0}}
-    [G.Small I] [s.Small I] [Preorder I]
-    (lo : Legal (fun i j : I => i ≤ j))
-    (A : I → V.Sub) (la : Legal A)
-    (h : ∀ i j, i ≤ j → s.Tiny ((A j).leak (A i))) :
-    ∃ B : I → V.Sub, Legal B ∧ Antitone B ∧ ∀ i, s.Tiny ((A i).delta (B i)) := by
-  let K i j := if i ≤ j then A j else ⊥
-  have lk : Legal K := by unfold K; legal
-  refine ⟨fun i => Sub.join (K i), by legal, ?_, fun i => ?_⟩
-  · intro i j hij
-    refine Sub.join_mono fun k => ?_
-    by_cases hj : j ≤ k
-    · simp [hj, hij.trans hj]
-    · simp [hj]
-  · have h₀ : (A i).leak (Sub.join (K i)) = 0 := by
-      apply Sub.leak_eq_zero.mpr
-      exact le_trans (by simp [K]) (Sub.le_join (K i) i)
-    have h₁ : s.Tiny (Scale.sum (fun j => (K i j).leak (A i))) := by
-      vfocus_sum; intro j
-      unfold K
-      split
-      · exact h _ _ ‹_›
-      · rw [Sub.bot_leak]; rtrop
-    unfold Sub.delta
-    rtrop +zetaDelta only [h₀,h₁,Sub.join_leak (K i) (A i)]
-
-/-- Legal, nested schedule of stationary minimizers. The offset d is
-a decreasing index (at least unit separation). -/
-theorem Wheel.schedule {P : q.Port H} (w : Wheel P)
-    {I : NSA.Obj.{0}} [PartialOrder I] [G.Small I] [t.h.Small I]
-    (lo : Legal (fun i j : I => i ≤ j))
-    (d : I → G.R) (ld : Legal d)
-    (md : ∀ i, t.h.Mod (d i)) (hd : ∀ i j, i < j → d j + 1 ≤ d i)
-    (A : I → P.total.Sub) (la : Legal A) (ha : Antitone A) :
-    ∃ M : I → P.total.Sub, Legal M ∧ Antitone M ∧ ∀ i, w.Best (A i) (M i) := by
-  obtain ⟨N,ln,hn⟩ := w.choose_pinned d A ld la
-  have h : ∀ i j, i ≤ j → t.h.Tiny ((N j).leak (N i)) := by
-    intro i j hij
-    rcases hij.eq_or_lt with rfl | lt
-    · rw [Sub.leak_self]; rtrop
-    · exact (hn j).ordered (hn i) (ha hij) (hd i j lt)
-  obtain ⟨M,lm,hm,e⟩ := close_tail lo N ln h
-  exact ⟨M,lm,hm,fun i => ((hn i).best (md i)).congr (e i)⟩
 
 end OAI.NumberTheory.RankCircuits.SQ.Correction

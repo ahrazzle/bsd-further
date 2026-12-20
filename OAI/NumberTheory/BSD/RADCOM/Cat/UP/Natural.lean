@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Desc
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Basic
@@ -52,20 +53,6 @@ theorem natural_extend
     rwₒ [m] at hs
     rwₒ [comp_assoc, ← hs, ← comp_assoc, ← G.arr_comp, comp_assoc _ (F.arr a),
       ← F.arr_comp]
-    exact has
-
-theorem arr_ext
-    (h : ∀ x, F.ob x = G.ob x)
-    (base : ∀ f, FitsArr U f → F.arr (arr U f) = G.arr (arr U f))
-    (a : (UP U C).Arr) :
-    F.arr a = G.arr a := by
-  induction a using arr_induction with
-  | base f hf => exact base f hf
-  | step a s i m hs has =>
-    apply (F.iso_arr i (by wt)).epi.cancel
-    · wt
-    · wt
-    rwₒ [← F.arr_comp, hs, ← G.arr_comp]
     exact has
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP

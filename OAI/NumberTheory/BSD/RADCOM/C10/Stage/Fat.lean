@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Defs
@@ -64,22 +65,6 @@ theorem trans_f (u : Fat X Y) (v : Fat Y Z) : (u.trans v).f = v.f ⊚ u.f * v.W.
 theorem tensor_W (X W : C.Ob) : (tensor X W).W = W := rfl
 theorem tensor_f (X W : C.Ob) : (tensor X W).f = (X * W).id := rfl
 
-@[simp] theorem refl_trans (u : Fat X Y) : (refl X).trans u = u := by
-  apply Fat.ext
-  · rw [trans_W, refl_W, one_mul]
-  · rwₒ [trans_f, refl_f, ← id_mul, comp_id]
-
-@[simp] theorem trans_refl (u : Fat X Y) : u.trans (.refl Y) = u := by
-  apply Fat.ext
-  · rw [trans_W, refl_W, mul_one]
-  · rwₒ [trans_f, refl_W, refl_f, id_one, mul_one, id_comp]
-
-theorem trans_assoc (u : Fat X Y) (v : Fat Y Z) (w : Fat Z A) :
-    (u.trans v).trans w = u.trans (v.trans w) := by
-  apply Fat.ext
-  · simp only [trans_W, mul_assoc]
-  · simp only [trans_f, trans_W]; rwₒ [comp_mul_id, mul_assoc, ← id_mul, comp_assoc]
-
 /-- Isomorphic amplifications. -/
 def Sim (u v : Fat X Y) : Prop :=
   ∃ i, (i :ₒ u.W ⟶ v.W) ∧ i.Iso ∧ v.f ⊚ X.id * i = u.f
@@ -98,15 +83,6 @@ theorem Sim.trans {u v w : Fat X Y} (h : u.Sim v) (k : v.Sim w) : u.Sim w := by
   exact ⟨j ⊚ i, by wt, by wt, by rwₒ [id_mul_comp, ← comp_assoc, ej, ei]⟩
 
 instance : Trans (Sim (X := X) (Y := Y)) Sim Sim := ⟨Sim.trans⟩
-
-/-- Composite isomorphism. -/
-theorem Sim.hcomp {u u' : Fat X Y} {v v' : Fat Y Z} (hu : u.Sim u') (hv : v.Sim v') :
-    (u.trans v).Sim (u'.trans v') := by
-  rcases hu with ⟨i, hi, ii, ei⟩
-  rcases hv with ⟨j, hj, ij, ej⟩
-  refine ⟨i * j, by rw [trans_W, trans_W]; wt, by wt, ?_⟩
-  rwₒ [trans_f, trans_f, comp_assoc, ← mul_assoc, ← comp_mul_comp, ei, id_comp,
-    ← ej, comp_assoc, ← comp_mul_comp, id_comp, comp_id]
 
 end Fat
 end OAI.NumberTheory.BSD.RADCOM.Sheet

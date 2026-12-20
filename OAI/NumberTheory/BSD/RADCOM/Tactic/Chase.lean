@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Box
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Sub
@@ -177,38 +178,3 @@ open OAI.NumberTheory.BSD.RADCOM Sheet
 variable {C : Sheet} {U V W : C.Cut} {f g h : C.Arr}
 
 -- Modularity
-example (a : U ≤ W) : U ⊔ (V ⊓ W) = (U ⊔ V) ⊓ W := by
-  chase
-
--- Reasoning with elements
-example (e : Exact f g) {x : C.El} (m : x ∈ f.tgt.full) (z : g x = 0) :
-    x ∈ f.im := by
-  chase only [e, m, z]
-
--- Images in quotients
-example [C.Ab] (U V : C.Cut) (X : C.Ob)
-    (hu : U ≤ X.full) (hv : V ≤ X.full) :
-    (X.proj U).comap ((X.proj U).map V) = U ⊔ V := by
-  chase
-
--- Even epimorphisms can be proved
-example (s : f.src = g.src) (p : f.Epi) (q : g.Epi)
-    (k : f.ker ⊔ g.ker = f.src.full) :
-    (f.pair g).Epi := by
-  chase
-
--- Short five lemma (assuming all needed types, commutativity,
--- exactness, and isos at the ends)
-example {f' g' a b c : C.Arr}
-    (e : ShortExact f g) (e' : ShortExact f' g')
-    (ta : a :ₒ f.src ⟶ f'.src)
-    (tb : b :ₒ f.tgt ⟶ f'.tgt)
-    (tc : c :ₒ g.tgt ⟶ g'.tgt)
-    (p : b ⊚ f = f' ⊚ a) (q : c ⊚ g = g' ⊚ b)
-    (ia : a.Iso) (ic : c.Iso) : b.Iso := by
-  chase
-
--- Stability under projections
-example (X : C.Ob) :
-    (U ⊔ V) ⊓ X.full = U ⊓ X.full ⊔ V ⊓ X.full := by
-  chase +projections

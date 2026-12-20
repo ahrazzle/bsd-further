@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.Cell
@@ -34,7 +35,6 @@ def flip : HitSide → HitSide
 
 @[simp] theorem flip_lo : lo.flip = hi := rfl
 @[simp] theorem flip_hi : hi.flip = lo := rfl
-@[simp] theorem flip_flip (n : HitSide) : n.flip.flip = n := by cases n <;> rfl
 
 end HitSide
 end OAI.NumberTheory.RankCircuits.Square

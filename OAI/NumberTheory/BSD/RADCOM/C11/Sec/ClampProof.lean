@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Clamp
@@ -40,10 +41,6 @@ private lemma charge_supermod (F : ι → C.Cut) {a : ι → ℝ} (ha : ∀ i, 0
     exact le_inf (le_inf (inf_le_left.trans inf_le_left) (inf_le_right.trans inf_le_left))
       (inf_le_left.trans inf_le_right)
   · exact len_mono (sup_le (inf_le_inf le_sup_left le_rfl) (inf_le_inf le_sup_right le_rfl))
-
-lemma Law.addCuts (hd : d.Law) (F : ι → C.Cut) {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) :
-    (d.addCuts F a).Law :=
-  hd.plus _ (by simp) (charge_supermod F ha)
 
 lemma Good.addCuts (hd : d.Good) (F : ι → C.Cut) {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) :
     (d.addCuts F a).Good := by

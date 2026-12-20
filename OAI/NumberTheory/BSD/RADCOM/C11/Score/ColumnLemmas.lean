@@ -81,30 +81,11 @@ lemma cut_label (E) : (s.label L).cut E = s.box (fun i => (L i).cut E) := by
   rw [Label.cut, proj_label, im_diag _ _ (fun i => (L i).on_proj E)]
   rfl
 
-lemma label_pr (i) : (s.label L).Intertwines (L i) (s.pr i) :=
-  ⟨s.pr_on i, fun E => by rw [proj_label, s.pr_diag s (fun j => (L j).on_proj E)]⟩
-
 lemma label_eq_of_inc {M : Label s.total.End α}
     (h : ∀ i, (L i).Intertwines M (s.inc i)) : s.label L = M := by
   refine Label.ext_proj' fun E =>
     s.inc_ext ((s.label L).on_proj E) (M.on_proj E) fun i => ?_
   rw [← (s.label_inc L i).comm, (h i).comm]
-
-lemma label_diag {t : C.Stack ι} {M : ∀ i, Label (t.part i).End α}
-    {f} (h : ∀ i, (L i).Intertwines (M i) (f i)) :
-    (s.label L).Intertwines (t.label M) (s.diag t f) := by
-  refine ⟨s.diag_on .., fun E => ?_⟩
-  rw [proj_label, proj_label, s.diag_comp_diag s t (fun i => (L i).on_proj E),
-    s.diag_comp_diag t t (fun i => (h i).on)]
-  exact congrArg _ (funext fun i => (h i).comm E)
-
-lemma label_commutes {M : ∀ i, Label (s.part i).End β}
-    (h : ∀ i, (L i).Commutes (M i)) :
-    (s.label L).Commutes (s.label M) := by
-  apply (Label.commutes_iff _ _).mpr
-  intro E F
-  rw [s.proj_label M]
-  exact ((s.label_diag L fun i => (h i).intertwines_proj F).comm E).symm
 
 end
 
@@ -140,11 +121,6 @@ lemma proj_plus (E) : (L.plus M).proj E = L.proj E ⊞ M.proj E :=
   ((Stack.pair X Y).proj_label (L.pairParts M) E).trans
     (Stack.pair_diag _ _ _ _ (fun i => (L.pairParts M i).on_proj E))
 
-lemma map_plus {f : α → β} (hf : Measurable f) :
-    (L.plus M).map f = (L.map f).plus (M.map f) := by
-  refine ext_proj fun E hE => ?_
-  simp only [proj_map _ hf hE, proj_plus]
-
 lemma Intertwines.plus {L M} {L' : Label X'.End α} {M' : Label Y'.End α}
     {f g} (h : Intertwines (X := X) L L' f) (k : Intertwines (X := Y) M M' g) :
     (L.plus M).Intertwines (L'.plus M') (f ⊞ g) := by
@@ -174,10 +150,6 @@ lemma proj_column (E) : (L.column A).proj E = A.stack.diag A.stack (fun _ => L.p
   rw [column, A.stack.proj_label]
   exact congrArg _ (funext fun i => L.proj_rehost (A.part i).symm E)
 
-lemma cut_column (E) : (L.column A).cut E = A.stack.box (fun _ => L.cut E) := by
-  rw [column, A.stack.cut_label]
-  exact congrArg _ (funext fun i => (L.rehost_same (A.part i).symm).cut_eq E)
-
 lemma law_column : (L.column A).law = Nat.card A.I • L.law := by
   let := Fintype.ofFinite A.I
   rw [column, A.stack.law_label, Nat.card_eq_fintype_card, ← Finset.card_univ, ← Finset.sum_const]
@@ -186,14 +158,6 @@ lemma law_column : (L.column A).law = Nat.card A.I • L.law := by
 lemma map_column {f : α → β} (hf : Measurable f) :
     (L.column A).map f = (L.map f).column A :=
   (column_eq _ _ fun i => (L.column_inc A i).map hf).symm
-
-lemma Commutes.column {L : Label X.End α} {M : Label X.End β} (h : L.Commutes M) (A : X.Col) :
-    (L.column A).Commutes (M.column A) := by
-  unfold Label.column
-  apply Stack.label_commutes
-  intro i
-  rw [A.part i, rehost_self, rehost_self]
-  exact h
 
 lemma column_oneCol : L.column X.oneCol = L :=
   column_eq _ _ (fun _ => L.intertwines_id)
@@ -216,12 +180,6 @@ lemma map_cols {f : α → β} (hf : Measurable f) : (L.cols ι).map f = (L.map 
 
 lemma cols_eq_label : L.cols ι = (X.colsStack ι).label (fun _ => L) :=
   L.column_eq _ (fun i => (X.colsStack ι).label_inc (fun _ => L) i)
-
-lemma Intertwines.cols {L : Label X.End α} {M : Label Y.End α} {f} (h : L.Intertwines M f)
-    (ι : Type) [Finite ι] :
-    (L.cols ι).Intertwines (M.cols ι) (f.cols ι) := by
-  rw [cols_eq_label, cols_eq_label, Arr.cols, h.on.src, h.on.tgt]
-  exact (X.colsStack ι).label_diag (t := Y.colsStack ι) (M := fun _ => M) (fun _ => L) (fun _ => h)
 
 end Label
 end OAI.NumberTheory.BSD.RADCOM

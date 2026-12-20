@@ -31,14 +31,6 @@ open Arr
 variable (W)
 variable (f : ρ → ι) (g : τ → κ)
 
-theorem sel_opCol (p : ι → W.End) :
-    W.sel f ⊚ W.opCol p = W.opCol (p ∘ f) :=
-  W.sel_lift f W _
-
-theorem opRow_scatter (p : ι → W.End) :
-    W.opRow p ⊚ W.scatter f = W.opRow (p ∘ f) :=
-  W.desc_scatter f W _
-
 section
 variable (M : Matrix ι κ W.End)
 
@@ -56,11 +48,6 @@ theorem opMat_scatter :
   rw [comp_assoc, scatter_inc, pr_opMat_inc]
   rfl
 
-theorem opMat_submatrix :
-    W.opMat (M.submatrix f g) = W.sel f ⊚ W.opMat M ⊚ W.scatter g := by
-  rw [opMat_scatter, sel_opMat]
-  rfl
-
 end
 
 variable [C.Linear K] (M : Matrix ι κ K)
@@ -71,14 +58,6 @@ theorem opMat_algebraMap :
 theorem opCol_algebraMap (p : ι → K) :
     W.opCol (fun i => algebraMap K W.End (p i)) = W.col p := rfl
 
-theorem sel_col (p : ι → K) :
-    W.sel f ⊚ W.col p = W.col (p ∘ f) :=
-  W.sel_opCol f (fun i => algebraMap K W.End (p i))
-
-theorem row_scatter (p : ι → K) :
-    W.row p ⊚ W.scatter f = W.row (p ∘ f) :=
-  W.opRow_scatter f (fun i => algebraMap K W.End (p i))
-
 theorem sel_mtrx :
     W.sel f ⊚ W.mtrx M = W.mtrx (M.submatrix f _root_.id) :=
   W.sel_opMat f (M.map (algebraMap K W.End))
@@ -86,10 +65,6 @@ theorem sel_mtrx :
 theorem mtrx_scatter :
     W.mtrx M ⊚ W.scatter g = W.mtrx (M.submatrix _root_.id g) :=
   W.opMat_scatter g (M.map (algebraMap K W.End))
-
-theorem mtrx_submatrix :
-    W.mtrx (M.submatrix f g) = W.sel f ⊚ W.mtrx M ⊚ W.scatter g :=
-  W.opMat_submatrix f g (M.map (algebraMap K W.End))
 
 variable (K) [DecidableEq ι]
 

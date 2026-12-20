@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Volume.Gibbs
 
@@ -159,15 +160,6 @@ lemma balance_vol (hg : g.Full) :
     (((WithBot.continuous_coe.tendsto _).comp (P.net_lim r hg)).congr fun J => ?_)
   change ↑(P.hubReal r g J - rent C R J) = P.band r g (hub J) 0 + _
   rw [sub_eq_add_neg, WithBot.coe_add, P.hub_coe r hg.tensor_ne_zero, P.hub_band]
-
-lemma fee_lim (hg : g.Full) (w : R → ℝ) :
-    Tendsto (fun J => P.feeReal r g J w - rent C R J)
-      atTop (𝓝 (P.vol r g + ∑ i, uniform R i * w i)) := by
-  rw [uniform_mean, WithBot.isEmbedding_coe.tendsto_nhds_iff, WithBot.coe_add, ← P.balance_vol r hg,
-    ← P.balance_fee (sep_map g.sep _) (g.hs.map _)]
-  refine (P.balance_limit (g.hs.map _) g.T w).congr fun J => ?_
-  change P.band r g (hub J) w + _ = ↑(P.feeReal r g J w - _)
-  rw [sub_eq_add_neg, WithBot.coe_add, P.fee_coe r hg.tensor_ne_zero]
 
 end Price
 

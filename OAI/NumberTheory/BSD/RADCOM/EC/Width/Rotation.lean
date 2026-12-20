@@ -68,8 +68,6 @@ def map (f : A →+* B) : Rot E B :=
 
 @[simp] theorem neg_map (f : A →+* B) : (-u).map f = -(u.map f) := by ext; simp
 
-@[simp] theorem mul_map (f : A →+* B) : (u * v).map f = u.map f * v.map f := by ext; simp
-
 @[simp] theorem gauss_map (i : RootI A) (f : A →+* B) :
     (gauss i).map f = gauss (i.map f) := rfl
 
@@ -127,13 +125,6 @@ theorem spec : u.raw P.toRaw = (u.proj P).scale (u.factor P) := by
       by rw [mul_assoc, ← pow_succ', u.pow_four, mul_one], trivial⟩
   · rw [dite_eq_right h, ite_eq_right h, Raw.scale_one]
 
-@[simp] theorem proj_affine (x y : A) (h : E.On x y) :
-    u.proj (Proj.affine x y h) = Proj.affine _ _ (u.on h) := by
-  rw [proj, dite_eq_left (by simp)]; rfl
-
-@[simp] theorem factor_affine (x y : A) (h : E.On x y) :
-    u.factor (Proj.affine x y h) = u.val := by simp [factor]
-
 theorem proj_near (h : ¬ IsUnit P.z) : (u.proj P).toRaw = u.raw P.toRaw := by
   rw [proj, dite_eq_right h]
 
@@ -152,12 +143,6 @@ theorem proj_near (h : ¬ IsUnit P.z) : (u.proj P).toRaw = u.raw P.toRaw := by
   · next h =>
     rw [P.toRaw_neg_of_nonunit h]
     ext <;> simp
-
-@[simp] theorem one_proj : (1 : Rot E A).proj P = P := by
-  unfold proj
-  split
-  · next h => ext <;> simp [P.z_eq_one h]
-  · ext <;> simp
 
 theorem proj_proj : v.proj (u.proj P) = (u * v).proj P := by
   refine (Proj.scale_unique (((v.factor_isUnit (u.proj P)).mul (u.factor_isUnit P)))
@@ -205,19 +190,6 @@ def hom : E.X A ⟶ E.X A where
 
 @[simp] theorem hom_apply {R} (x : E.X A R) : u.hom x = (u.over R).proj x := rfl
 
-theorem base_hom (f : A →+* B) : u.hom.base f = (u.map f).hom := rfl
-
-theorem mul_hom : (u * v).hom = u.hom ≫ v.hom := by
-  apply Hom.ext
-  intro R x
-  rw [comp_apply, hom_apply, hom_apply, hom_apply, proj_proj]
-  simp only [over, mul_map]
-
-@[simp] theorem one_hom : (1 : Rot E A).hom = 𝟙 (E.X A) := by
-  apply Hom.ext
-  intro R x
-  rw [hom_apply, over, one_map, one_proj, id_apply]
-
 theorem neg_one_hom_apply {R} (x : E.X A R) :
     (-1 : Rot E A).hom x = -x := by
   rw [hom_apply, over, neg_map, one_map, neg_one_proj]
@@ -260,16 +232,7 @@ theorem on {x y : A} (h : aux.On x y) : aux.On (-x) (i.val * y) := by
 
 @[simp] theorem proj_zero [IsLocalRing A] : i.proj 0 = 0 := Rot.proj_zero _
 
-@[simp] theorem proj_affine (x y : A) (h : aux.On x y) :
-    i.proj (Proj.affine x y h) = Proj.affine _ _ (i.on h) := by
-  rw [proj, Rot.proj_affine]
-  ext <;> simp [i.sq, mul_comm]
-
 variable (P : aux.Proj A)
-
-theorem proj_near (h : ¬ IsUnit P.z) :
-    (i.proj P).toRaw = ⟨P.x, P.y, P.z * i.val⟩ :=
-  Rot.proj_near (Rot.gauss i) P h
 
 @[simp] theorem proj_proj : i.proj (i.proj P) = -P := by
   unfold proj
@@ -280,9 +243,6 @@ theorem proj_near (h : ¬ IsUnit P.z) :
   unfold proj
   have e : Rot.gauss (-i) = Rot.gauss i * -1 := by ext; simp
   rw [e, ← Rot.proj_proj, Rot.neg_one_proj]
-
-@[simp] theorem proj_neg : i.proj (-P) = -(i.proj P) := by
-  rw [← i.proj_proj P, i.proj_proj]
 
 theorem map_proj [IsLocalRing B] (f : A →+* B) :
     (i.proj P).map f = (i.map f).proj (P.map f) :=

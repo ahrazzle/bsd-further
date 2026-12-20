@@ -94,14 +94,6 @@ lemma move_leg_left (L : Layout S Y) (T : X × Y → K) (a b : S) :
     exact p.via_wire L T c d
   exact abs_sub_le_iff.mpr ⟨by rw [p.dist_comm]; exact h .., h ..⟩
 
-lemma move_leg (L : Layout S X) (T : X × Y → K) (a b : S) :
-    |p.real (L.prod (atom a Y)) T - p.real (L.prod (atom b Y)) T| ≤
-      p.dist a b * Real.log (Nat.card Y) := by
-  have h c : L.prod (atom c Y) = ((atom c Y).prod L).comap (Equiv.prodComm ..) := by
-    ext; exact and_comm
-  rw [h, p.real_on_comap, h, p.real_on_comap]
-  exact p.move_leg_left ..
-
 structure Bearing (a b : S) (d : ℝ) : Prop where
   nn : 0 ≤ d
   move {X Y : Type} [Finite X] [Finite Y] (L : Layout S Y) (T) :

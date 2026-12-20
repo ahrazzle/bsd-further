@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Extras
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.FitsCut
@@ -40,9 +41,6 @@ variable [∀ i, (C i).Reg]
 
 @[instance_reducible, no_expose, instance] def instRectangle : (UP U C).Rectangle :=
   regRectangle _
-
-theorem cut_one : cut U (C := C) (fun _ => 1) = 1 := by
-  simp_rw [← full_one, cut_full fits_one, ob_one]
 
 theorem cut_mul (ha : FitsCut U A) (hb : FitsCut U B) :
     cut U (fun i => A i * B i) = cut U A * cut U B := by

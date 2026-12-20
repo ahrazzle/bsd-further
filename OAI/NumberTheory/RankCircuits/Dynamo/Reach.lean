@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Weights
 
@@ -64,16 +65,6 @@ theorem bound (h : Reach r x c y) (m : g.Mod c)
     f y ≤ f x + g.res c * ε := by
   rcases h with ⟨p,A,hy,ha⟩
   exact ha m (sub.restrict (fun _ hz => ⟨p,A,hz,ha⟩)) hy
-
-/-- Subharmonic induction principle with no error term. -/
-theorem principle (h : Reach r x c y) (m : g.Mod c)
-    (f : α → g.R) (l : Legal (fun x : Subtype (Reach r x c) => f x.val))
-    (step : ∀ w u v, (∀ p, Reach r x c (u p)) → Reach r x c v → r w u v →
-      f v ≤ w.E (fun p => f (u p))) :
-    f y ≤ f x := by
-  have s : Subharmonic r (Reach r x c) f 0 :=
-    ⟨l, le_rfl, fun w u v a b d => by simpa using step w u v a b d⟩
-  simpa using h.bound m s
 
 theorem self (r : Rule α) (x : α) : Reach r x 0 x := by
   refine ⟨le_rfl, (· = x), rfl, ?_⟩

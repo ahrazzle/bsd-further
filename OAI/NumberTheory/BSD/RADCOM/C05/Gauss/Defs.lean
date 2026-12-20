@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Probability.Distributions.Gaussian.Basic
@@ -160,9 +161,6 @@ with the Bochner integral for integrable functions. No monotonicity,
 Fubini, or change-of-variable properties without integrability!
 -/
 @[expose] public def avg (μ : Measure Ω) (f : Ω → E) : E := avgLM μ f
-
-public theorem avgLM_apply (μ : Measure Ω) (f : Ω → E) :
-    avgLM μ f = avg μ f := rfl
 
 variable [FiniteDimensional ℝ E]
 

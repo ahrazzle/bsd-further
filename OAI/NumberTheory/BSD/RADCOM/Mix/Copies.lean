@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Ren.Defs
@@ -21,9 +22,5 @@ def LaneCopies (A : Lane a → Pen T W.C) : Prop :=
 
 class Copies (M : Mix T W a) : Prop where
   lanes : LaneCopies fun l => M.pen ⟨∅,{l}⟩
-
-theorem copy (M : Mix T W a) [M.Copies] :
-    LaneCopies fun l => M.pen ⟨∅,{l}⟩ :=
-  Copies.lanes
 
 end OAI.NumberTheory.BSD.RADCOM.Mix

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Box
@@ -73,13 +74,6 @@ lemma Good.full [Finite A] [Nonempty E] (hx : x.Good) : x.Full := by
   obtain ⟨i⟩ := ‹Nonempty E›
   refine full_iff.mpr fun b hb a => ?_
   simpa [delta] using (hx (delta a i)).sum_zero i (fun c => hb c i)
-
-lemma Good.rescore (hx : x.Good) (s) : (x.rescore s).Good := by
-  obtain ⟨r,h⟩ := (Set.finite_range s).bddBelow
-  obtain ⟨_,hx⟩ := hx
-  refine ⟨r,fun v => ?_⟩
-  obtain ⟨b,_,hb⟩ := hx v
-  exact ⟨b, fun c _ => h (Set.mem_range_self c), hb⟩
 
 lemma rescore_mono (x : QBox A E) {s t} (h : s ≤ t) :
     x.rescore s ≤ x.rescore t :=

@@ -67,9 +67,6 @@ lemma reduce_zero_iff (x : ℚ_[p]) :
   rw [reduce_ker]
   exact ⟨fun ⟨y,h⟩ => h ▸ y.property, fun h => ⟨⟨x,h⟩,rfl⟩⟩
 
-@[simp] lemma reduce_coe (a : ℤ_[p]) : reduce p a = 0 :=
-  (reduce_ker p _).mpr ⟨a,rfl⟩
-
 lemma smul_reduce (a : ℤ_[p]) (x : ℚ_[p]) :
     a • reduce p x = reduce p (↑a * x) :=
   (map_smul (reduce p) a x).symm
@@ -160,8 +157,6 @@ lemma coin_add (m : ℕ) :
     mul_inv_cancel_left₀ h, coin]
 
 lemma coin_succ : p.val • coin p (n + 1) = coin p n := by simpa using coin_add p n 1
-
-@[simp] lemma coin_zero : coin p 0 = 0 := by simp [coin, reduce_zero_iff]
 
 lemma coin_one_ne_zero : coin p 1 ≠ 0 := by
   intro h

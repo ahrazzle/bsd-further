@@ -55,10 +55,6 @@ variable (p q : Poly X) (x : X) (r : ℝ)
 @[simp] theorem algebraMap_apply : algebraMap ℝ (Poly X) r x = r := by rfl
 @[simp] theorem zero_apply : (0 : Poly X) x = 0 := by rfl
 @[simp] theorem one_apply : (1 : Poly X) x = 1 := by rfl
-@[simp] theorem natCast_apply (n : ℕ) : (n : Poly X) x = n := map_natCast (ev x) _
-@[simp] theorem intCast_apply (n : ℤ) : (n : Poly X) x = n := map_intCast (ev x) _
-@[simp] theorem ofNat_apply (n : ℕ) [n.AtLeastTwo] :
-    (OfNat.ofNat n : Poly X) x = OfNat.ofNat n := map_ofNat (ev x) _
 @[simp] theorem add_apply : (p + q) x = p x + q x := by rfl
 @[simp] theorem sub_apply : (p - q) x = p x - q x := by rfl
 @[simp] theorem neg_apply : (-p) x = -p x := by rfl
@@ -68,9 +64,6 @@ variable (p q : Poly X) (x : X) (r : ℝ)
 
 @[simp] theorem sum_apply {ι : Type*} (s : Finset ι) (f : ι → Poly X) :
     (∑ i ∈ s, f i) x = ∑ i ∈ s, f i x := map_sum (ev x) f s
-
-@[simp] theorem prod_apply {ι : Type*} (s : Finset ι) (f : ι → Poly X) :
-    (∏ i ∈ s, f i) x = ∏ i ∈ s, f i x := map_prod (ev x) f s
 
 /-- Polynomial from a continuous linear form. -/
 def lin (L : X →L[ℝ] ℝ) : Poly X :=
@@ -130,15 +123,6 @@ theorem add (hf : IsPoly f) (hg : IsPoly g) : IsPoly (fun x => f x + g x) := by
   obtain ⟨q, rfl⟩ := hg
   exact (p + q).isPoly
 
-theorem neg (hf : IsPoly f) : IsPoly (fun x => -f x) := by
-  obtain ⟨p, rfl⟩ := hf
-  exact (-p).isPoly
-
-theorem sub (hf : IsPoly f) (hg : IsPoly g) : IsPoly (fun x => f x - g x) := by
-  obtain ⟨p, rfl⟩ := hf
-  obtain ⟨q, rfl⟩ := hg
-  exact (p - q).isPoly
-
 theorem mul (hf : IsPoly f) (hg : IsPoly g) : IsPoly (fun x => f x * g x) := by
   obtain ⟨p, rfl⟩ := hf
   obtain ⟨q, rfl⟩ := hg
@@ -151,14 +135,6 @@ theorem pow (hf : IsPoly f) (n : ℕ) : IsPoly (fun x => f x ^ n) := by
 theorem sum {ι : Type*} {s : Finset ι} {f : ι → X → ℝ} (h : ∀ i ∈ s, IsPoly (f i)) :
     IsPoly (fun x => ∑ i ∈ s, f i x) :=
   (Finset.sum_induction f IsPoly (fun _ _ => add) (const 0) h).congr (Finset.sum_apply · s f)
-
-theorem prod {ι : Type*} {s : Finset ι} {f : ι → X → ℝ} (h : ∀ i ∈ s, IsPoly (f i)) :
-    IsPoly (fun x => ∏ i ∈ s, f i x) :=
-  (Finset.prod_induction f IsPoly (fun _ _ => mul) (const 1) h).congr (Finset.prod_apply · s f)
-
-theorem continuous (hf : IsPoly f) : Continuous f := by
-  obtain ⟨p, rfl⟩ := hf
-  exact p.continuous
 
 /-- Bundle. -/
 def poly (hf : IsPoly f) : Poly X := hf.choose
@@ -215,18 +191,8 @@ variable (L : X →L[ℝ] Y) (v : Y) (p : Poly Y) (x : X)
 @[simp] theorem comp_apply : comp L p x = p (L x) := by simp [comp]
 @[simp] theorem shift_apply (y : Y) : shift v p y = p (y + v) := by simp [shift, add_comm]
 
-theorem aff_eq_comp_shift : aff L v p = comp L (shift v p) := by ext; simp [add_comm]
 theorem comp_eq_aff : comp L = aff L 0 := by rfl
 theorem shift_eq_aff : shift v = aff (ContinuousLinearMap.id ..) v := by rfl
-
-@[simp] theorem shift_zero : shift 0 p = p := by ext; simp
-theorem shift_add (w : Y) : shift (v + w) p = shift v (shift w p) := by
-  ext
-  simp [add_assoc]
-
-@[simp] theorem comp_id : comp (ContinuousLinearMap.id ..) p = p := by ext; simp
-
-theorem comp_comp (M : Z →L[ℝ] X) : comp M (comp L p) = comp (L.comp M) p := by ext; simp
 
 theorem aff_lin (M : Y →L[ℝ] ℝ) :
     aff L v (lin M) = algebraMap _ _ (M v) + lin (M.comp L) := by ext; simp

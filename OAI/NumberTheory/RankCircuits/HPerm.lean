@@ -29,8 +29,6 @@ instance : CoeFun (HEquiv A B) (fun _ => A → B) := ⟨HEquiv.eval⟩
 @[internal] def hsymm (f : HEquiv A B) : HEquiv B A := ★(f.symm)
 @[internal] def hetrans (f : HEquiv A B) (g : HEquiv B C) : HEquiv A C := ★(f.trans g)
 
-@[simp] theorem hsymm_symm (f : HEquiv A B) : hsymm (hsymm f) = f := by standardize; rfl
-
 @[simp] theorem hsymm_apply_apply (f : HEquiv A B) (x : A) : hsymm f (f x) = x := by
   standardize; simp
 

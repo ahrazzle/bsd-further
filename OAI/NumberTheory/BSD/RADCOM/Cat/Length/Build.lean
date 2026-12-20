@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 
@@ -180,10 +181,6 @@ theorem Ranked.ofFiber
 theorem Ranked.ofPos [C.Ab]
     (h : ∀ X : C.Ob, X.full ≠ ⊥ → 0 < X.rk) : C.Ranked :=
   ⟨(Length.charge C).strict_of_pos h⟩
-
-theorem Cut.len_eq_sum (U : C.Cut) :
-    len U = ∑ X ∈ U.support, len (U ⊓ X.full) :=
-  (Length.charge C).eq_sum U
 
 open Topology
 theorem Complete.ofFiber [C.Ranked]

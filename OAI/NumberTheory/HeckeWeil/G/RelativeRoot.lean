@@ -92,15 +92,6 @@ namespace Upgrade
 variable {P : Type} {ν : P → ℝ} {T : Stage ν} (U : Upgrade T)
 variable {A₀ : T.F} {x y : U.T.X (U.step.r A₀)}
 
-lemma relative (hx : x ∈ U.X.set A₀) (hy : y ∈ U.X.set A₀) :
-    RelativeGaussian x y := by
-  apply relative_of_roots
-  intro n hn
-  obtain ⟨_, g, h⟩ := U.refine_all A₀ n hn
-  obtain ⟨_, c, p, e⟩ := h x hx
-  obtain ⟨_, d, q, f⟩ := h y hy
-  exact ⟨_, g, _, _, c, d, p.both_le q, e, f⟩
-
 end Upgrade
 
 end OAI.NumberTheory.HeckeWeil.G

@@ -60,11 +60,6 @@ lemma converges_push (A : Amp X) {p : α → X → Y} {q : X → Y}
   exact A.tendsto_eval (fun a => hf.comp (hp a)) (hf.comp hq)
     (fun x => (hf.tendsto _).comp (t x))
 
-lemma Converges.within [l.NeBot] {s : Set X} (h : Converges l u A)
-    (e : ∀ᶠ a in l, (u a).Within s) : A.Within s :=
-  fun _ _ hf hg eq => tendsto_nhds_unique_of_eventuallyEq (h _ hf) (h _ hg)
-    (e.mono fun _ ha => ha hf hg eq)
-
 variable [Group X] [IsTopologicalGroup X]
 
 lemma Converges.mul_right (h : Converges l u A) (D : Amp X) :

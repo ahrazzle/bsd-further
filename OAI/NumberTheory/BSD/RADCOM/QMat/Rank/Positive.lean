@@ -73,9 +73,6 @@ theorem pull_pinv_le_pull_pinv_iff (ha : A.mat.RowLE X) (hb : B.mat.RowLE X) :
   rw [← pull_pinv_pull ha, ← pull_pinv_pull hb]
   exact pull_mono _ h
 
-theorem pull_pinv_nonneg_iff (ha : A.mat.RowLE X) : 0 ≤ A.pull X.pinv ↔ 0 ≤ A := by
-  rw [← pull_pinv_le_pull_pinv_iff (by simp) ha, zero_pull]
-
 end Pull
 end HMat
 
@@ -84,15 +81,6 @@ namespace QMat
 open HMat
 
 variable {X : QMat ι κ}
-
-theorem IsFullRow.pull_pinv (h : X.IsFullRow) (A : HMat ι) :
-    (A.pull X).pull X.pinv = A := by
-  have := h.finite
-  rw [← pull_mul, h.mul_pinv_self, pull_one]
-
-theorem IsFullRow.rank_pull (h : X.IsFullRow) (A : HMat ι) :
-    (A.pull X).mat.rank = A.mat.rank := by
-  rw [mat_pull, h.rank_mul, h.adj.rank_mul]
 
 end QMat
 
@@ -123,11 +111,6 @@ theorem posDef_pull_iff (ha : 0 ≤ A) :
   rw [posDef_iff_nonneg_and_isFullCol, and_iff_right (pull_nonneg ha X),
     ← rowSpace_eq_top, rowSpace_pull ha, rowSpace_eq_top]
 
-theorem PosDef.rowSpace_pull (ha : A.PosDef) (X : QMat ι κ) :
-    (A.pull X).mat.rowSpace = X.rowSpace := by
-  rw [HMat.rowSpace_pull ha.nonneg, rowSpace_mul_of_isFullCol
-    (posDef_iff_nonneg_and_isFullCol.mp ha).2]
-
 theorem posDef_select_iff (ha : 0 ≤ A) [Finite κ] (f : κ → ι) :
     (A.select f).PosDef ↔ (QMat.select f * A.mat).IsFullRow := by
   rw [← isFullCol_adj, adj_mul, adj_mat, ← posDef_pull_iff ha, pull_adj]
@@ -144,16 +127,6 @@ theorem posDef_pull_pinv (ha : 0 ≤ A) (hx : X.IsFullRow) (h : X.RowLE A.mat) :
   have := hx.finite
   rw [posDef_pull_iff ha]
   exact (h.mul_right X.pinv).isFullCol (by rw [hx.mul_pinv_self]; simp)
-
-theorem posDef_pull_pinv_iff (hx : X.IsFullRow) (h : A.mat.RowLE X) :
-    (A.pull X.pinv).PosDef ↔ 0 ≤ A ∧ A.mat.rowSpace = X.rowSpace := by
-  constructor
-  · intro hp
-    exact ⟨(pull_pinv_nonneg_iff h).mp hp.nonneg, by
-      rw [← pull_pinv_pull h]; exact hp.rowSpace_pull X⟩
-  · rintro ⟨ha,he⟩
-    exact posDef_pull_pinv ha hx (rowSpace_eq_iff.mp he).2
-
 
 section Order
 
@@ -210,10 +183,6 @@ theorem add_rowLE_iff (ha : 0 ≤ A) (hb : 0 ≤ B) :
   simp only [rowLE_iff_space_le, rowSpace_add ha hb, sup_le_iff]
 
 variable {α : Type*} {s : Finset α} {f : α → HMat ι}
-
-theorem rowLE_sum (h : ∀ i ∈ s, 0 ≤ f i) {i : α} (hi : i ∈ s) :
-    (f i).mat.RowLE (∑ i ∈ s, f i).mat :=
-  rowLE_of_le (h _ hi) (Finset.single_le_sum h hi)
 
 theorem rowSpace_sum (h : ∀ i ∈ s, 0 ≤ f i) :
     (∑ i ∈ s, f i).mat.rowSpace = ⨆ i ∈ s, (f i).mat.rowSpace := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -44,24 +45,6 @@ structure Buffered (F : V.Flag) (f : V.Sub → G.R) (d : ℝˢ) (w : G.R) (p : s
   opt : p.Minimizes (F.stress f d w)
 
 variable {F : V.Flag} {f : V.Sub → G.R} {d : ℝˢ} {w : G.R} {p : s.Pick}
-
-lemma Within.exists_buffered (h : F.Within s.lo s.hi)
-    (f : V.Sub → G.R) (hd : 0 ≤ d) (hw : 0 ≤ w)
-    (md : G.Mod d := by score_mod) (l : Legal f := by legal) :
-    ∃ p : s.Pick, F.Buffered f d w p := by
-  obtain ⟨r,g⟩ := F.grain
-  obtain ⟨u,n⟩ := (F.shift d md).grain
-  have g' := (g.mono (show _ ⊆ r ∪ u from Grain.subset_union_left)).mono
-    (show _ ⊆ s ∪ (r ∪ u) from Grain.subset_union_right)
-  have n' := (n.mono (show _ ⊆ r ∪ u from Grain.subset_union_right)).mono
-    (show _ ⊆ s ∪ (r ∪ u) from Grain.subset_union_right)
-  obtain ⟨p,hp⟩ := s.exists_pick (F.stress f d w) (s ∪ (r ∪ u)) Grain.subset_union_left
-    (fun x _ hx => by
-      have v := n'.ceil hx
-      rw [cut_shift,cut_shift] at v
-      unfold stress bulge
-      rw [g'.ceil hx,v])
-  exact ⟨p,h,l,hd,md,hw,hp⟩
 
 namespace Buffered
 
@@ -112,13 +95,6 @@ lemma cut_leak_bulge {U : C.Obj} (E : U.Flag) (g : U ⟶ₕ V)
     rfl
   refine le_trans (mul_le_mul_of_nonneg_left (sub_le_iff_le_add.mpr ?_) (by rtrop)) e
   rw [←l]; exact Sub.leak_triangle _ _ _
-
-lemma Buffered.round_leak (h : F.Buffered f d w p) (g : V ⟶ₕ V)
-    (i : s.cell) (pos : 0 < G.res d) :
-    (g.image ((F.round p).cut (s.right i))).leak ((F.round p).cut (s.right i)) ≤
-      F.leak g F / G.res d + F.bulge d (p.sample i) := by
-  rw [round_cut_right,←sub_le_iff_le_add,le_div_iff₀' pos]
-  exact F.cut_leak_bulge g F h.nonneg (p.sample i) h.md
 
 end HX.Obj.Flag
 end OAI.NumberTheory.RankCircuits

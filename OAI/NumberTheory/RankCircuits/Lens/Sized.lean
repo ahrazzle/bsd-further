@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.Cell
@@ -49,12 +50,6 @@ theorem dim (p : P.Sized s k) : X.dim = k * G.res s.mu := by
   rw [p.slice_all,s.muOn_full,Hom.rank,
     show (Hom.id X).range = ⊤ by ext; simp [hx_mem]] at this
   exact this
-
-theorem dim_slice_le (p : P.Sized s k) (U : X.Sub)
-    {l r : ℝˢ} (c : s.Cell l r) :
-    ((P.slice l r).image U).dim ≤ k * G.res (s.muOn l r) := by
-  rw [← p.rank c]
-  exact Obj.Sub.dim_mono (Hom.image_le_range ..)
 
 theorem dim_mod {g : Scale} (p : P.Sized s k) (hs : s.Mod g)
     (U : X.Sub) : g.Mod U.dim.val := by

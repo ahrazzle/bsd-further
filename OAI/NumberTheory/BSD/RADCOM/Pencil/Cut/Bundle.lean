@@ -75,11 +75,6 @@ lemma Separated.r_mono [Steps] [T.Laws] (h : F.Separated) :
     MonotoneOn (fun u => W.r (F.obj u)) F.dom :=
   h.gen.rank_mono F.gen.isLocal_loc
 
-lemma Lex.r_convex [T.Laws] (h : F.Lex)
-    (hu : u ∈ F.dom) (hon : d.On F.supp) (hd : d.Step) :
-    2 * W.r (F.obj (u+d)) ≤ W.r (F.obj u) + W.r (F.obj (u+d+d)) :=
-  h.gen.rank_convex F.gen.isLocal_loc hu hon hd
-
 /-! ## Bundle-valuedness -/
 
 lemma bundle_kClosed (W : Coh) : KClosed W.Bundle where
@@ -107,14 +102,6 @@ lemma pull (S P b) : (F.pull S P b).Bun :=
 lemma sub (X) : (F.sub X).Bun :=
   fun _ hu => (h hu).sub _
 
-lemma congr (he : F.EqOn G G.dom) (hd : G.dom ⊆ F.dom) : G.Bun := by
-  intro u hu
-  rw [← he.obj hu]
-  exact h (hd hu)
-
-lemma iso {a} (hi : F.IsoOn G a G.dom) (hd : G.dom ⊆ F.dom) : G.Bun :=
-  fun _ hu => (W.bundle_iso (hi.on hu) (hi.isIso hu)).mp (h (hd hu))
-
 end Bun
 
 /-! ## Regular cuts -/
@@ -134,8 +121,6 @@ include hx
 
 lemma bun : F.Bun := fun _ hu => (hx hu).bundle
 
-lemma le (hu : u ∈ F.dom) : X u ≤ (F.gen.obj u).full := (hx hu).le
-
 lemma over (hd : D ⊆ F.dom) : (F.over D).RegCut X :=
   fun _ hu => hx (hd hu)
 
@@ -153,19 +138,8 @@ lemma congr (he : Set.EqOn X Y F.dom) : F.RegCut Y := by
   rw [← he hu]
   exact hx hu
 
-lemma map {a} (hg : G.Bun) (ha : F.HomOn G a G.dom) (hd : G.dom ⊆ F.dom) :
-    G.RegCut (fun u => (W.η.arr (a u)).map (X u)) :=
-  fun _ hu => (hx (hd hu)).map (hg hu) (ha.on hu)
-
-lemma comap {a} (hg : G.Bun) (ha : G.HomOn F a G.dom) (hd : G.dom ⊆ F.dom) :
-    G.RegCut (fun u => (W.η.arr (a u)).comap (X u)) :=
-  fun _ hu => (hx (hd hu)).comap (hg hu) (ha.on hu)
-
 lemma inf (hy : F.RegCut Y) : F.RegCut (X ⊓ Y) :=
   fun _ hu => (hx hu).inf (hy hu)
-
-lemma sup (hy : F.RegCut Y) : F.RegCut (X ⊔ Y) :=
-  fun _ hu => (hx hu).sup (hy hu)
 
 end RegCut
 
@@ -242,24 +216,12 @@ namespace RegCut
 variable (hx : F.RegCut X)
 include hx
 
-lemma eta_sat :
-    Set.EqOn (fun u => W.η.cut (F.sat X u)) X F.dom :=
-  fun _ hu => (hx hu).eta_sat
-
 lemma pre : (F.pre X).Bun := hx.bun.sub _
 
 lemma post : (F.post X).Bun := fun _ hu => (hx hu).saturated.bundle
 
 lemma satCell (Y) : (F.satCell X Y).Bun :=
   fun _ hu => ((hx hu).saturated.comap (F.incl_on (F.sat Y) _)).bundle
-
-lemma sat_le (hy : F.RegCut Y) (hu : u ∈ F.dom) :
-    F.sat X u ≤ F.sat Y u ↔ X u ≤ Y u :=
-  (hx hu).sat_le_sat (hy hu)
-
-lemma sat_inf (hy : F.RegCut Y) :
-    Set.EqOn (F.sat (X ⊓ Y)) (F.sat X ⊓ F.sat Y) F.dom :=
-  fun _ hu => (hx hu).sat_inf (hy hu)
 
 end RegCut
 

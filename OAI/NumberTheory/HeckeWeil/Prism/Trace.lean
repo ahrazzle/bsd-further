@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Mux
@@ -25,11 +26,6 @@ def ask (F : Feat (L → K)) (P : Price Site T) (J : ℝ) : ℝ :=
 /-- Volume (leading term removed). -/
 def vol (F : Feat (L → K)) (P : Price Site T) : ℝ :=
   limUnder atTop fun J => F.ask P J - J * Real.log (Nat.card L)
-
-/-- Independent copies. -/
-def stretch (F : Feat (L → K)) (I : Type) [Fintype I] :
-    Feat ((I → L) → K) :=
-  (Feature.pi fun _ : I => F).map fun v x => ∏ i, v i (x i)
 
 /-- Switch volume in excess of first volume. -/
 def gap (F G : Feat (L → K)) (P : Price Site T) (r : ℝ) (σ : ℝ) : ℝ :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 import OAI.NumberTheory.ShaFiniteness.Flags.LayeredEq
@@ -50,14 +51,6 @@ lemma pair_rect (h : Disjoint A B)
   rw [pair_comm, (S.rotates_rect h hx hy hx' hy').cycle,
     pair_comm x', pair_comm y', (S.rotates h hx' hx hy).cycle,
     (S.rotates h.symm hy hy' hx).cycle.cycle, S.pair_eq h hx hy', S.pair_eq h.symm hy hx']
-  ring
-
-/-- Centering on one side kills the mixed terms. -/
-lemma pair_add (h : Disjoint A B)
-    (hx : S.On A x) (hy : S.On B y) (hx' : S.On A x') (hy' : S.On B y')
-    (hx0 : len x = 0) (hy0 : len y = 0) :
-    pair (cadd x y) (cadd x' y') = pair x x' + pair y y' := by
-  rw [S.pair_rect h hx hy hx' hy', hx0, hy0]
   ring
 
 /-- Squared distances add if the two flags in the first block have the same mean.

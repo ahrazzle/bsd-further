@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Sub
@@ -106,9 +107,6 @@ theorem slice (A s) : S.η (q.slice A s) = s.obj :=
 
 theorem total (O) (t : G.Stack ι) (A) : S.η (q.total O t A) = t.total :=
   h.move _ _
-
-theorem amp (A) (t : G.Stack ι) : S.η (q.amp A t) = t.total :=
-  h.total _ _ _
 
 end Strict
 end Shell.Shapes

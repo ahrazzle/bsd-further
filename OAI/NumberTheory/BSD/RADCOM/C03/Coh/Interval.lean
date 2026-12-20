@@ -101,11 +101,6 @@ theorem eta_proj :
 
 /-! ## Subobject bundle identifies the lower interval -/
 
-theorem reg_incl_map (k : W.Reg (W.pre A X) Y) :
-    W.Reg A (((W.η.ob A).incl X).map Y) := by
-  rw [← h.eta_inc]
-  exact k.map h.bundle (W.inc_on A X)
-
 theorem reg_incl_comap (k : W.Reg A Y) :
     W.Reg (W.pre A X) (((W.η.ob A).incl X).comap Y) := by
   rw [← h.eta_inc]
@@ -123,10 +118,6 @@ theorem deg_incl_comap_inf (k : W.Reg A Y) :
 theorem deg_incl_comap (k : W.Reg A Y) (l : Y ≤ X) :
     W.deg (W.pre A X) (((W.η.ob A).incl X).comap Y) = W.deg A Y := by
   rw [h.deg_incl_comap_inf k, inf_eq_right.mpr l]
-
-theorem le_pre (k : W.Reg (W.pre A X) Y) : Y ≤ ((W.η.ob A).sub X).full := by
-  rw [← h.eta_pre]
-  exact k.le
 
 /-! ## Quotient bundle identifies the upper interval -/
 
@@ -169,9 +160,6 @@ variable [W.Strict]
 
 theorem pre_full (A) : W.pre A (W.η.ob A).full = A := by
   rw [pre, sat_full, Ob.sub_full]
-
-theorem proj_full (A) : W.proj A (W.η.ob A).full = A.zero 0 := by
-  rw [proj, sat_full, Ob.proj_full]
 
 namespace Bundle
 variable {W}

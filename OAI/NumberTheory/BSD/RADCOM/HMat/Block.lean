@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Defs
 
@@ -151,15 +152,7 @@ def block (A : QMat ι γ) (B : QMat ι δ) (C : QMat κ γ) (D : QMat κ δ) :
 
 @[simp] theorem top_adj (A : QMat γ (ι ⊕ κ)) : A.adj.top = A.left.adj := rfl
 
-@[simp] theorem left_block (A : QMat ι γ) (B : QMat ι δ) (C : QMat κ γ) (D : QMat κ δ) :
-    (block A B C D).left = vcat A C :=
-  ext (by rintro (i|i) j <;> rfl)
-
 @[simp] theorem bot_adj (A : QMat γ (ι ⊕ κ)) : A.adj.bot = A.right.adj := rfl
-
-@[simp] theorem right_block (A : QMat ι γ) (B : QMat ι δ) (C : QMat κ γ) (D : QMat κ δ) :
-    (block A B C D).right = vcat B D :=
-  ext (by rintro (i|i) j <;> rfl)
 
 end QMat
 
@@ -216,14 +209,6 @@ variable (A : HMat ι) (B : QMat ι κ) (C : HMat κ)
 @[simp] theorem ur_block : (block A B C).ur = B := rfl
 
 @[simp] theorem lr_block : (block A B C).lr = C := rfl
-
-@[simp] theorem block_inj (A' : HMat ι) (B' : QMat ι κ) (C' : HMat κ) :
-    block A B C = block A' B' C' ↔ A = A' ∧ B = B' ∧ C = C' := by
-  constructor
-  · intro h
-    exact ⟨congrArg ul h, congrArg ur h, congrArg lr h⟩
-  rintro ⟨rfl, rfl, rfl⟩
-  rfl
 
 end HMat
 

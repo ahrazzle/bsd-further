@@ -129,13 +129,6 @@ theorem comap_mul_cross (ef : f.Epi) (eg : g.Epi)
   rw [ef.ker_mul eg]
   exact cross_mono _ _ (ker_le_comap ..) (ker_le_comap ..)
 
-theorem comap_mul_id_cross (ef : f.Epi)
-    (hu : U ≤ f.tgt.full) (hv : V ≤ Y.full) :
-    (f * Y.id).comap (f.tgt.cross Y U V) =
-      f.src.cross Y (f.comap U) V := by
-  have h := ef.comap_mul_cross Y.epi_id hu hv
-  rwa [src_id,tgt_id,comap_id,inf_of_le_left hv] at h
-
 theorem comap_id_mul_cross (eg : g.Epi)
     (hu : U ≤ X.full) (hv : V ≤ g.tgt.full) :
     (X.id * g).comap (X.cross g.tgt U V) =
@@ -172,76 +165,11 @@ theorem Epi.comap_id_mul_cyl (e : g.Epi) (hu : U ≤ X.full) :
       X.cross g.src U g.ker := by
   rw [← cross_bot_right, e.comap_id_mul_cross hu bot_le, comap_bot]
 
-theorem Epi.comap_mul_id_cyl (e : f.Epi) (hv : V ≤ Y.full) :
-    (f * Y.id).comap (f.tgt.full * V) =
-      f.src.cross Y f.ker V := by
-  rw [← cross_bot_left, e.comap_mul_id_cross bot_le hv, comap_bot]
-
-theorem comap_mul_id_cross_ker (eg : g.Epi) (h : g.tgt.Flat)
-    (hu : U ≤ f.tgt.full) :
-    (f * g.src.id).comap (f.tgt.cross g.src U g.ker) =
-      f.src.cross g.src (f.comap U) g.ker := by
-  rwₒ [← eg.comap_id_mul_cyl, ← comap_comp, ← cylinder_comm,
-       comap_comp, h.comap_mul_id, eg.comap_id_mul_cyl]
-
-theorem comap_id_mul_cross_ker (ef : f.Epi) (h : f.tgt.Flat)
-    (hv : V ≤ g.tgt.full) :
-    (f.src.id * g).comap (f.src.cross g.tgt f.ker V) =
-      f.src.cross g.src f.ker (g.comap V) := by
-  rwₒ [← ef.comap_mul_id_cyl, ← comap_comp, cylinder_comm,
-       comap_comp, h.comap_id_mul, ef.comap_mul_id_cyl]
-
-theorem cross_inf_ker (eg : g.Epi) (h : g.tgt.Flat)
-    (hu : U ≤ X.full) (hu' : U' ≤ X.full) :
-    X.cross g.src (U ⊓ U') g.ker =
-      X.cross g.src U g.ker ⊓ X.cross g.src U' g.ker := by
-  rwₒ [← eg.comap_id_mul_cyl, h.inf_mul_full hu hu', comap_inf,
-       eg.comap_id_mul_cyl, eg.comap_id_mul_cyl]
-
-theorem cross_ker_inf (ef : f.Epi) (h : f.tgt.Flat)
-    (hv : V ≤ Y.full) (hv' : V' ≤ Y.full) :
-    f.src.cross Y f.ker (V ⊓ V') =
-      f.src.cross Y f.ker V ⊓ f.src.cross Y f.ker V' := by
-  rwₒ [← ef.comap_mul_id_cyl, h.full_mul_inf hv hv', comap_inf,
-       ef.comap_mul_id_cyl, ef.comap_mul_id_cyl]
-
 end
 end Arr
 
 section
 variable [C.Ab] [C.RightExact]
-
-theorem Ob.Flat.cross_inf_left (h : (Y.quot V).Flat)
-    (hu : U ≤ X.full) (hu' : U' ≤ X.full) (hv : V ≤ Y.full) :
-    X.cross Y (U ⊓ U') V = X.cross Y U V ⊓ X.cross Y U' V := by
-  simpa only [src_proj, ker_proj hv] using cross_inf_ker (epi_proj Y V) h hu hu'
-
-theorem Ob.Flat.cross_inf_right (h : (X.quot U).Flat)
-    (hu : U ≤ X.full) (hv : V ≤ Y.full) (hv' : V' ≤ Y.full) :
-    X.cross Y U (V ⊓ V') = X.cross Y U V ⊓ X.cross Y U V' := by
-  simpa only [src_proj, ker_proj hu] using cross_ker_inf (epi_proj X U) h hv hv'
-
-theorem Ob.Flat.comap_mul_id_cross (h : (Y.quot V).Flat)
-    (hu : U ≤ f.tgt.full) (hv : V ≤ Y.full) :
-    (f * Y.id).comap (f.tgt.cross Y U V) = f.src.cross Y (f.comap U) V := by
-  simpa only [src_proj, ker_proj hv] using comap_mul_id_cross_ker (epi_proj Y V) h hu
-
-theorem Ob.Flat.comap_id_mul_cross (h : (X.quot U).Flat)
-    (hu : U ≤ X.full) (hv : V ≤ g.tgt.full) :
-    (X.id * g).comap (X.cross g.tgt U V) = X.cross g.src U (g.comap V) := by
-  simpa only [src_proj, ker_proj hu] using comap_id_mul_cross_ker (epi_proj X U) h hv
-
-theorem Ob.Flat.cross_finset_inf'_left (h : (Y.quot V).Flat)
-    {ι : Type*} {s : Finset ι} {U : ι → C.Cut} (hs : s.Nonempty)
-    (hu : ∀ i ∈ s, U i ≤ X.full) (hv : V ≤ Y.full) :
-    X.cross Y (s.inf' hs U) V = s.inf' hs (fun i => X.cross Y (U i) V) :=
-  inf'_of_local_inf (fun P => X.cross Y P V) (fun _ _ a b => h.cross_inf_left a b hv) hs hu
-
-theorem Ob.Flat.cross_finset_inf'_right (h : (X.quot U).Flat)
-    {ι : Type*} {s : Finset ι} {V : ι → C.Cut} (hs : s.Nonempty)
-    (hu : U ≤ X.full) (hv : ∀ i ∈ s, V i ≤ Y.full) :
-    X.cross Y U (s.inf' hs V) = s.inf' hs (fun i => X.cross Y U (V i)) :=
-  inf'_of_local_inf (X.cross Y U) (fun _ _ => h.cross_inf_right hu) hs hv
 
 end
 
@@ -318,11 +246,6 @@ theorem cross_finset_inf'_left {ι : Type*} {s : Finset ι} {U : ι → C.Cut} (
     (hu : ∀ i ∈ s, U i ≤ X.full) (hv : V ≤ Y.full) :
     X.cross Y (s.inf' hs U) V = s.inf' hs (fun i => X.cross Y (U i) V) :=
   inf'_of_local_inf (fun P => X.cross Y P V) (fun _ _ a b => cross_inf_left a b hv) hs hu
-
-theorem cross_finset_inf'_right {ι : Type*} {s : Finset ι} {V : ι → C.Cut} (hs : s.Nonempty)
-    (hu : U ≤ X.full) (hv : ∀ i ∈ s, V i ≤ Y.full) :
-    X.cross Y U (s.inf' hs V) = s.inf' hs (fun i => X.cross Y U (V i)) :=
-  inf'_of_local_inf (X.cross Y U) (fun _ _ => cross_inf_right hu) hs hv
 
 end Ob
 

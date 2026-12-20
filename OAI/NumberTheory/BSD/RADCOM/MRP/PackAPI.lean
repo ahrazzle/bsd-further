@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Amp
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
@@ -17,16 +18,6 @@ open OAI.NumberTheory.HeckeWeil.AR Sheet Sheet.Arr Sheet.Ob Sheet.Cut
 
 universe u v
 variable {C : Sheet} {I J : Type u} {K L : Type v}
-
-@[simp, wt] theorem l_reindex (P : Pack C I J) (s : K → I) (t : L → J) (k : K) :
-    (P.reindex s t).l k = P.l (s k) := rfl
-
-@[simp, wt] theorem r_reindex (P : Pack C I J) (s : K → I) (t : L → J) (l : L) :
-    (P.reindex s t).r l = P.r (t l) := rfl
-
-theorem Live.reindex [C.Length] {P : Pack C I J} (h : P.Live) (s : K → I) (t : L → J) :
-    (P.reindex s t).Live :=
-  ⟨fun _ => h.l _, fun _ => h.r _⟩
 
 variable [C.Tensor]
 variable (P Q R : Pack C I J) (i : I) (j : J)
@@ -100,11 +91,8 @@ theorem unlink_on : P.unlink Q i j :ₒ (P*Q).obj i j ⟶ P.obj i j * Q.obj i j 
   interchange_interchange ..
 
 @[simp] theorem inv_link : (P.link Q i j).inv = P.unlink Q i j := inv_interchange ..
-@[simp] theorem inv_unlink : (P.unlink Q i j).inv = P.link Q i j := inv_interchange ..
 
 @[simp] theorem link_one : P.link 1 i j = (P.obj i j).id := by simp [link, obj]
-
-@[simp] theorem unlink_one : P.unlink 1 i j = (P.obj i j).id := by simp [unlink, obj]
 
 theorem link_assoc :
     (P*Q).link R i j ⊚ P.link Q i j * (R.obj i j).id =
@@ -141,11 +129,6 @@ theorem amp_one (h : U ≤ P.full) : P.amp 1 U = U := by
   funext i j
   rw [amp, link_one, obj_one, full_one, mul_one, map_id]
   exact inf_of_le_left (h i j)
-
-@[simp] theorem amp_bot : P.amp Q ⊥ = ⊥ := by
-  funext i j
-  change (P.link Q i j).map (⊥ * _) = ⊥
-  rw [bot_mul_cut, map_bot]
 
 @[simp] theorem amp_full : P.amp Q P.full = (P*Q).full := by
   funext i j
@@ -242,13 +225,6 @@ theorem Simple.rect [C.PureRects] (hx : ∀ i, X i ≤ (P.l i).full) (hy : ∀ j
   rw [← e]
   exact (Simple.left hx).inf (.right hy)
 
-theorem Simple.reindex (h : P.Simple m U) (s : K → I) (t : L → J) :
-    (P.reindex s t).Simple m (fun k l => U (s k) (t l)) := by
-  induction h with
-  | full m => exact .full m
-  | @step _ _ _ X Y hx hy ih =>
-    exact Simple.step (X := X ∘ s) (Y := Y ∘ t) ih (fun _ => hx _) (fun _ => hy _)
-
 theorem Simple.amp [C.FlatRects] (h : P.Simple m U) (Q : Pack C I J) :
     (P*Q).Simple m (P.amp Q U) := by
   induction h with
@@ -268,11 +244,6 @@ theorem Approx.mono (h : P.Approx m δ U) (hm : m ≤ n) (hδ : δ ≤ ε) :
   exact ⟨_, h.mono hm, k, fun i j => (e i j).trans
     (add_le_add le_rfl (mul_le_mul_of_nonneg_right hδ (rk_nonneg _)))⟩
 
-theorem Approx.reindex (h : P.Approx m δ U) (s : K → I) (t : L → J) :
-    (P.reindex s t).Approx m δ (fun k l => U (s k) (t l)) := by
-  obtain ⟨_, h, k, e⟩ := h
-  exact ⟨_, h.reindex s t, fun _ _ => k .., fun _ _ => e ..⟩
-
 theorem Approx.amp [C.ProductLength] [C.FlatRects] (h : P.Approx m δ U) (Q : Pack C I J) :
     (P*Q).Approx m δ (P.amp Q U) := by
   obtain ⟨_, h, k, e⟩ := h
@@ -280,14 +251,5 @@ theorem Approx.amp [C.ProductLength] [C.FlatRects] (h : P.Approx m δ U) (Q : Pa
   rw [len_amp P Q h.le_full, len_amp P Q (k.trans h.le_full), rk_obj_mul,
     ← mul_assoc, ← add_mul]
   exact mul_le_mul_of_nonneg_right (e i j) (rk_nonneg _)
-
-theorem Approx.inf (h : P.Approx m δ U) (k : P.Approx n ε V) :
-    P.Approx (m+n) (δ+ε) (U ⊓ V) := by
-  obtain ⟨A, hA, hU, h⟩ := h
-  obtain ⟨B, hB, hV, k⟩ := k
-  refine ⟨_, hA.inf hB, inf_le_inf hU hV, fun i j => ?_⟩
-  change len (A i j ⊓ B i j) ≤ len (U i j ⊓ V i j) + _
-  linarith only [len_mono (sup_le_sup (hU i j) (hV i j)), h i j, k i j,
-    len_val (A i j) (B i j), len_val (U i j) (V i j)]
 
 end OAI.NumberTheory.BSD.RADCOM.MRP.Pack

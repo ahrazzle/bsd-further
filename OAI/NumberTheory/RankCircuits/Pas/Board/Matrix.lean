@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Board.Height
 public import OAI.NumberTheory.RankCircuits.Pas.Axis.Compress
@@ -32,11 +33,6 @@ lemma zHt_nonneg (P : zMat S) : 0 ≤ zHt P := by
   standardize
   exact zHeight_nonneg P
 
-lemma hpCoin_orth_half (x : HP S (HFin (2*m))) :
-    hpOrth (hpCoin x) (hpHalf x) := by
-  standardize
-  exact (Port.coin_orth_half m).inside x
-
 variable [HIdx S]
 
 lemma zHt_zero : zHt (0 : zMat S) = 0 := by
@@ -48,16 +44,6 @@ lemma zHt_one : zHt (1 : zMat S) = 0 := by
   have h : HFinite S := inferInstance
   standardize with h
   exact zHeight_one
-
-lemma zHt_neg (P : zMat S) : zHt (-P) = zHt P := by
-  have h : HFinite S := inferInstance
-  standardize with h
-  exact zHeight_neg P
-
-lemma zHt_add (P Q : zMat S) : zHt (P+Q) ≤ max (zHt P) (zHt Q) + 1 := by
-  have h : HFinite S := inferInstance
-  standardize with h
-  exact zHeight_add P Q
 
 lemma zHt_mul (P Q : zMat S) : zHt (P*Q) ≤ zHt P + zHt Q := by
   standardize
@@ -82,10 +68,5 @@ lemma hpShift_zero (x : HP S (HFin m)) : hpShift x 0 = 1 := by
   standardize
   simp only [Pi.zero_apply,shiftM_zero]
   exact x.vary_one
-
-omit [HIdx S] in
-lemma hpShift_const (x : HP S (HFin m)) (z : ℤˢ) :
-    hpShift x (iconst S z) = hpInf x (zShift m z) := by
-  standardize; rfl
 
 end OAI.NumberTheory.RankCircuits.Pas

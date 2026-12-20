@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.Hearth.Score
@@ -71,9 +72,6 @@ theorem fire_apply (f : Fuel) (X) : D.fire f X = D.rate f X + D.penalty f X := b
 theorem rate_apply (f : Fuel) (X) :
     D.rate f X = f.total (fun i a => D.dense (j E i a) X) :=
   D.band_total_apply ..
-
-@[simp] theorem penalty_shift (f : Fuel) (a) :
-    D.penalty (f.shift a) = D.penalty f := by cases f using Fuel.cases <;> simp [penalty_one,penalty_pair]
 
 @[simp] theorem cost_idle : D.cost .idle = 0 := by simp [cost,dense,Tag.score_idle]
 

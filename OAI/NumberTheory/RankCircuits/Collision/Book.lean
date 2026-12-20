@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -31,18 +32,10 @@ variable {b : Board S V}
 lemma File.book {X : V.Flag} (h : File g b X) : Book g b (fun _ => X) :=
   ⟨by legal, fun _ => h.fits, fun _ _ _ hp _ => h.hears hp⟩
 
-lemma File.scale {X : V.Flag} (h : File g b X) {a ma} (ha : g.Mod a) :
-    File g b (X.scale a ma) :=
-  ⟨h.fits.scale ha, fun _ hp => (h.hears hp).scale ha⟩
-
 namespace Book
 
 variable {X Y : (S ⟶ᵢ S) → V.Flag} (h : Book g b X)
 include h
-
-lemma get (i) : File g b (X (iconst S i)) :=
-  ⟨h.fits _, fun _ hp => h.hears hp (Fits.const _ _)⟩
-
 
 lemma reindex (u : S ⟶ᵢ S) : Book g b (fun d => X (icomp u d)) :=
   have lx : Legal X := h.reg

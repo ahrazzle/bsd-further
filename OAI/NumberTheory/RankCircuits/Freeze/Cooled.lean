@@ -43,13 +43,6 @@ theorem Cooled.inv (h : Cooled p u) : Cooled p u⁻¹ := by
 theorem Cooled.mul_inv (h : Cooled p u) : u * u⁻¹ = 1 := by
   standardize with h; funext σ i q; exact mul_inv_cancel₀ (h σ i q).1
 
-theorem Cooled.mul (h : Cooled p u) (g : Cooled p v) : Cooled p (u*v) := by
-  standardize with h g
-  intro σ i q
-  simp only [Pi.mul_apply]
-  exact ⟨mul_ne_zero (h σ i q).1 (g σ i q).1,
-    fun τ => by rw [map_mul,norm_mul,(h σ i q).2,(g σ i q).2,mul_one]⟩
-
 theorem Keys.floor_mat {E : Env} {j : Job E} {L : Type*} [Finite L]
     (a : Keys.Action j L) {p : Nat.Primes} (hp : j.Test p)
     (v : FinEmb j.K p) {u : Keys.Board j → j.K} {t : ℝ}
@@ -97,17 +90,5 @@ theorem Still.coherent {s : Station} (h : Still s.k p) (A : s.localMat p) :
 
 open HX
 set_option synthInstance.maxSize 4096
-
-theorem flies_integral {s : Station} (h : Still s.k p) (x m)
-    {A : s.branch} (ha : ∀ σ, s.k.IntegralAt p (A σ)) :
-    s.FliesB x p m m A := by
-  apply s.flies_coherent _ (h.coherent _) le_rfl le_rfl
-  standardize with ha
-  intro v σ i j
-  exact ha σ (v.comp σ.toRingHom) i j
-
-theorem Cooled.flies (h : Cooled p u) (hp : TestPrime z.E p) (x m) :
-    z.main.FliesB x p m m (T.branch u) :=
-  flies_integral (test_still hp) x m (h.integral T hp)
 
 end OAI.NumberTheory.RankCircuits.Igneous.Freeze

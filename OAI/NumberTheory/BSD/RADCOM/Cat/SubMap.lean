@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Factor
 
@@ -11,9 +12,6 @@ variable {C : Sheet}
 
 namespace Arr
 open Ob
-
-theorem comp_map_le (hf : f.map U ≤ V) (hg : g.map V ≤ W) : (g ⊚ f).map U ≤ W := by
-  rw [map_comp]; exact (g.map_mono hf).trans hg
 
 section
 variable [C.Reg]
@@ -34,19 +32,10 @@ theorem On.incl_subMap (hf : f :ₒ X ⟶ Y) (h : f.map U ≤ V) :
   rw [← hf.src,← hf.tgt]
   exact Arr.incl_subMap h
 
-theorem incl_subMap_apply (h : f.map U ≤ V) (x : C.El) :
-    f.tgt.incl V (f.subMap U V x) = f (f.src.incl U x) :=
-  congr_apply (incl_subMap h) x
-
 theorem subMap_eq (t : g.tgt = f.tgt.sub V)
     (sq : f.tgt.incl V ⊚ g = f ⊚ f.src.incl U) :
     f.subMap U V = g :=
   into_eq (mono_incl ..) t sq
-
-theorem map_le_of_incl_square
-    (sq : Y.incl V ⊚ g = f ⊚ f.src.incl U) : f.map U ≤ V := by
-  rw [← im_comp_incl rfl, ← sq]
-  exact (im_comp_le_im ..).trans ((im_incl_inf ..).le.trans inf_le_left)
 
 theorem subMap_comp (mid : f.tgt = g.src) (hf : f.map U ≤ V) (hg : g.map V ≤ W) :
     (g ⊚ f).subMap U W = g.subMap V W ⊚ f.subMap U V := by
@@ -101,19 +90,10 @@ theorem On.quotMap_proj (hf : f :ₒ X ⟶ Y) (h : f.map U ≤ V) :
     f.quotMap U V ⊚ X.proj U = Y.proj V ⊚ f := by
   rw [← hf.src,← hf.tgt]; exact Arr.quotMap_proj h
 
-theorem quotMap_proj_apply (h : f.map U ≤ V) (x : C.El) :
-    f.quotMap U V (f.src.proj U x) = f.tgt.proj V (f x) :=
-  congr_apply (quotMap_proj h) x
-
 theorem quotMap_eq (s : g.src = f.src.quot U)
     (sq : g ⊚ f.src.proj U = f.tgt.proj V ⊚ f) :
     f.quotMap U V = g :=
   outOf_eq (epi_proj ..) s.symm sq
-
-theorem map_le_of_proj_square
-    (sq : g ⊚ f.src.proj U = f.tgt.proj V ⊚ f) : f.map U ≤ V := by
-  rw [map_le_iff_inf_le_comap, ← ker_proj_comp rfl, ← sq, ← ker_proj_inf]
-  exact ker_le_ker_comp ..
 
 theorem quotMap_comp (mid : f.tgt = g.src) (hf : f.map U ≤ V) (hg : g.map V ≤ W) :
     (g ⊚ f).quotMap U W = g.quotMap V W ⊚ f.quotMap U V := by
@@ -124,10 +104,6 @@ theorem quotMap_comp (mid : f.tgt = g.src) (hf : f.map U ≤ V) (hg : g.map V �
 @[simp] theorem quotMap_id (X : C.Ob) (U : C.Cut) :
     X.id.quotMap U U = (X.quot U).id := by
   apply quotMap_eq (by simp); simp
-
-theorem im_quotMap (h : f.map U ≤ V) :
-    (f.quotMap U V).im = (f.tgt.proj V).map f.im := by
-  rw [← (epi_proj f.src U).im_comp (by simp),quotMap_proj h,im_comp]
 
 theorem ker_quotMap (h : f.map U ≤ V) :
     (f.quotMap U V).ker = (f.src.proj U).map (f.comap V) := by

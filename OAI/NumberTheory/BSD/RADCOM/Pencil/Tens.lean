@@ -65,14 +65,6 @@ theorem Ex.tensR (h : F.Ex) (hx : X.Flat) : (F.tensR X).Ex := by
   have : Fact X.Flat := ⟨hx⟩
   exact h.pushT X.tensorRight
 
-theorem RawLex.tensR (h : F.RawLex) (hx : X.Flat) : (F.tensR X).RawLex := by
-  have : Fact X.Flat := ⟨hx⟩
-  exact h.pushT X.tensorRight
-
-theorem RawEx.tensR (h : F.RawEx) (hx : X.Flat) : (F.tensR X).RawEx := by
-  have : Fact X.Flat := ⟨hx⟩
-  exact h.pushT X.tensorRight
-
 theorem HomOn.tensR (h : F.HomOn G a D) (hf : f :ₒ X ⟶ Y) :
     (F.tensR X).HomOn (G.tensR Y) (fun u => a u * f) D where
   on hu := by have := h.on hu; wt
@@ -97,23 +89,6 @@ theorem Ex.tensL (h : F.Ex) (hx : X.Flat) : (F.tensL X).Ex := by
   have : Fact X.Flat := ⟨hx⟩
   exact h.pushT X.tensorLeft
 
-theorem RawLex.tensL (h : F.RawLex) (hx : X.Flat) : (F.tensL X).RawLex := by
-  have : Fact X.Flat := ⟨hx⟩
-  exact h.pushT X.tensorLeft
-
-theorem RawEx.tensL (h : F.RawEx) (hx : X.Flat) : (F.tensL X).RawEx := by
-  have : Fact X.Flat := ⟨hx⟩
-  exact h.pushT X.tensorLeft
-
-theorem HomOn.tensL (h : F.HomOn G a D) (hf : f :ₒ X ⟶ Y) :
-    (F.tensL X).HomOn (G.tensL Y) (fun u => f * a u) D where
-  on hu := by have := h.on hu; wt
-  natural hu hv hs := by
-    have := h.on hu
-    have := h.on hv
-    rwₒ [tensL_map, tensL_map, ← comp_mul_comp, ← comp_mul_comp, id_comp, comp_id,
-      h.natural hu hv hs]
-
 theorem Hom.tensR (h : F.Hom G a) (hf : f :ₒ X ⟶ Y) :
     (F.tensR X).Hom (G.tensR Y) (fun u => a u * f) :=
   HomOn.tensR h hf
@@ -121,22 +96,6 @@ theorem Hom.tensR (h : F.Hom G a) (hf : f :ₒ X ⟶ Y) :
 theorem IsoOn.tensR (h : F.IsoOn G a D) (hf : f :ₒ X ⟶ Y) (hi : f.Iso) :
     (F.tensR X).IsoOn (G.tensR Y) (fun u => a u * f) D :=
   ⟨h.toHomOn.tensR hf, fun hu => (h.isIso hu).mul hi⟩
-
-theorem Iso.tensR (h : F.Iso G a) (hf : f :ₒ X ⟶ Y) (hi : f.Iso) :
-    (F.tensR X).Iso (G.tensR Y) (fun u => a u * f) :=
-  IsoOn.tensR h hf hi
-
-theorem Hom.tensL (h : F.Hom G a) (hf : f :ₒ X ⟶ Y) :
-    (F.tensL X).Hom (G.tensL Y) (fun u => f * a u) :=
-  HomOn.tensL h hf
-
-theorem IsoOn.tensL (h : F.IsoOn G a D) (hf : f :ₒ X ⟶ Y) (hi : f.Iso) :
-    (F.tensL X).IsoOn (G.tensL Y) (fun u => f * a u) D :=
-  ⟨h.toHomOn.tensL hf, fun hu => hi.mul (h.isIso hu)⟩
-
-theorem Iso.tensL (h : F.Iso G a) (hf : f :ₒ X ⟶ Y) (hi : f.Iso) :
-    (F.tensL X).Iso (G.tensL Y) (fun u => f * a u) :=
-  IsoOn.tensL h hf hi
 
 theorem tens_isoOn (F : Pen T C) (X : C.Ob) (D) :
     (F.tensL X).IsoOn (F.tensR X) (fun u => X.swap (F.obj u)) D where
@@ -180,14 +139,6 @@ theorem Ex.tensR_of_flat_tgt (h : F.Ex) (hf : F.All Ob.Flat) (X : C.Ob) :
     (F.tensR X).Ex :=
   .mk' h.toDomain (h.toAct.tensR X) fun hu ho hs hp =>
     (h.exAt hu ho hs hp).tensR_of_flat_tgt (hf (h.add_step (h.add_step hu ho hs) ho hs)) _
-
-theorem RawEx.tensR_of_flat_tgt (h : F.RawEx) (hf : F.All Ob.Flat) (X : C.Ob) :
-    (F.tensR X).RawEx := by
-  refine { h.toGrid, h.toAct.tensR X with exists_ex := ?_ }
-  · intro _ hi
-    obtain ⟨q,s,t,hq,hp,he⟩ := h.exists_ex hi
-    exact ⟨q,s,t,hq,hp, fun u hu => (he u hu).tensR_of_flat_tgt
-      (hf (h.step (h.step hu hi hq.le) hi hq.le)) _⟩
 
 theorem ExAt.tensL_of_flat_tgt {u d s t} (h : F.ExAt u d s t)
     (hf : (F.obj (u+d+d)).Flat) (X : C.Ob) :

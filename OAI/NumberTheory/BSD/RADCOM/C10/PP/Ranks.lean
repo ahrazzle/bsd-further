@@ -117,12 +117,6 @@ theorem rk_map_le (h : P.Legal X) (U : Term s P Y) (Z : s.N.Ob) (f : s.N.Arr) :
     (U.map Z f).rk X ≤ U.rk X :=
   (le_add_of_nonneg_right (rk_nonneg h _)).trans (rk_map_add h U Z f).le
 
-theorem rk_comap (h : P.Legal X) (V : Term s P Z) (Y : s.N.Ob) (f : s.N.Arr) :
-    (V.comap Y f).rk X = ((⊥ : Term s P Z).comap Y f).rk X +
-      ((⊤ : Term s P Y).map Z f ⊓ V).rk X := by
-  nth_rw 1 [← rk_map_add h (V.comap Y f) Z f]
-  rw [inf_eq_right.mpr (comap_mono bot_le Y f), map_comap, add_comm]
-
 theorem rk_map_of_mono (h : P.Legal X) {f : s.N.Arr}
     (hf : f :ₒ Y ⟶ Z) (hm : f.Mono) (U : Term s P Y) :
     (U.map Z f).rk X = U.rk X := by
@@ -130,20 +124,10 @@ theorem rk_map_of_mono (h : P.Legal X) {f : s.N.Arr}
   rw [comap_bot_of_mono hf hm, inf_bot_eq, rk_bot h, add_zero] at e
   exact e
 
-theorem rk_comap_of_epi (h : P.Legal X) {f : s.N.Arr}
-    (hf : f :ₒ Y ⟶ Z) (he : f.Epi) (V : Term s P Z) :
-    (V.comap Y f).rk X = len f.ker + V.rk X := by
-  rw [rk_comap h, comap_bot hf, map_top_of_epi hf he, top_inf_eq, rk_extCut h]
-  rw [← hf.src]; exact f.ker_le_full
-
 omit [s.PPRank] in
 /-- Rank distance. -/
 @[expose] noncomputable def rdist (X : HMat I) (U V : Term s P Y) : ℝ :=
   (U ⊔ V).rk X - (U ⊓ V).rk X
-
-/-- Rank as a valuation (to use `Val.gap` etc.). -/
-@[expose] noncomputable def rankVal (h : P.Legal X) : Val (Term s P Y) :=
-  ⟨fun U => U.rk X, fun _ _ e => rk_mono h e, rk_val h⟩
 
 theorem rdist_nonneg (h : P.Legal X) (U V : Term s P Y) :
     0 ≤ rdist X U V :=

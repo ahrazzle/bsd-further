@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.Backpost.Tube
@@ -104,15 +105,6 @@ def inflate (t : Tube V W) (a : g.R) (p : 0 < a) : Tube V W where
 
 theorem inflate_ticket (t : Tube V W) {a} (p : 0 < a) {x y c} (h : t.Ticket x y c) :
     (t.inflate a p).Ticket x y (a*c) := ⟨_,h,rfl⟩
-
-theorem inflate_Link (t : Tube V W) {a} (p : 0 < a) {x y} :
-    (t.inflate a p).Link x y ↔ t.Link x y := by
-  constructor
-  · rintro ⟨c,h,e⟩
-    have : c = 0 := by cash
-    subst c; exact h
-  · intro h
-    simpa using t.inflate_ticket p h
 
 end Tube
 end OAI.NumberTheory.RankCircuits.Arena

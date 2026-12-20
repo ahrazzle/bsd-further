@@ -42,18 +42,6 @@ section
 
 variable (c d)
 
-@[simp] theorem widthPullN_one (W : HMat ι) (s : (E.powX A c).Fn) :
-    E.widthPullN I c W 1 s = s := by simp [widthPullN]
-
-@[simp] theorem widthPullN_zero_width (n : ℕ) (s : (E.powX A c).Fn) :
-    E.widthPullN I c 0 n s = (n • 𝟙 (E.powX A c)).comap s := by simp [widthPullN]
-
-@[simp] theorem widthPull_zero_width (B : QMat ι κ) (s : (E.powX A c).Fn) :
-    E.widthPull I c d 0 B s = (E.lin I c d B).comap s := by simp [widthPull]
-
-@[simp] theorem widthPull_one [Finite ι] (W : HMat ι) (s : (E.powX A c).Fn) :
-    E.widthPull I c c W 1 s = s := by simp [widthPull]
-
 theorem widthPull_diagId (W : HMat ι) (t : Finset ι) (s : (E.powX A c).Fn) :
     E.widthPull I c c W (QMat.diagId t) s =
       (E.lin I c c (QMat.diagId t)).comap s := by
@@ -77,21 +65,6 @@ theorem widthPull_mul [(E.powX A d).ProperConnected]
       E.width_add I (k.pull hb).standard]
   exact (E.ready_lin I h hb).cpull_mul (E.ready_lin I k hb) s t
 
-theorem extend_widthPull [(E.powX A d).ProperConnected]
-    (h : W.Doubled I.isSome c) (hb : B.Integral I.isSome c d)
-    (φ : A →+* A') (s : (E.powX A c).Fn) :
-    (E.powX A d).extend φ (E.widthPull I c d W B s) =
-      E.widthPull (I.map φ) c d W B ((E.powX A c).extend φ s) := by
-  rw [widthPull, (E.ready_lin I h hb).extend_cpull, base_width, base_width, base_lin]
-  rfl
-
-theorem extend_widthPullN [(E.powX A c).ProperConnected]
-    (h : W.Standard g c) (n : ℕ) (φ : A →+* A') (s : (E.powX A c).Fn) :
-    (E.powX A c).extend φ (E.widthPullN I c W n s) =
-      E.widthPullN (I.map φ) c W n ((E.powX A c).extend φ s) := by
-  rw [widthPullN, (E.ready_width_nsmul I h n).extend_cpull, base_width, base_width, Hom.base_nsmul]
-  rfl
-
 theorem widthPull_widthPull [(E.powX A e).ProperConnected]
     (h : W.Doubled I.isSome c)
     (hb : B.Integral I.isSome c d) (hc : C.Integral I.isSome d e)
@@ -102,43 +75,6 @@ theorem widthPull_widthPull [(E.powX A e).ProperConnected]
   rw [(E.ready_lin I h hb).cpull_cpull (E.ready_lin I (h.pull hb) hc)
         (E.lin_additive ..).zero_comp,
       E.lin_mul I hb hc, HMat.pull_mul]
-
-theorem widthPullN_widthPull [(E.powX A d).ProperConnected]
-    (h : W.Doubled I.isSome c) (hb : B.Integral I.isSome c d)
-    (n : ℕ) (s : (E.powX A c).Fn) :
-    E.widthPullN I d (W.pull B) n (E.widthPull I c d W B s) =
-      E.widthPull I c d W (n • B) s := by
-  unfold widthPull widthPullN
-  rw [(E.ready_lin I h hb).cpull_cpull (E.ready_width_nsmul I (h.pull hb).standard n)
-        (by simp), width_pull_nsmul, (E.lin_additive ..).nsmul_comp,
-      Category.id_comp, E.lin_nsmul I hb]
-
-theorem widthPull_widthPullN' [(E.powX A d).ProperConnected]
-    (h : W.Standard g c) (hb : B.Integral I.isSome c d)
-    (n : ℕ) (hn : ((n ^ 2) • W).Doubled I.isSome c) (s : (E.powX A c).Fn) :
-    E.widthPull I c d ((n ^ 2) • W) B (E.widthPullN I c W n s) =
-      E.widthPull I c d W (n • B) s := by
-  unfold widthPull widthPullN
-  rw [(E.ready_width_nsmul I h n).cpull_cpull (E.ready_lin I hn hb)
-        (E.lin_additive ..).zero_comp, width_pull_nsmul, width_nsmul_pull,
-      Hom.comp_nsmul, Category.comp_id, E.lin_nsmul I hb]
-
-theorem widthPull_widthPullN [(E.powX A d).ProperConnected]
-    (h : W.Doubled I.isSome c) (hb : B.Integral I.isSome c d)
-    (n : ℕ) (s : (E.powX A c).Fn) :
-    E.widthPull I c d ((n ^ 2) • W) B (E.widthPullN I c W n s) =
-      E.widthPull I c d W (n • B) s :=
-  E.widthPull_widthPullN' I h.standard hb n (h.nsmul _) s
-
-theorem widthPullN_widthPullN [(E.powX A c).ProperConnected]
-    (h : W.Standard g c) (m n : ℕ) (s : (E.powX A c).Fn) :
-    E.widthPullN I c ((m ^ 2) • W) n (E.widthPullN I c W m s) =
-      E.widthPullN I c W (m*n) s := by
-  unfold widthPullN
-  rw [(E.ready_width_nsmul I h m).cpull_cpull
-        (E.ready_width_nsmul I (h.nsmul _) n) (by simp),
-      Hom.comp_nsmul, Category.comp_id, ← mul_smul, ← mul_smul,
-      ← mul_pow, mul_comm n m]
 
 end Curve
 
@@ -151,57 +87,6 @@ namespace AG.Line
 variable {X Y : Space A} [Space.Group Y] [Y.ProperConnected]
   {L : Line X} {M : Line Y}
 
-private theorem family {F : Y.prod Y ⟶ X}
-    (hf : (M.pull (Y.fst Y) - L.pull F).Ready 0)
-    {s : X.Fn} (hs : s ∈ L.sects) :
-    L.cpull (Hom.pair (𝟙 Y) 0 ≫ F) M 0 s =
-      L.cpull (Hom.pair (𝟙 Y) (𝟙 Y) ≫ F) M 0 s := by
-  let π := Y.fst Y
-  let t := L.cpull F (M.pull π) 0 s
-  have ht : t ∈ (M.pull π).sects := hf.cpull_mem hs
-  have he (f : Y ⟶ Y) (hz : f.Additive) :
-      L.cpull (Hom.pair (𝟙 Y) f ≫ F) M 0 s = (Hom.pair (𝟙 Y) f).comap t := by
-    let i := Hom.pair (𝟙 Y) f
-    have hp : (M.pull π).pull i = M := rfl
-    have hr : (M - (M.pull π).pull i).Ready 0 := by rw [hp, sub_self]; exact .zero
-    exact (hf.cpull_cpull hr ((Hom.Additive.pair .id hz).zero_comp) s).symm.trans
-      ((M.pull π).cpull_pull i 0 t)
-  rw [he 0 .zero, he (𝟙 Y) .id]
-  apply Fn.ext; intro R y
-  exact fiber_const .fst (i := Hom.pair (𝟙 Y) 0) rfl ht
-    (x := (y,0)) (y := (y,y)) rfl
-
-/-- If line classes of pullbacks depend only on a projection, the
-rigidified pullbacks of sections agree between additive maps agreeing
-after projection. -/
-theorem cpull_project [Space.Group X] {Z : Space A} [Space.Group Z]
-    {p : X ⟶ Z} (hp : p.Additive)
-    (hproj : ∀ a b : Y.prod Y ⟶ X, a ≫ p = b ≫ p → a.pic L.pic = b.pic L.pic)
-    {u v : Y ⟶ X} (hu : u.Additive) (hv : v.Additive) (he : u ≫ p = v ≫ p)
-    (hr : (M - L.pull u).Ready 0) {s : X.Fn} (hs : s ∈ L.sects) :
-    L.cpull u M 0 s = L.cpull v M 0 s := by
-  let π := Y.fst Y
-  let σ := Y.snd Y
-  let F := π ≫ u + σ ≫ (v-u)
-  have hF : F.Additive :=
-    .add ((Hom.Additive.fst).comp hu) ((Hom.Additive.snd).comp (hv.sub hu))
-  have hf : (M.pull π - L.pull F).Ready 0 := by
-    rw [ready_sub, ← pull_comp, ← pull_comp,
-        hF.zero_comp, (show π.Additive from .fst).zero_comp, pic_pull, pic_pull]
-    obtain ⟨hz, hc⟩ := ready_sub.mp hr
-    rw [← pull_comp, hu.zero_comp] at hz
-    refine ⟨hz, ?_⟩
-    rw [← hc, pic_pull, ← comp_pic]
-    apply hproj
-    simp [F, hp.add_comp, hp.sub_comp, he]
-  have h0 : Hom.pair (𝟙 Y) 0 ≫ F = u := by
-    change u + (0 : Y ⟶ Y) ≫ (v-u) = _
-    rw [(hv.sub hu).zero_comp, add_zero]
-  have h1 : Hom.pair (𝟙 Y) (𝟙 Y) ≫ F = v := by
-    change u + (v-u) = _
-    rw [add_comm, sub_add_cancel]
-  exact h0 ▸ h1 ▸ family hf hs
-
 end AG.Line
 
 namespace Curve
@@ -209,16 +94,6 @@ namespace Curve
 variable [CubeLaw] (E : Curve) [E.Smooth A] (I : OptI A)
   {c : ι → Color} {d : κ → Color}
   {W : HMat ι} {B C : QMat ι κ}
-
-private theorem project_pic (h : W.Integral I.isSome c)
-    {Y : Space A} (x y : Y ⟶ E.powX A c)
-    (he : x ≫ E.lin I c c W.mat = y ≫ E.lin I c c W.mat) :
-    x.pic (E.width I c ((2:ℕ) • W)).pic = y.pic (E.width I c ((2:ℕ) • W)).pic := by
-  have adj (u : Y ⟶ E.powX A c) :
-      E.pairing c u (y ≫ E.lin I c c W.mat) =
-        E.pairing c (u ≫ E.lin I c c W.mat) y := by
-    rw [E.pairing_adjoint I h.mat]; simp
-  rw [E.pic_width_twice I h, E.pic_width_twice I h, he, adj x, adj y, he]
 
 end Curve
 end OAI.NumberTheory.BSD.RADCOM

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Base
@@ -100,16 +101,6 @@ lemma phi (ha : Attain p a) (j : ℤ) : Attain p ((p.val : ℝ) ^ j * a) :=
 lemma unit_zero (p : Nat.Primes) : IsUnit (theta p 0) := by
   rw [W.unit_ghost _ 0, (zero p).norm, neg_zero, Real.exp_zero]
 
-lemma ghost_ne (ha : Attain p a) : W.ghost 0 (theta p a) ≠ 0 := by
-  rw [← norm_pos_iff, ha.norm]
-  exact Real.exp_pos _
-
-lemma ne (ha : Attain p a) : theta p a ≠ 0 :=
-  fun e => ha.ghost_ne (by rw [e, map_zero])
-
-lemma head_ne (ha : Attain p a) : W.head (theta p a) ≠ 0 := by
-  rw [ha.teich.head]; exact ha.ne
-
 end Attain
 
 variable {x y : Ainf p}
@@ -155,18 +146,6 @@ lemma assoc_sub (ha : Attain p a) (hb : Attain p b) (h : b ≤ a) :
 
 variable {B : Type*} [NormedCommRing B] [WBase B] [NormedAlgebra (Cp p) B]
   {k : ℕ} {y : W p B}
-
-lemma scalar_regular (ha : Attain p a) :
-    IsRegular (W.scalar B (theta p a)) :=
-  W.scalar_regular_head _ ha.head_ne
-
-lemma regular (ha : Attain p a) : IsRegular (theta p a) := by
-  rw [← W.scalar_self (theta p a)]; exact ha.scalar_regular
-
-lemma cancel_p (ha : Attain p a) (h : (p.val : Ainf p) ^ k ∣ theta p a * x) :
-    (p.val : Ainf p) ^ k ∣ x := by
-  rw [← W.scalar_self (theta p a)] at h
-  exact W.scalar_cancel_p _ ha.head_ne _ _ h
 
 lemma deep_scalar_mul (ha : Attain p a) :
     W.Deep k b (W.scalar B (theta p a) * y) ↔ W.Deep k (b - a) y :=

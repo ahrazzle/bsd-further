@@ -1,8 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Tilt
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Combo
-public import OAI.NumberTheory.RankCircuits.LT.Amp.Bank
+public import OAI.NumberTheory.RankCircuits.LT.Amp.AddBank
+public import OAI.NumberTheory.RankCircuits.LT.Amp.UnitBank
+public import OAI.NumberTheory.RankCircuits.LT.Amp.Pad
+public import OAI.NumberTheory.RankCircuits.LT.Amp.GL
+public import OAI.NumberTheory.RankCircuits.LT.Amp.Measure
 
 /-!
 # Killing via synchronized tilts and the beat

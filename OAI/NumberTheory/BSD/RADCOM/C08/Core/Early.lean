@@ -16,13 +16,7 @@ namespace Z
 
 variable {G : QGroup}
 
-/-- Filter of phase points of high frequency. -/
-def late : Filter (Z G) := comap t atTop
-
 lemma tendsto_t_early : Tendsto (t : Z G → _) early atBot :=
-  tendsto_comap
-
-lemma tendsto_t_late : Tendsto (t : Z G → _) late atTop :=
   tendsto_comap
 
 lemma tendsto_R_early : Tendsto (R : Z G → _) early (𝓝 0) :=
@@ -32,10 +26,6 @@ variable {α : Type*} {f : α → Z G} {l : Filter α}
 
 lemma tendsto_early_iff :
     Tendsto f l early ↔ Tendsto (fun i => (f i).t) l atBot :=
-  tendsto_comap_iff
-
-lemma tendsto_late_iff :
-    Tendsto f l late ↔ Tendsto (fun i => (f i).t) l atTop :=
   tendsto_comap_iff
 
 lemma tendsto_tau_early : Tendsto (tau : ℝ → Z G) atBot early :=
@@ -52,18 +42,6 @@ instance : (early : Filter (Z G)).IsCountablyGenerated := by
 
 lemma tendsto_mul_left_early (z : Z G) : Tendsto (z * ·) early early :=
   tendsto_early_iff.mpr (tendsto_atBot_add_const_left _ z.t tendsto_t_early)
-
-lemma tendsto_tau_late : Tendsto (tau : ℝ → Z G) atTop late :=
-  tendsto_late_iff.mpr tendsto_id
-
-instance : (late : Filter (Z G)).NeBot := tendsto_tau_late.neBot
-
-instance : (late : Filter (Z G)).IsCountablyGenerated := by
-  unfold late
-  infer_instance
-
-lemma tendsto_inv_late : Tendsto (fun z : Z G => z⁻¹) late early :=
-  tendsto_early_iff.mpr (tendsto_neg_atTop_atBot.comp tendsto_t_late)
 
 end Z
 

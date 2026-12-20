@@ -76,11 +76,6 @@ lemma SupIndep.len_sup_of_bot (h : s.SupIndep U) (h0 : len (⊥ : L) = 0) :
     len (s.sup U) = ∑ i ∈ s, len (U i) :=
   h.val_below len le_rfl h0 (fun _ _ _ _ => len_val ..)
 
-lemma len_sup_le_of_bot (h0 : len (⊥ : L) = 0) (s : Finset ι) (U : ι → L) :
-    len (s.sup U) ≤ ∑ i ∈ s, len (U i) :=
-  val_sup_le_below len le_rfl h0 (fun _ _ _ _ => len_val ..)
-    (fun _ _ => h0.ge.trans (len_mono bot_le))
-
 lemma supIndep_of_len_le_of_bot [Strict L] (h0 : len (⊥ : L) = 0)
     (h : ∑ i ∈ s, len (U i) ≤ len (s.sup U)) : s.SupIndep U :=
   supIndep_of_val_le_below len le_rfl h0 (fun _ _ _ _ => len_val ..)
@@ -109,16 +104,6 @@ lemma _root_.Finset.SupIndep.gap_sup (h : s.SupIndep U)
   unfold gap
   rw [h.sup_inf_sup ha hb, (h.mono ha).len_sup, hab.len_sup, Finset.sum_sub_distrib]
 
-lemma _root_.Finset.SupIndep.d1_sup (h : s.SupIndep U)
-    (ha : ∀ i ∈ s, A i ≤ U i) (hb : ∀ i ∈ s, B i ≤ U i) :
-    d1 (s.sup A) (s.sup B) = ∑ i ∈ s, d1 (A i) (B i) := by
-  unfold d1
-  rw [h.gap_sup ha hb, h.gap_sup hb ha, Finset.sum_add_distrib]
-
-lemma _root_.Finset.len_sup_le (s : Finset ι) (U : ι → C.Cut) :
-    len (s.sup U) ≤ ∑ i ∈ s, len (U i) :=
-  Finset.len_sup_le_of_bot (Length.charge C).zero s U
-
 lemma _root_.Finset.supIndep_of_len_le [C.Ranked]
     (h : ∑ i ∈ s, len (U i) ≤ len (s.sup U)) : s.SupIndep U :=
   Finset.supIndep_of_len_le_of_bot (Length.charge C).zero h
@@ -139,25 +124,12 @@ lemma gap_sup (h : Direct X U)
     gap (univ.sup A) (univ.sup B) = ∑ i, gap (A i) (B i) :=
   h.indep.gap_sup (fun i _ => ha i) (fun i _ => hb i)
 
-lemma d1_sup (h : Direct X U)
-    (ha : ∀ i, A i ≤ U i) (hb : ∀ i, B i ≤ U i) :
-    d1 (univ.sup A) (univ.sup B) = ∑ i, d1 (A i) (B i) :=
-  h.indep.d1_sup (fun i _ => ha i) (fun i _ => hb i)
-
 variable [C.Ranked]
 
 /-- If spanning and sum-rank at most ambient rank, the sum is direct. -/
 lemma of_sup (hs : univ.sup U = X.full) (hl : ∑ i, len (U i) ≤ X.rk) :
     Direct X U :=
   ⟨Finset.supIndep_of_len_le (by rw [hs]; exact hl), hs⟩
-
-/-- If independent and sum-rank at least ambient rank, spanning. -/
-lemma of_indep (hi : univ.SupIndep U) (ht : ∀ i, U i ≤ X.full)
-    (hl : X.rk ≤ ∑ i, len (U i)) : Direct X U := by
-  refine ⟨hi, ?_⟩
-  rw [← hi.len_sup] at hl
-  by_contra ne
-  exact (strictMono_len ((Finset.sup_le (fun i _ => ht i)).lt_of_ne ne)).not_ge hl
 
 end Direct
 end OAI.NumberTheory.BSD.RADCOM.Sheet

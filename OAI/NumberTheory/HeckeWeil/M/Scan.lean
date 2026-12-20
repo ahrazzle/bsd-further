@@ -89,35 +89,6 @@ lemma scan_conc (ht : 0 ≤ T) (hu : T ≤ u) (h : ∀ i, S.c (Y i) (Y i) ≤ 1)
   apply scan_upper ht hu h (measurableSet_le measurable_const (by fun_prop))
   simp [cov]
 
-/-- Multiplicative shift, up to concentration error. -/
-lemma scan_shift (ht : 0 ≤ T) (h : ∀ i, S.c (Y i) (Y i) ≤ 1)
-    {Z : RV ι} {v : ℝ} (hz : S.c Z Z = v) (hv : v ≤ 1)
-    (cov : ∀ i, S.c Z (Y i) = v)
-    {a s : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s) :
-    exp (-(s ^ 2 * v / 2) - s * (T * v + a)) *
-      (S.P.real (scan Y T) - Fintype.card J * exp (-T ^ 2 / 2) * (2 * exp (-a ^ 2 / 2))) ≤
-      S.P.real (scan Y (T + s * v)) := by
-  let E : Set (Sample ι) := {ω | a ≤ |Z ω - T * v|}
-  have m : MeasurableSet E := measurableSet_le measurable_const (by fun_prop)
-  have c := scan_conc ht le_rfl h (hz.le.trans hv) cov ha
-  have b : _ ≤ S.P.real (scan Y T \ E) :=
-    (sub_le_sub_left c (S.P.real (scan Y T))).trans (le_of_eq (by
-      change _ - S.P.real (scan Y T ∩ E) = _
-      rw [sub_eq_iff_eq_add, measureReal_sdiff_add_inter m]))
-  apply (mul_le_mul_of_nonneg_left b (exp_pos _).le).trans
-  -- Translate good hits by tilt sZ (raising all scores by sv).
-  apply S.lower (s • Z) ((meas_scan (by fun_prop)).diff m)
-  · rintro ω ⟨_, he⟩
-    simp only [E, mem_ofPred_eq, not_le, abs_lt] at he
-    rw [S.c_smul_left, S.c_smul_right, hz, RV.smul_eval, sq, mul_assoc]
-    gcongr
-    linarith
-  · rintro ω ⟨r, _⟩
-    obtain ⟨i, hi⟩ := mem_iUnion.mp r
-    refine mem_iUnion.mpr ⟨i, ?_⟩
-    rw [spike, mem_ofPred, S.eval_shift, S.c_smul_right, S.symm, cov]
-    exact add_le_add hi le_rfl
-
 /-- Packing bound for a coarse family. -/
 lemma pack (ht : 0 ≤ T) (h : ∀ i, S.c (Y i) (Y i) = 1)
     {d : ℝ} (cov : ∀ i j, i ≠ j → S.c (Y i) (Y j) ≤ 1 - d) :

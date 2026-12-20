@@ -74,35 +74,5 @@ theorem radMass_tr (x : (z.rad s).Pieced g X) :
         z.arcFlags_arcFlags hs sub.le p.right.le] at e
     rtrop only [e,z.pieced_arcFlags hs sub.le x l.b]
 
-theorem radMass_over (x : (z.rad s).Pieced g X) (y : (z.rad s).Pieced g Y) :
-    s.RadMass g (fun v => (z.arcFlags s v X).over (z.arcFlags s v Y)) := by
-  refine ((z.radMass_tr hs (x.sup y)).sub (z.radMass_tr hs y)).congr ?_
-  intro v sub
-  rw [Obj.Flag.over_eq,z.arcFlags_sup hs sub.le]
-  trop
-
-theorem radMass_d₁ (x : (z.rad s).Pieced g X) (y : (z.rad s).Pieced g Y) :
-    s.RadMass g (fun v => (z.arcFlags s v X).d₁ (z.arcFlags s v Y)) :=
-  (z.radMass_over hs x y).add (z.radMass_over hs y x)
-
-theorem radMass_owe (x : (z.rad s).Pieced g X) (y : (z.rad s).Pieced g Y) (t : z.G.R) :
-    s.RadMass g (fun v => (z.arcFlags s v X).owe (z.arcFlags s v Y) t) := by
-  refine (z.radMass_over hs (x.shift t t.mod) y).congr ?_
-  intro v sub
-  rw [Obj.Flag.owe_eq_val,z.arcFlags_shift hs sub.le]
-  trop
-
-theorem d₁_arcFlags_sum {I : NSA.Obj} [Testable I] [z.G.Small I]
-    (x : (z.rad s).Pieced g X) (y : (z.rad s).Pieced g Y)
-    (v : I → Slot)
-    (small : g.Mod (hcard I))
-    (sub : ∀ i, (v i).RadSub s)
-    (disj : ∀ i j, i ≠ j → (v i).Apart (v j))
-    (lv : Legal v := by legal) :
-    (Scale.sum (fun i => (z.arcFlags s (v i) X).d₁ (z.arcFlags s (v i) Y))).val ≤ₐ[g.v] (X.d₁ Y).val := by
-  simpa only [z.arcFlags_self hs] using (z.radMass_d₁ hs x y).sum_le
-    (fun t _ => by rtrop only [(z.arcFlags s t X).d₁_nonneg (z.arcFlags s t Y)])
-    v small sub disj
-
 end Station
 end OAI.NumberTheory.RankCircuits.Square

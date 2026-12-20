@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Normed.Group.AddCircle
 
@@ -119,9 +120,6 @@ lemma pr_eq_zero_iff (z : Z) :
     exact ⟨i, j, Z.ext h.symm e.symm⟩
   · rintro ⟨i, j, rfl⟩
     exact ⟨⟨i, rfl⟩, ⟨j, rfl⟩⟩
-
-lemma half_lt_norm {z : Z} (hz : pr z = 0) (hne : z ≠ 0) : 1 / 2 < ‖z‖ :=
-  lt_of_not_ge fun h ↦ hne <| norm_eq_zero.mp <| by rw [← norm_pr h, hz, norm_zero]
 
 /-- Lifting to a shortest vector. -/
 def Pt.up (x : Pt) : Z :=

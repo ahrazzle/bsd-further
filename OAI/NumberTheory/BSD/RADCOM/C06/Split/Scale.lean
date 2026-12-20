@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.Gap
 public import Mathlib.Topology.Algebra.Order.Field
@@ -143,8 +144,6 @@ namespace Near
 
 @[refl] theorem refl (p : Scale) (x : ℕ → L) : p.Near x x := ⟨.refl _ _, .refl _ _⟩
 @[symm] theorem symm (h : p.Near x y) : p.Near y x := ⟨h.2, h.1⟩
-theorem trans (h : p.Near x y) (g : p.Near y z) : p.Near x z :=
-  ⟨h.1.trans g.1, g.2.trans h.2⟩
 
 theorem inf (h : p.Near x x') (g : p.Near y y') : p.Near (x ⊓ y) (x' ⊓ y') :=
   ⟨h.1.inf g.1, h.2.inf g.2⟩

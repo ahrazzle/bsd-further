@@ -132,19 +132,6 @@ theorem entriesIn_vcat {A : QMat ι γ} {B : QMat κ γ} :
   · exact h i j
   · exact h' i j
 
-theorem entriesIn_hcat {A : QMat γ ι} {B : QMat γ κ} :
-    (hcat A B).EntriesIn R ↔ A.EntriesIn R ∧ B.EntriesIn R := by
-  constructor
-  · exact fun h => ⟨fun i j => h i (.inl j), fun i j => h i (.inr j)⟩
-  rintro ⟨h, h'⟩ i (j|j)
-  · exact h i j
-  · exact h' i j
-
-theorem entriesIn_block {A : QMat ι γ} {B : QMat ι δ} {C : QMat κ γ} {D : QMat κ δ} :
-    (block A B C D).EntriesIn R ↔
-    A.EntriesIn R ∧ B.EntriesIn R ∧ C.EntriesIn R ∧ D.EntriesIn R := by
-  rw [block, entriesIn_vcat, entriesIn_hcat, entriesIn_hcat, and_assoc]
-
 end Entries
 
 theorem vcat_eq_zero (A : QMat ι γ) (B : QMat κ γ) :
@@ -184,11 +171,6 @@ namespace HMat
   unfold aug
   fun_prop
 
-theorem entriesIn_block {S : Type} [SetLike S ℍ] [StarMemClass S ℍ]
-    {R : S} {A : HMat ι} {B : QMat ι κ} {C : HMat κ} :
-    (block A B C).EntriesIn R ↔ A.EntriesIn R ∧ B.EntriesIn R ∧ C.EntriesIn R := by
-  simp [EntriesIn, QMat.entriesIn_block]
-
 theorem select_inl [Finite ι] (M : HMat (ι ⊕ κ)) :
     M.select Sum.inl = M.ul :=
   ext_apply (by simp)
@@ -202,10 +184,6 @@ theorem ul_quad (M : HMat (ι ⊕ κ)) (x) :
 
 theorem lr_quad (M : HMat (ι ⊕ κ)) (x) :
     M.lr.quad x = M.quad (QMat.vcat 0 x) := by hblock
-
-theorem ul_mono : Monotone (ul : HMat (ι ⊕ κ) → HMat ι) := by
-  intro M N h x
-  rw [ul_quad, ul_quad]; exact h _
 
 variable {M : HMat (ι ⊕ κ)}
 
@@ -287,14 +265,6 @@ def blockL : (HMat ι × QMat ι κ × HMat κ) ≃L[ℝ] HMat (ι ⊕ κ) where
 
 @[simp] theorem tr_block (A : HMat ι) (B : QMat ι κ) (C : HMat κ) :
     (block A B C).tr = A.tr + C.tr := by hblock
-
-@[simp] theorem tr_aug (A : HMat ι) (b : QCol ι) (t : ℝ) :
-    (aug A b t).tr = A.tr + t := by simp [aug]
-
-theorem block_zero : block 0 0 0 = (0 : HMat (ι ⊕ κ)) := by hblock
-
-theorem block_one [Finite ι] [Finite κ] :
-    block 1 0 1 = (1 : HMat (ι ⊕ κ)) := by hblock
 
 end HMat
 end OAI.NumberTheory.BSD.RADCOM

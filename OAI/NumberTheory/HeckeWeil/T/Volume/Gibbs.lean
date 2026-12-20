@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Volume.Law
 
@@ -118,12 +119,6 @@ lemma soft_uniform [Nonempty I] (hw : 0 < w) (x : I → ℝ) :
     ← WithBot.coe_add, ← WithBot.coe_add, Real.log_inv]
   congr 1; ring
 
-lemma soft_real [Nonempty I] (hw : 0 < w) (x : I → ℝ) :
-    soft w (fun i => ↑(x i)) = ↑(w * Real.log (∑ i, Real.exp (x i / w))) := by
-  rw [OAI.NumberTheory.ExtendedRiemannHypothesis.soft, ite_eq_right hw.ne']
-  simp only [OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_coe, OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_coe, div_eq_inv_mul]
-  rw [OAI.NumberTheory.ExtendedRiemannHypothesis.logBot, ite_eq_right (by positivity), OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_coe]
-
 namespace Prob
 
 variable (h : Prob q)
@@ -132,35 +127,10 @@ include h
 lemma unit (i) : q i ≤ 1 :=
   h.sum ▸ Finset.single_le_sum (fun j _ => h.nn j) (Finset.mem_univ i)
 
-lemma nonempty : Nonempty I := by
-  by_contra! n
-  simpa using h.sum
-
-lemma gibbs (hw : 0 < w) (x : I → ℝ) (f : I → WithBot ℝ)
-    (hf : ∀ i, q i ≠ 0 → ↑(x i) ≤ f i) :
-    ↑(∑ i, q i * (x i - w * Real.log (q i))) ≤ soft w f := by
-  refine (WithBot.coe_le_coe.mpr (h.lower hw _)).trans ?_
-  rw [← h.soft_bias hw]
-  apply OAI.NumberTheory.ExtendedRiemannHypothesis.soft_mono hw.le
-  intro i
-  by_cases z : q i = 0
-  · simp [bias, z]
-  rw [bias, ite_eq_right z, ← WithBot.coe_add, add_sub_cancel]
-  exact hf i z
-
 end Prob
 
 /-- Entropy of a probability vector. -/
 def entropy (q : I → ℝ) := ∑ i, q i * (-Real.log (q i))
-
-lemma Prob.entropy_nn (h : Prob q) : 0 ≤ entropy q :=
-  Finset.sum_nonneg fun i _ => mul_nonneg (h.nn i)
-    (neg_nonneg.mpr (Real.log_nonpos (h.nn i) (h.unit i)))
-
-lemma Prob.entropy_le (h : Prob q) : entropy q ≤ Real.log (Nat.card I) := by
-  have := h.nonempty
-  simpa [entropy, OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const, Nat.card_eq_fintype_card] using
-    h.gibbs zero_lt_one (fun _ => 0) (fun _ => 0) (by simp)
 
 end Gibbs
 

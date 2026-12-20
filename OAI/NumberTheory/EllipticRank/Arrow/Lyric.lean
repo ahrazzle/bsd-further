@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Gems.Catalog
@@ -66,12 +67,6 @@ def matrix (L : Lyric S) : (Read S).Hom (Report S) :=
     (L.x.comp (p .x) + L.a.comp (y .a) + L.b.comp (y .b)
     + L.c.comp (y .c) + L.d.comp (y .d))
 
-theorem matrix_def (L : Lyric S) (v : Col → (Duo S).Sig) :
-    L.matrix v =
-    (( ((v .a).1 - L.ua (v .x), (v .b).1 - L.ub (v .x)),
-       ((v .c).1 - (L.uc (v .x) + L.ac (v .a).2), (v .d).1 - (v .b).2) ),
-      v .y + (L.x (v .x) + L.a (v .a).2 + L.b (v .b).2 + L.c (v .c).2 + L.d (v .d).2)) := rfl
-
 abbrev ctx (S : Shape g) (m : Col → M) : Ctx (aln S M) where
   I := Col
   slot := m
@@ -96,9 +91,6 @@ def Echo (L : Lyric S) (p : Db (aln S M) K) (err : ℝ)
 /-- Response (a X₀, b X₁). -/
 def mask (S : Shape g) : Lyric S :=
   { ua := fst, ub := snd, a := inl, b := inr }
-
-/-- Direct linear response. -/
-def direct (s : (Duo S).Hom (Duo S)) : Lyric S := { x := s }
 
 /-- Response (0, a X₀ + b X₀ - c X₀). -/
 def add (S : Shape g) : Lyric S :=

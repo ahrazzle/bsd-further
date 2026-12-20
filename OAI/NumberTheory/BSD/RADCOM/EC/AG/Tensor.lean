@@ -50,27 +50,15 @@ lemma kron_map {F : Type*} [FunLike F R S] [RingHomClass F R S] (φ : F)
     (a ⊗ₖ b).map φ = a.map φ ⊗ₖ b.map φ :=
   Matrix.ext fun _ _ => map_mul φ _ _
 
-lemma kron_transpose (a : Matrix m n R) (b : Matrix p q R) :
-    (a ⊗ₖ b)ᵀ = aᵀ ⊗ₖ bᵀ := rfl
-
 lemma kron_mul_vec [Fintype m] [Fintype n]
     (a : Matrix p m R) (b : Matrix q n R) (f : Matrix n m R) :
     (a ⊗ₖ b) * vec f = vec (b * f * aᵀ) :=
   Matrix.ext fun i _ => congrFun (Matrix.kronecker_mulVec_vec b f a) i
 
-lemma vec_mul_mul [Fintype m] [Fintype n]
-    (b : Matrix q n R) (f : Matrix n m R) (a : Matrix m p R) :
-    vec (b * f * a) = (aᵀ ⊗ₖ b) * vec f := (kron_mul_vec ..).symm
-
 lemma vec_left [Fintype m] [DecidableEq m] [Fintype n]
     (b : Matrix q n R) (f : Matrix n m R) :
     vec (b * f) = ((1 : Matrix m m R) ⊗ₖ b) * vec f := by
   rw [kron_mul_vec, Matrix.transpose_one, Matrix.mul_one]
-
-lemma vec_right [Fintype m] [Fintype n] [DecidableEq n]
-    (f : Matrix n m R) (a : Matrix m p R) :
-    vec (f * a) = (aᵀ ⊗ₖ (1 : Matrix n n R)) * vec f := by
-  rw [kron_mul_vec, Matrix.transpose_transpose, Matrix.one_mul]
 
 lemma SplitMono.kron [Fintype m] [DecidableEq n] [Fintype p] [DecidableEq q]
     {a : Matrix m n R} {b : Matrix p q R} (ha : SplitMono a) (hb : SplitMono b) :
@@ -91,25 +79,7 @@ lemma kron_unit {a : Matrix m m R} {b : Matrix n n R}
     (ha : IsUnit a) (hb : IsUnit b) : IsUnit (a ⊗ₖ b) :=
   ((SplitMono.of_unit ha).kron (SplitMono.of_unit hb)).unit
 
-lemma kron_inv {a : Matrix m m R} {b : Matrix n n R}
-    (ha : IsUnit a) (hb : IsUnit b) : (a ⊗ₖ b)⁻¹ = a⁻¹ ⊗ₖ b⁻¹ := by
-  apply Matrix.inv_eq_left_inv
-  rw [← Matrix.mul_kronecker_mul, inv_mul ha, inv_mul hb, Matrix.one_kronecker_one]
-
 variable {f : Matrix n m R} {g : Matrix p n R}
-
-lemma Split.kron_one (h : Split f g) :
-    Split (f ⊗ₖ (1 : Matrix q q R)) (g ⊗ₖ (1 : Matrix q q R)) := by
-  refine split_iff.mpr ⟨?_, h.mono.kron (.of_unit isUnit_one), h.epi.kron (.of_unit isUnit_one),
-    fun _ => by simp only [Fintype.card_prod, h.card, add_mul]⟩
-  rw [← Matrix.mul_kronecker_mul, h.zero, Matrix.zero_kronecker]
-
-lemma Split.one_kron (h : Split f g) :
-    Split ((1 : Matrix q q R) ⊗ₖ f) ((1 : Matrix q q R) ⊗ₖ g) := by
-  refine split_iff.mpr ⟨?_, (SplitMono.of_unit isUnit_one).kron h.mono,
-    (SplitEpi.of_unit isUnit_one).kron h.epi, fun _ => by
-      simp only [Fintype.card_prod, h.card, mul_add]⟩
-  rw [← Matrix.mul_kronecker_mul, h.zero, Matrix.kronecker_zero]
 
 end Mat
 
@@ -147,10 +117,6 @@ lemma twist_tensor (L : Line X) : (V.twist L).tensor W = (V.tensor W).twist L :=
 lemma tensor_twist (L : Line X) : V.tensor (W.twist L) = (V.tensor W).twist L :=
   ext fun _ => Matrix.kronecker_smul ..
 
-lemma tensor_comm :
-    (V.tensor W).reindex (Equiv.prodComm m n) = W.tensor V :=
-  ext fun _ => Matrix.ext fun _ _ => mul_comm _ _
-
 lemma tensor_bundle_right (L : Line X) :
     (V.tensor L.bundle).reindex (Equiv.prodPUnit m) = V.twist L :=
   ext fun _ => Matrix.ext fun _ _ => mul_comm _ _
@@ -184,23 +150,7 @@ lemma vec_mem (f : Matrix n m X.Fn) : Mat.vec f ∈ (V.ihom W).sects ↔ f ∈ V
   · intro h; rw [h, Matrix.mul_assoc, Mat.inv_mul (V.unit t), Matrix.mul_one]
   · intro h; rw [← h, Matrix.mul_assoc, Mat.mul_inv (V.unit t), Matrix.mul_one]
 
-def vecEquivReg : V.hom W ≃ₗ[X.Reg] (V.ihom W).sects where
-  toFun f := ⟨_, (vec_mem V W _).mpr f.property⟩
-  invFun v := ⟨Mat.unvec v.val, (vec_mem V W _).mp v.property⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-def vecEquiv : V.hom W ≃ₗ[A] (V.ihom W).sects :=
-  (vecEquivReg V W).restrictScalars A
-
 lemma ihom_twist (L : Line X) : V.ihom (W.twist L) = (V.ihom W).twist L := tensor_twist ..
-
-@[simp] lemma vecEquiv_val (f : V.hom W) : (vecEquiv V W f).val = Mat.vec f.val := rfl
-
-@[simp] lemma vecEquiv_symm_val (v : (V.ihom W).sects) :
-    ((vecEquiv V W).symm v).val = Mat.unvec v.val := rfl
 
 end Bundle
 
@@ -245,16 +195,6 @@ lemma tmul_mem {s : Matrix m Unit X.Fn} {t : Matrix n Unit X.Fn}
     mem_sects.mp hs u, mem_sects.mp ht u]
 
 variable (V W)
-
-def Γtensor : V.sects →ₗ[A] W.sects →ₗ[A] (V.tensor W).sects :=
-  LinearMap.mk₂ A (fun s t => ⟨_,tmul_mem s.property t.property⟩)
-    (fun _ _ _ => Subtype.ext (Matrix.ext fun _ _ => add_mul ..))
-    (fun a s t => Subtype.ext (Matrix.ext fun i u => smul_mul_assoc a (s.val i.1 u) (t.val i.2 u)))
-    (fun _ _ _ => Subtype.ext (Matrix.ext fun _ _ => mul_add ..))
-    (fun a s t => Subtype.ext (Matrix.ext fun i u => mul_smul_comm a (s.val i.1 u) (t.val i.2 u)))
-
-@[simp] lemma Γtensor_val (s : V.sects) (t : W.sects) :
-    (Γtensor V W s t).val = Mat.tmul s.val t.val := rfl
 
 end Bundle
 

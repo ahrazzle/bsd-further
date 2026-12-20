@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Group
 import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Assembly
@@ -136,29 +137,9 @@ namespace Good
 
 variable {f g : ι → C.Arr} {s : Finset ι}
 
-theorem zip_congr (hs : S.Good) (ht : T.Good)
-    (hf : ∀ i ∈ s, f i :ₒ S.obj {i} ⟶ T.obj {i})
-    (e : ∀ i ∈ s, f i = g i) :
-    S.zip T f s = S.zip T g s :=
-  (hs.hom_zip ht f).eq_zip hs ht fun i hi =>
-    (hs.zip_singleton ht f (hf i hi)).trans (e i hi)
-
-theorem zip_id (hs : S.Good) (s) :
-    S.zip S (fun i => (S.obj {i}).id) s = (S.obj s).id :=
-  (hs.hom_id.eq_zip hs hs (fun _ _ => rfl)).symm
-
 theorem zip_id_of (hs : S.Good) (hf : ∀ i ∈ s, f i = (S.obj {i}).id) :
     S.zip S f s = (S.obj s).id :=
   (hs.hom_id.eq_zip hs hs (fun i hi => (hf i hi).symm)).symm
-
-theorem zip_comp (hs : S.Good) (ht : T.Good) (hu : U.Good)
-    (hf : ∀ i ∈ s, f i :ₒ S.obj {i} ⟶ T.obj {i})
-    (hg : ∀ i ∈ s, g i :ₒ T.obj {i} ⟶ U.obj {i}) :
-    S.zip U (fun i => g i ⊚ f i) s = T.zip U g s ⊚ S.zip T f s := by
-  symm
-  apply ((ht.hom_zip hu g).comp (hs.hom_zip ht f)).eq_zip hs hu
-  intro i hi
-  rw [hs.zip_singleton ht f (hf i hi), ht.zip_singleton hu g (hg i hi)]
 
 theorem zip_iso (hs : S.Good) (ht : T.Good)
     (hf : ∀ i ∈ s, f i :ₒ S.obj {i} ⟶ T.obj {i})
@@ -169,28 +150,7 @@ theorem zip_iso (hs : S.Good) (ht : T.Good)
   rw [hs.zip_singleton ht f (hf i hi)]
   exact h i hi
 
-theorem zip_inv (hs : S.Good) (ht : T.Good)
-    (hf : ∀ i ∈ s, f i :ₒ S.obj {i} ⟶ T.obj {i})
-    (h : ∀ i ∈ s, (f i).Iso) :
-    T.zip S (fun i => (f i).inv) s = (S.zip T f s).inv := by
-  symm
-  apply (hs.zip_iso ht hf h).inv_eq_of_left (by wt)
-  rw [← hs.zip_comp ht hs hf (fun i hi => by have := hf i hi; wt), hs.src_zip ht]
-  apply hs.zip_id_of
-  intro i hi
-  rw [(h i hi).inv_comp, (hf i hi).src]
-
 open scoped Function
-
-theorem zip_group (hs : S.Good) (ht : T.Good) [DecidableEq ι]
-    {p : κ → Finset ι} (hp : Pairwise (Disjoint on p))
-    (f : ι → C.Arr) (t : Finset κ) :
-    (S.group p).zip (T.group p) (fun i => S.zip T f (p i)) t =
-      S.zip T f (t.biUnion p) := by
-  symm
-  apply ((hs.hom_zip ht f).group hp).eq_zip (hs.group hp) (ht.group hp)
-  intro i _
-  rw [singleton_biUnion]
 
 end Good
 end

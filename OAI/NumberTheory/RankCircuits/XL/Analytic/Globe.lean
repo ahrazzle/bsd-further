@@ -123,10 +123,6 @@ lemma At.rep (h : At N w) (hN : 3 ≤ N) (hk : (p.val ^ k : ℕ) • w = 0) :
   obtain rfl := hx.unique (hv.raise _) (mul_ne_zero (ne k) (ne m))
   exact ⟨x,hv,hh⟩
 
-lemma At.rep_prime (h : At N w) (hN : 3 ≤ N) (hk : p.val • w = 0) :
-    ∃ x, Rep p.val w x ∧ Horiz (full N) p.val x := by
-  simpa only [pow_one] using h.rep (k := 1) hN (by rwa [pow_one])
-
 end
 
 open FieldChart HahnSeries
@@ -147,16 +143,6 @@ lemma shine_const (c) : shine (constX c) = c := by
 lemma shine_mem {K : Subfield ℂ} (hx : x ∈ based K) : shine x ∈ K := by
   rw [shine_apply, leadingCoeff_eq]
   exact mem_based.mp hx _
-
-lemma shine_ext (hy : y ≠ 0) (hn : n ≠ 0)
-    (e : x^n = y^n) (h : shine x = shine y) : x = y := by
-  have ho : (x/y)^n = 1 := by rw [div_pow, e, div_self (pow_ne_zero _ hy)]
-  obtain ⟨c,hc⟩ := const_of_alg (x := x/y) (IsAlgebraic.of_pow (Nat.pos_of_ne_zero hn)
-    (by rw [ho]; exact isAlgebraic_one))
-  have hc' := congrArg shine hc
-  rw [shine_const, map_div₀, h, div_self ((map_ne_zero shine).mpr hy)] at hc'
-  rw [hc', map_one] at hc
-  exact (div_eq_one_iff_eq hy).mp hc.symm
 
 section
 

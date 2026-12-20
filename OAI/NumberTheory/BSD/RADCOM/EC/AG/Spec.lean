@@ -41,12 +41,6 @@ lemma bijective_hom (e : X ≅ Y) (R) : Function.Bijective (e.hom (R := R)) :=
   ⟨Function.LeftInverse.injective (g := e.inv (R := R)) (inv_hom_apply e),
     fun y => ⟨_, hom_inv_apply e y⟩⟩
 
-def prodIso {W : Space A} (e : X ≅ Y) (d : Z ≅ W) : X.prod Z ≅ Y.prod W where
-  hom := e.hom.prod d.hom
-  inv := e.inv.prod d.inv
-  hom_inv_id := Hom.ext _ _ fun x => Prod.ext (inv_hom_apply e x.1) (inv_hom_apply d x.2)
-  inv_hom_id := Hom.ext _ _ fun x => Prod.ext (hom_inv_apply e x.1) (hom_inv_apply d x.2)
-
 def evalReg {R} (x : X R) : X.Reg →ₐ[A] R := (Fn.eval x).comp X.Reg.val
 
 @[simp] lemma evalReg_apply {R} (x : X R) (s : X.Reg) : evalReg x s = s.val x := rfl
@@ -96,12 +90,6 @@ def lift (φ : B →ₐ[A] X.Reg) : X ⟶ Spec A B where
 @[simp] lemma lift_apply (φ : B →ₐ[A] X.Reg) {R} (x : X R) (b : B) :
     lift φ x b = (φ b).val x := rfl
 
-def homEquiv : (X ⟶ Spec A B) ≃ (B →ₐ[A] X.Reg) where
-  toFun f := f.reg.comp (reg A B)
-  invFun := lift
-  left_inv _ := rfl
-  right_inv _ := rfl
-
 def map (φ : B →ₐ[A] C) : Spec A C ⟶ Spec A B where
   app x := x.comp φ
   natural _ _ := rfl
@@ -109,24 +97,11 @@ def map (φ : B →ₐ[A] C) : Spec A C ⟶ Spec A B where
 @[simp] lemma map_apply (φ : B →ₐ[A] C) {R} (x : Spec A C R) :
     map φ x = x.comp φ := rfl
 
-def iso (e : B ≃ₐ[A] C) : Spec A C ≅ Spec A B where
-  hom := map e.toAlgHom
-  inv := map e.symm.toAlgHom
-  hom_inv_id := Hom.ext _ _ fun x => AlgHom.ext fun b =>
-    congrArg (fun c => x c) (e.apply_symm_apply b)
-  inv_hom_id := Hom.ext _ _ fun x => AlgHom.ext fun b =>
-    congrArg (fun c => x c) (e.symm_apply_apply b)
-
 /-- Tautological point. -/
 def taut (A B : Type) [CommRing A] [CommRing B] [Algebra A B] :
     pt B ⟶ (Spec A B).base (algebraMap A B) where
   app {R} _ := ⟨algebraMap B R, fun _ => rfl⟩
   natural g _ := AlgHom.ext fun b => (g.commutes b).symm
-
-/-- Graph of the tautological point. -/
-def pair (B : Type) [CommRing B] [Algebra A B] (X : Space A) :
-    X.base (algebraMap A B) ⟶ ((Spec A B).prod X).base (algebraMap A B) :=
-  Hom.pair (toPt _ ≫ taut A B) (𝟙 _)
 
 /-- Affine chart associated to a tuple. -/
 def chart {ι : Type} {R : ι → LR A} (x : ∀ i, X (R i)) :
@@ -137,13 +112,6 @@ def chart {ι : Type} {R : ι → LR A} (x : ∀ i, X (R i)) :
 @[simp] lemma chart_apply {ι : Type} {R : ι → LR A} (x : ∀ i, X (R i))
     {S} (g : Spec A (∀ i, R i) S) :
     chart x g = X.map g x := rfl
-
-def atPt {R : LR A} (x : X R) : Spec A R ⟶ X where
-  app f := X.mapOne f x
-  natural g y := X.map_thenMap (fun i => Grid.one (y i)) g _
-
-@[simp] lemma atPt_apply {R : LR A} (x : X R) {S} (f : Spec A R S) :
-    atPt x f = X.mapOne f x := rfl
 
 def ptIso (A : Type) [CommRing A] : pt A ≅ Spec A A where
   hom := taut A A

@@ -63,10 +63,6 @@ theorem pull_iff (le : X ≤ s.obj.full) :
     c.Reg A (s.pull X) ↔ c.Reg B X :=
   ⟨fun h => hs.valid.push_pull le ▸ hs.push hc h, hs.pull hc⟩
 
-theorem push_iff (lo : s.lo ≤ X) (hi : X ≤ s.hi) :
-    c.Reg B (s.push X) ↔ c.Reg A X :=
-  ⟨fun h => hs.valid.pull_push lo hi ▸ hs.pull hc h, hs.push hc⟩
-
 theorem deg_pull (hx : c.Reg B X) :
     c.deg A (s.pull X) = c.deg A s.lo + c.deg B X := by
   obtain ⟨_, hi, hp⟩ := hs.tight
@@ -100,21 +96,11 @@ theorem change_tgt {Z : G.Ob} (e : c.Isom B D Z.id) :
   let ⟨_, hi, hp⟩ := hs.tight
   ⟨hs.valid, _, hi, hp.change_tgt hc e⟩
 
-theorem change_src {Z : G.Ob} (e : c.Isom A C Z.id) :
-    c.Sliced C s B :=
-  let ⟨_, hi, hp⟩ := hs.tight
-  ⟨hs.valid, _, hi.change_tgt hc e, hp⟩
-
 theorem plus (ht : c.Sliced C t D) :
     c.Sliced (S.plus A C) (s ⊞ t) (S.plus B D) :=
   let ⟨_, hi, hp⟩ := hs.tight
   let ⟨_, hi', hp'⟩ := ht.tight
   ⟨hs.valid.plus ht.valid, _, hi.plus hc hi', hp.plus hc hp'⟩
-
-theorem tight_p {M : S.F} (hi : c.Tight M A s.i) :
-    c.Tight M B s.p := by
-  obtain ⟨_, hi', hp'⟩ := hs.tight
-  exact hp'.change_src hc (hi'.isom_src hc hi hs.valid.mono rfl)
 
 section
 variable (ht : c.Sliced C t D)
@@ -137,14 +123,6 @@ private theorem over_aux (w : s.Over t f g) (hf : c.Rational A C f) :
   apply (hk.pole_post hc hq.toIntegral).trans
   rw [← hj.pole_post_eq hc ht.valid.mono hk, ← wi]
   exact hf.pole_pre hc hi.toIntegral
-
-theorem rational (w : s.Over t f g) (hf : c.Rational A C f) :
-    c.Rational B D g :=
-  (hs.over_aux hc ht w hf).1
-
-theorem pole_le (w : s.Over t f g) (hf : c.Rational A C f) :
-    c.pole B D g ≤ c.pole A C f :=
-  (hs.over_aux hc ht w hf).2
 
 theorem integral (w : s.Over t f g) (hf : c.Integral A C f) :
     c.Integral B D g :=
@@ -225,20 +203,6 @@ theorem sliced_whole (oa : S.Ok A) :
     c.Sliced A (S.η A).whole A :=
   ⟨valid_whole _, A, (hc.isom_id oa).toTight, (hc.isom_id oa).toTight⟩
 
-theorem sliced_iff (v : s.Valid) {M} (hi : c.Tight M A s.i) :
-    c.Sliced A s B ↔ c.Tight M B s.p :=
-  ⟨fun hs => hs.tight_p hc hi, fun hp => ⟨v, M, hi, hp⟩⟩
-
-/-- To certify a slice once the middle is framed, it suffices to check
-the projection integral and the overall degree equation. -/
-theorem sliced (v : s.Valid) {M} (hi : c.Tight M A s.i)
-    (hp : c.Integral M B s.p) (d : c.d B = c.deg A s.hi - c.deg A s.lo) :
-    c.Sliced A s B := by
-  rw [hc.sliced_iff v hi]
-  apply hp.tight_epi hc v.epi
-  rw [d, s.hi_eq, hi.deg_im_mono hc v.mono,
-    s.lo_eq, hi.deg_map_mono hc v.mono (hp.ker hc), add_sub_cancel]
-
 end Law
 
 namespace Full
@@ -288,17 +252,6 @@ theorem slice (hs : c.SliceOK A s) :
     c.Sliced A s (q.slice A s) :=
   ⟨hs.valid, _, hf.slice_i hc hs, hf.slice_p hc hs⟩
 
-theorem sub (hx : c.Reg A X) :
-    c.Sliced A ((S.η A).subSlice X) (q.sub A X) := by
-  have h := hf.incl hx
-  refine ⟨valid_subSlice .., _, h, ?_⟩
-  rw [p_subSlice, ← src_incl, h.on.src]
-  exact (hc.isom_id h.ok_src).toTight
-
-theorem quot (hx : c.Reg A X) :
-    c.Sliced A ((S.η A).quotSlice X) (q.quot A X) :=
-  ⟨valid_quotSlice .., _, (hc.isom_id (hc.ok hx)).toTight, hf.proj hx⟩
-
 end Full
 
 theorem Law.sliceOK [G.Ab] (hc : c.Law) {Y : G.Cut}
@@ -313,51 +266,8 @@ namespace Sliced
 variable (hs : c.Sliced A s B) (hc : c.Law)
 include hs hc
 
-theorem ok_flatten_iff (w : s.Flatten t u) :
-    c.SliceOK A u ↔ c.SliceOK B t := by
-  have lo : c.Reg A u.lo ↔ c.Reg B t.lo := by
-    rw [w.lo, hs.pull_iff hc (w.mid.symm ▸ w.snd.lo_le)]
-  have hi : c.Reg A u.hi ↔ c.Reg B t.hi := by
-    rw [w.hi, hs.pull_iff hc (w.mid.symm ▸ w.snd.hi_le)]
-  exact ⟨fun h => ⟨w.snd, w.mid.symm.trans hs.obj, lo.mp h.lo, hi.mp h.hi⟩,
-    fun h => ⟨w.tot, w.host.trans hs.host, lo.mpr h.lo, hi.mpr h.hi⟩⟩
-
-/-- Flattening slices. No fullness needed if supplied a tight domain. -/
-theorem flatten_p (ht : c.Sliced B t C) (w : s.Flatten t u) {M}
-    (hi : c.Tight M A u.i) : c.Tight M C u.p := by
-  have m : c.Sliced M u.mid.whole M := by
-    rw [← w.tot.i.src, hi.on.src]
-    exact hc.sliced_whole hi.ok_src
-  obtain ⟨g, wg, wp⟩ := w.sub.witness
-  have hp := m.integral hc ht wp (m.integral hc hs wg hi.toIntegral)
-  refine (hc.sliced w.tot hi hp ?_).tight_p hc hi
-  rw [ht.d_eq hc, w.hi, w.lo, hs.deg_pull hc (ht.hi hc), hs.deg_pull hc (ht.lo hc)]
-  abel
-
 variable [G.Ab] {q : S.Shapes} (hf : c.Full q)
 include hf
-
-theorem flatten (ht : c.Sliced B t C) (w : s.Flatten t u) :
-    c.Sliced A u C := by
-  have hi := hf.slice_i hc ((hs.ok_flatten_iff hc w).mpr (ht.ok hc))
-  exact ⟨w.tot, _, hi, hs.flatten_p hc ht w hi⟩
-
-theorem flatten_iff (w : s.Flatten t u) :
-    c.Sliced A u C ↔ c.Sliced B t C := by
-  refine ⟨fun hu => ?_, fun ht => hs.flatten hc hf ht w⟩
-  have ht := hf.slice hc ((hs.ok_flatten_iff hc w).mp (hu.ok hc))
-  exact ht.change_tgt hc ((hs.flatten hc hf ht w).unique hc hu)
-
-theorem thenDo (ht : c.Sliced B t C) :
-    c.Sliced A (s.thenDo t) C :=
-  hs.flatten hc hf ht (hs.valid.flatten ht.valid (hs.obj.trans ht.host.symm))
-
-theorem same (e : s.Same t) :
-    c.Sliced A t B := by
-  have ok : c.SliceOK A t :=
-    ⟨e.tgt, e.host.symm.trans hs.host, e.lo ▸ hs.lo hc, e.hi ▸ hs.hi hc⟩
-  have ht := hf.slice hc ok
-  exact ht.change_tgt hc (ht.isom_same hc hs e.symm)
 
 end Sliced
 
@@ -369,11 +279,6 @@ theorem postHost (h : c.Tight A C f) (m : f.Mono) :
     c.Sliced C (s.postHost f) B :=
   let ⟨_, hi, hp⟩ := hs.tight
   ⟨hs.valid.postHost (h.on.src.trans hs.host.symm) m, _, h.comp_mono hc m hi, hp⟩
-
-theorem postObj (h : c.Tight B D f) (e : f.Epi) :
-    c.Sliced A (s.postObj f) D :=
-  let ⟨_, hi, hp⟩ := hs.tight
-  ⟨hs.valid.postObj (h.on.src.trans hs.obj.symm) e, _, hi, h.comp_epi hc hp hs.valid.epi⟩
 
 theorem transfer [G.Ab] {q : S.Shapes} (full : c.Full q)
     (w : s.Over t f g) (hf : c.Isom A C f)

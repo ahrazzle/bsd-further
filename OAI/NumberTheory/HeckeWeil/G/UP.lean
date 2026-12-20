@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Order.Filter.Ultrafilter.Basic
 public import Mathlib.Tactic.Choose
@@ -140,10 +141,6 @@ def map₂ (f : ∀ i, X i → Y i → Z i) : UP U X → UP U Y → UP U Z :=
     map₂ f (mk p x) (mk p y) = mk p (fun i h => f i (x i h) (y i h)) := by
   change mk (p ⊓ p) _ = _
   exact mk_eq.mpr (Eventually.of_forall fun _ _ _ => rfl)
-
-@[simp] lemma map₂_all (f : ∀ i, X i → Y i → Z i) (x : ∀ i, X i) (y : ∀ i, Y i) :
-    map₂ f (all U x) (all U y) = all U (fun i => f i (x i) (y i)) :=
-  map₂_mk ..
 
 /-- Ultraproduct commutes with a fixed finite product. -/
 def project {J : Type*} (a : UP U (fun i => J → X i)) : J → UP U X :=

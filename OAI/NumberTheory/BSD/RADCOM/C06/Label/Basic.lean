@@ -37,18 +37,6 @@ lemma rr_one_pos [Nontrivial R] : 0 < rr (1 : R) := rr_pos.mpr one_ne_zero
 section Ranked
 variable [RankedRing R]
 
-@[simp] lemma rr_neg (x : R) : rr (-x) = rr x := by
-  rw [← zero_sub, rr_sub_eq_dist, dist_comm]; rfl
-
-lemma rr_add_le (x y : R) : rr (x+y) ≤ rr x + rr y := by
-  change dist (x+y) 0 ≤ _
-  apply (dist_triangle _ y _).trans
-  rw [← rr_sub_eq_dist, add_sub_cancel_right]
-  exact le_rfl
-
-lemma rr_sub_le (x y : R) : rr (x-y) ≤ rr x + rr y := by
-  rw [sub_eq_add_neg]; simpa using rr_add_le x (-y)
-
 namespace RankedRing
 
 lemma dist_mul_right_le (x y z : R) : dist (x*z) (y*z) ≤ dist x y := by
@@ -129,12 +117,6 @@ lemma event_ortho (h : Disjoint s t) : L.event s * L.event t = 0 := by
 lemma event_union_disjoint (hs : MeasurableSet s) (ht : MeasurableSet t) (h : Disjoint s t) :
     L.event (s ∪ t) = L.event s + L.event t := by
   rw [L.event_union hs ht, L.event_ortho h, sub_zero]
-
-lemma event_mul_of_subset (h : s ⊆ t) (ht : MeasurableSet t) :
-    L.event s * L.event t = L.event s := by
-  by_cases hs : MeasurableSet s
-  · rw [← L.event_inter hs ht, inter_eq_left.mpr h]
-  · rw [L.event_nonmeas hs, zero_mul]
 
 lemma event_symmDiff (hs : MeasurableSet s) (ht : MeasurableSet t) :
     L.event (s ∆ t) = L.event (s \ t) + L.event (t \ s) :=

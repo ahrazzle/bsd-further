@@ -79,15 +79,6 @@ theorem Stable.sigma (h : W.Stable s a A)
   inc p := (h.inc p.1).comp ((k p.1).inc p.2)
   pr p := ((k p.1).pr p.2).comp (h.pr p.1)
 
-theorem Stable.of_sigma [W.Strict]
-    (h : W.Stable (s.sigma t e) (fun p => b p.1 p.2) A)
-    (k : ∀ i, W.Stable (t i) (b i) (a i)) :
-    W.Stable s a A := by
-  have k' : ∀ i, W.Form (a i) (s.part i) := fun i => (e i).symm ▸ (k i).toForm
-  have l := W.stable_total s k'
-  rw [h.unique (l.sigma k)]
-  exact l
-
 end Sigma
 
 variable [Finite κ]
@@ -111,13 +102,6 @@ theorem Stable.of_prod [W.Strict]
 end Flatten
 
 /-! ## Basic stacks and direct sums -/
-
-theorem stable_zero (W : Coh) (a : Empty → W.C.Ob) :
-    W.Stable (Stack.zero W.G) a 0 where
-  toForm := W.form_zero
-  part i := nomatch i
-  inc i := nomatch i
-  pr i := nomatch i
 
 theorem Form.stable_unique (ι : Type*) [Unique ι] (h : W.Form A X) :
     W.Stable (Stack.unique ι X) (fun _ => A) A where
@@ -153,22 +137,6 @@ theorem integral_snd (h : W.Form A X) (k : W.Form B Y) :
     W.Integral (A ⊞ B) B (X.snd Y) := by
   rw [← h.eta, ← k.eta]
   exact W.integral_snd h.bundle k.bundle
-
-theorem stable_pair (h : W.Form A X) (k : W.Form B Y) :
-    W.Stable (Stack.pair X Y) (fun i => cond i B A) (A ⊞ B) where
-  toForm := h.plus k
-  part i := by
-    cases i
-    · exact h
-    · exact k
-  inc i := by
-    cases i
-    · exact h.integral_inl k
-    · exact h.integral_inr k
-  pr i := by
-    cases i
-    · exact h.integral_fst k
-    · exact h.integral_snd k
 
 theorem isom_swap (h : W.Form A X) (k : W.Form B Y) :
     W.Isom (A * B) (B * A) (X.swap Y) := by

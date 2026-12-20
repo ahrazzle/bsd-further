@@ -214,24 +214,6 @@ lemma pt_reg_bijective (A : Type) [CommRing A] :
     Bijective (algebraMap A (pt A).Reg) :=
   (coordinates (Spec.ptIso A)).bijective
 
-lemma IsAffine.exists_hom (h : X.IsAffine) (u : X.Reg →ₐ[A] Y.Reg) :
-    ∃ f : Y ⟶ X, f.reg = u := by
-  obtain ⟨B, _, _, ⟨e⟩⟩ := h
-  let g := Spec.lift (u.comp (coordinates e).toAlgHom)
-  refine ⟨g ≫ e.inv, AlgHom.ext ?_⟩
-  intro s
-  obtain ⟨b,rfl⟩ := (coordinates e).surjective s
-  refine Subtype.ext (Fn.ext _ _ fun y => ?_)
-  exact congrArg (fun x => x b) (hom_inv_apply e (g y))
-
-def IsAffine.isoOfReg (h : X.IsAffine) (k : Y.IsAffine)
-    (f : Y ⟶ X) (hf : Bijective f.reg) : Y ≅ X :=
-  f.isoOfBijective (by
-    intro R
-    rw [← (h.bijective R).of_comp_iff']
-    exact ((AlgEquiv.ofBijective f.reg hf).symm.arrowCongr (AlgEquiv.refl (A₁ := R))).bijective.comp
-      (k.bijective R))
-
 end Space
 
 namespace Space

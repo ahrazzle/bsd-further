@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Decor
 public import OAI.NumberTheory.HeckeWeil.G.Focus
@@ -81,27 +82,7 @@ end Stage
 
 variable {S : Stage ν} {F : Frame} {r : Recode F S.F}
 
-/-- Directions survive trimming. -/
-abbrev Focus.trim (f : Focus S) : Focus S.trim where
-  d A := ⟨f.d A, S.clean_trim (f.cost A)⟩
-  act g := Region.ext (f.act g)
-  ten A B := Region.ext (f.ten A B)
-  copy I := Region.ext (f.copy I)
-  center := f.center
-  cost := f.cost
-
-abbrev Stage.Pins.trim (p : S.Pins r) : S.trim.Pins r where
-  d A := ⟨p.d A, S.clean_trim (p.cost A)⟩
-  act g := Region.ext (p.act g)
-  ten A B := Region.ext (p.ten A B)
-  center := p.center
-  cost := p.cost
-
 /-! Web.decor.pull (Decor.lift ..) computes as pullback along
 the undecorated recoding. -/
-
-example (p : S.Pins r) : S.pinned.X.pull p.lift = S.X.pull r := rfl
-
-example (p : S.Pins r) (v : P) : (S.pinned.Y v).pull p.lift = (S.Y v).pull r := rfl
 
 end OAI.NumberTheory.HeckeWeil.G

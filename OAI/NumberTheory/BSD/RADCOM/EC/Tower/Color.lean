@@ -57,10 +57,6 @@ def Color.axis (c : Color) (n : ℕ) : ℕ :=
 @[simp] lemma Color.axis_div_two (c : Color) (n : ℕ) : c.axis n / 2 = n := by
   cases c <;> unfold Color.axis <;> dsimp <;> omega
 
-@[simp] lemma axis_color (i : ℕ) : (color i).axis (i / 2) = i := by
-  unfold color
-  split <;> simp only [Color.axis] <;> omega
-
 instance (c : Color) : Infinite {i : ℕ // color i = c} :=
   Infinite.of_injective (fun n => ⟨c.axis n, color_axis _ _⟩) <| by
     intro n m h
@@ -153,7 +149,6 @@ lemma intCoeff_of_not (hg : ¬g) (c) : intCoeff g c = qInt := by
   cases c <;> simp [intCoeff,hg]
 
 @[simp] lemma intCoeff_true_M : intCoeff True M = qIntI := intCoeff_M trivial
-@[simp] lemma intCoeff_false (c) : intCoeff False c = qInt := intCoeff_of_not not_false c
 
 @[simp] lemma coeff_E : coeff E = qRat := rfl
 @[simp] lemma coeff_M : coeff M = qRatI := rfl

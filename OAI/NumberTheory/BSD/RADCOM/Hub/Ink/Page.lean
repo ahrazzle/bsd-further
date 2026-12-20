@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Anchors
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Expr.API
@@ -99,9 +100,6 @@ def pull : Page W X where
   R.pullA_top ..
 @[simp] lemma pull_mark (x a) :
     (R.pull f).mark x a = R.mark (rename f x) (label f a) := rfl
-
-@[simp] lemma pull_pull (g : Z → X) : (R.pull f).pull g = R.pull (f ∘ g) :=
-  ext rfl (by ext; simp)
 
 end Page
 

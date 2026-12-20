@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality; replay performance. -/
 module
 import all OAI.NumberTheory.RankCircuits.NSA.RootCount
@@ -242,8 +243,6 @@ theorem QS_strictMono : StrictMono QS := by
   trop [Q_gap h]
 
 -- examples
-example : (0 : ℝˢ) < QN 12 := by trop
-example : (0 : ℝˢ) < Qbits 12 := by trop
 
 theorem QN_pow_two (i : ℕ) : QN i = 2 ^ Qbits i := rfl
 theorem Q_pow_two (i : ℕ) : Q i = 2 ^ Qbits i := by
@@ -274,8 +273,5 @@ attribute [trop_nat_chain Q] Q_gap
 @[trop_nat_chain chainLog]
 theorem chainLog_gap {i j : ℕ} (h : i < j) :
     1 ≺ₐ[chainLog i] chainLog j := logQ_gap h
-
-example : (QS 1).Tiny (Q (10^8))⁻¹ ∧ 1 ≺ₐ[hlog (Q 3)] (Qbits (1+3) : ℝˢ) := by trop
-example : Q (2+2) = Q 4 := by trop
 
 end OAI.NumberTheory.RankCircuits.ScaleSeq

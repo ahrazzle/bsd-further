@@ -2,7 +2,8 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Fare
-public import OAI.NumberTheory.RankCircuits.Chip.Interface
+public import OAI.NumberTheory.RankCircuits.Chip.Engine
+public import OAI.NumberTheory.RankCircuits.Mean
 
 /-! # A Chip engine for finite places -/
 

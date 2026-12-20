@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Extra
@@ -30,9 +31,6 @@ variable {C : Sheet} {I J : Type u} {K L : Type v}
 structure Live [C.Length] (P : Pack C I J) : Prop where
   l (i : I) : 0 < (P.l i).rk
   r (j : J) : 0 < (P.r j).rk
-
-def reindex (P : Pack C I J) (s : K → I) (t : L → J) : Pack C K L :=
-  ⟨fun k => P.l (s k), fun k => P.r (t k)⟩
 
 variable [C.Tensor]
 

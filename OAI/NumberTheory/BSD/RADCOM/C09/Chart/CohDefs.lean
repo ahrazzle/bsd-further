@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohDefs
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Defs
@@ -40,7 +41,6 @@ def shellBox : W.shell.Box W.shell W.shell where
 @[simp] theorem chart_D : W.chart.D = W.D := rfl
 @[simp] theorem chart_reg : W.chart.Reg = W.Reg := rfl
 @[simp] theorem chart_deg : W.chart.deg = W.deg := rfl
-@[simp] theorem chart_slope : W.chart.slope = W.slope := rfl
 @[simp] theorem shapes_sub : W.shapes.sub = W.pre := rfl
 @[simp] theorem shapes_quot : W.shapes.quot = W.post := rfl
 @[simp] theorem shapes_move : W.shapes.move = W.transport := rfl

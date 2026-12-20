@@ -72,10 +72,6 @@ theorem Arr.cols_sca (a : K) :
     (X.sca a).cols ι = (X.cols ι).sca a := by
   rw [cols_eq ι (X.sca_on a), Ob.colsMap_sca]
 
-theorem Ob.colsMap_smul (ι : Type*) [Finite ι] (a : K) (f : C.Arr) :
-    X.colsMap Y ι (a • f) = a • X.colsMap Y ι f :=
-  (X.colsStack ι).diag_smul (Y.colsStack ι) a (fun _ => f)
-
 instance : (C.colsFunctor ι).Linear K where
   sca X _ a := Arr.cols_sca ι X a
 

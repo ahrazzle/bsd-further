@@ -33,10 +33,6 @@ theorem IsFlow.plus (h : X.IsFlow Q) (k : Y.IsFlow Q) : (X ⊞ Y).IsFlow Q where
       h.rad_comm hp hq hu hu' he, k.rad_comm hp hq hu hu' he]
   isSharp hp _ _ hu := (h.isSharp hp hu).plus (k.isSharp hp hu)
 
-theorem FlowsIn.plus (h : X.FlowsIn Q B) (k : Y.FlowsIn Q B) : (X ⊞ Y).FlowsIn Q B where
-  toIsFlow := h.toIsFlow.plus k.toIsFlow
-  sharp hp _ _ hu := (h.sharp hp hu).plus (k.sharp hp hu)
-
 theorem IsFlow.right (h : X.IsFlow Q) (a : W.Bundle A) : (X.right A).IsFlow Q where
   valid := h.valid.map A.tensorRight
   two := h.two

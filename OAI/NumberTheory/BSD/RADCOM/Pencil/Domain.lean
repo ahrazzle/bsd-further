@@ -23,13 +23,7 @@ theorem Widths.subset_all (h : Widths S D) : D ⊆ all S := fun _ => h.width
 theorem Widths.of_subset (h : Widths S D) (hs : E ⊆ D) : Widths S E :=
   ⟨fun he => h.width (hs he)⟩
 
-theorem Widths.mono (h : Widths S D) (hs : S ⊆ U) : Widths U D :=
-  ⟨fun hu => (h.width hu).mono hs⟩
-
 theorem mem_hull : v ∈ hull S D ↔ v.Width S ∧ ∃ u ∈ D, u ≤ v := Iff.rfl
-
-@[simp] theorem hull_empty (S : Finset ℕ) : hull S ∅ = ∅ := by
-  ext; simp [mem_hull]
 
 theorem hull_mono (S : Finset ℕ) (h : D ⊆ E) : hull S D ⊆ hull S E := by
   rintro v ⟨hv,u,hu,h'⟩
@@ -51,10 +45,6 @@ theorem Domain.add (h : Domain S D) (hu : u ∈ D) (hd : d.Width S) (hd₀ : 0 �
 
 theorem Domain.add_step (h : Domain S D) (hu : u ∈ D) (hd : d.On S) (hs : d.Step) :
     u+d ∈ D := h.add hu (hs.width hd) hs.nonneg
-
-theorem Domain.add_diag (h : Domain S D) (hu : u ∈ D) {q : ℚ} (hq : 0 ≤ q) :
-    u + q • diagId S ∈ D :=
-  h.add hu ((Width.diagId S).rat_smul q) (smul_nonneg hq (diagId_nonneg _))
 
 theorem Domain.grid (h : Domain S D) : Grid S D where
   width := h.width
@@ -133,11 +123,6 @@ theorem eventually_le_diag (hu : u.On S) :
 theorem Cofinal.nonempty (h : Cofinal S D) : D.Nonempty := by
   obtain ⟨_,hv,_⟩ := h 0 .zero
   exact ⟨_,hv⟩
-
-theorem Cofinal.mono (h : Cofinal S D) (hs : D ⊆ E) : Cofinal S E := by
-  intro u hu
-  obtain ⟨v,hv,h'⟩ := h u hu
-  exact ⟨v,hs hv,h'⟩
 
 theorem Cofinal.upper (h : Cofinal S D) (hu : u.On S) (hv : v.On S) :
     ∃ w ∈ D, w.Width S ∧ u ≤ w ∧ v ≤ w := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Face
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Kinds
@@ -50,10 +51,6 @@ variable (l : Lane C) (F G : Face) (H K : HMat ℕ)
 @[simp] theorem freeze_empty : l.freeze ∅ H = l.shift H := by simp [freeze, shift]
 
 @[simp] theorem shift_zero : l.shift 0 = l := by simp [shift]
-
-theorem freeze_freeze :
-    (l.freeze F H).freeze G K = l.freeze (F ∪ G) (H + K) := by
-  simp [freeze, Finset.union_assoc, add_assoc]
 
 theorem shift_shift : (l.shift H).shift K = l.shift (H + K) := by
   simp [shift, add_assoc]
@@ -112,12 +109,6 @@ variable (F G : Face) (H K : HMat ℕ) (k : Kinds) (s : Finset ℕ)
 @[simp] theorem lane_freeze : (c.freeze F H).lane = fun i => (c.lane i).freeze F H := rfl
 @[simp] theorem lane_shift : (c.shift H).lane = fun i => (c.lane i).shift H := rfl
 
-@[simp] theorem support_zero : (0 : Carrier C).Support k s :=
-  fun i => Empty.elim i
-
-@[simp] theorem support_single : l.single.Support k s ↔ l.Support k s :=
-  ⟨(· ()), fun h _ => h⟩
-
 @[simp] theorem support_family :
     (family f).Support k s ↔ ∀ i, (f i).Support k s := Iff.rfl
 
@@ -142,10 +133,6 @@ theorem plus_relane (g : Lane C → Lane C) :
 @[simp] theorem freeze_empty : c.freeze ∅ H = c.shift H := by simp [freeze, shift]
 
 @[simp] theorem shift_zero : c.shift 0 = c := by simp [shift, relane_id]
-
-theorem freeze_freeze :
-    (c.freeze F H).freeze G K = c.freeze (F ∪ G) (H + K) := by
-  simp [freeze, relane_relane, Lane.freeze_freeze]
 
 theorem shift_shift : (c.shift H).shift K = c.shift (H + K) := by
   simp [shift, relane_relane, Lane.shift_shift]
@@ -188,10 +175,6 @@ variable (u : Ev α) (F G : Face) (H K : HMat ℕ) (s : Finset ℕ) (A : HMat �
 @[simp] theorem freeze_empty : u.freeze ∅ H = u.shift H := by funext _ _ _; simp
 
 @[simp] theorem shift_zero : u.shift 0 = u := by funext _ _ _; simp
-
-theorem freeze_freeze :
-    (u.freeze F H).freeze G K = u.freeze (F ∪ G) (H + K) := by
-  funext _ _ _; simp [Finset.union_assoc, add_assoc]
 
 theorem shift_shift : (u.shift H).shift K = u.shift (H + K) := by
   funext _ _ _; simp [add_assoc]

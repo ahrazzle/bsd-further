@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Match
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Lin
@@ -108,18 +109,6 @@ lemma Matches.value (h : E.Matches a t v P g) (hc : ∀ i ∈ t, color i = a)
     rw [← E.row_unitRow kbI color i, hx i hi, hy i hi]
   rw [← Category.assoc, hax, Category.assoc]
 
-lemma Matches.unique (h : E.Matches a t v P g) (k : E.Matches a t v Q g)
-    (hc : ∀ i ∈ t, color i = a) (hv : v.Cols t) :
-    P = Q := by
-  obtain ⟨x, hx, he⟩ := k
-  exact ((a.curve E).points KB).injective ((h.value hc hv hx).symm.trans he)
-
-lemma Matches.congr (h : E.Matches a t v P g) {g'}
-    (hg : ∀ i ∈ t, g i = g' i) :
-    E.Matches a t v P g' := by
-  obtain ⟨x, hx, he⟩ := h
-  exact ⟨x, (fun i hi => by rw [hx i hi, hg i hi]), he⟩
-
 /-- A calculation on rows. -/
 structure RowHit (E : Curve) (a : Color) (t : Finset ℕ)
     (g : ℕ → (a.curve E).Point KB) (v : QRow ℕ) (P : (a.curve E).Point KB) : Prop where
@@ -128,11 +117,6 @@ structure RowHit (E : Curve) (a : Color) (t : Finset ℕ)
   value {x : pt KB ⟶ E.world} :
     (∀ i ∈ t, x ≫ E.row kbI a color (QMat.unitRow i) = (a.curve E).points KB (g i)) →
       x ≫ E.row kbI a color v = (a.curve E).points KB P
-
-lemma Matches.rowHit (h : E.Matches a t v P g) (hc : ∀ i ∈ t, color i = a)
-    (hi : v.Integral True (fun _ => a) color) (hv : v.Cols t) :
-    E.RowHit a t g v P :=
-  ⟨hi, hv, fun hx => h.value hc hv hx⟩
 
 lemma RowHit.matches (h : E.RowHit a t g v P) (hc : ∀ i ∈ t, color i = a) :
     E.Matches a t v P g :=

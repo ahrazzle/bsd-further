@@ -70,10 +70,6 @@ def cons (c : ℝ) (a : Side v ι) : Side v (Option ι) :=
 theorem cons_nonneg {c : ℝ} {a : Side v ι} (hc : 0 ≤ c) (ha : 0 ≤ a) : 0 ≤ cons c a :=
   ⟨ha.1, prepend_nonneg hc ha.2⟩
 
-@[simp] theorem cons_zero_zero : cons 0 (0 : Side v ι) = 0 := by
-  refine Prod.ext rfl (funext ?_)
-  rintro (_|_) <;> rfl
-
 theorem cons_add (c d : ℝ) (a b : Side v ι) :
     cons c a + cons d b = cons (c+d) (a+b) := by
   refine Prod.ext rfl (funext ?_)
@@ -130,16 +126,6 @@ theorem scale_right (h : Compatible a b z k) (ht : 0 ≤ t) :
   | mixed p q hc =>
     simpa only [Prod.smul_mk, Probe.xy_smul, Probe.sq_smul, Probe.k_smul, Real.sq_sqrt ht] using
       Compatible.mixed p (√t • q) (hc.scale_right ht)
-
-theorem cons (h : Compatible a b z k)
-    {c d e : ℝ} (hc : 0 ≤ c) (hd : 0 ≤ d) (he : e^2 ≤ c*d) (he0 : z = 0 → e = 0) :
-    Compatible (a.cons c) (b.cons d) (z.cons e) k := by
-  cases h with
-  | pure ha hb =>
-    rw [he0 rfl, Side.cons_zero_zero]
-    exact .pure (Side.cons_nonneg hc ha) (Side.cons_nonneg hd hb)
-  | mixed p q hh =>
-    exact .mixed p q (hh.cons hc hd he)
 
 theorem reindex (h : Compatible a b z k) (f : τ → ι) :
     Compatible (Side.reindex f a) (Side.reindex f b) (Side.reindex f z) k := by
@@ -320,21 +306,6 @@ theorem Ineq.test (h : d.Ineq e) {X Y : Form v} (hX : 0 ≤ X) (hY : 0 ≤ Y) :
       (fun i => i.elim) ⟨hX, le_rfl⟩ ⟨hY, le_rfl⟩
 
 variable {e' : Euler v}
-
-theorem Ineq.weaken (h : d.Ineq e) (h' : (e - e').Nonneg) : d.Ineq e' := by
-  intro ι _ f hf a b z k hc
-  apply le_trans _ (h hf hc)
-  gcongr
-  unfold adjust
-  rw [d.cross_euler e', d.cross_euler e]
-  gcongr
-  exact sub_nonneg.mp (h' hc.left.1 hc.right.1)
-
-theorem EI.weaken (h : d.EI e) (he' : e'.IsSymm) (h' : (e - e').Nonneg) : d.EI e' :=
-  ⟨h.toEGrowth, he', Ineq.weaken h.ineq h'⟩
-
-theorem EIGood.weaken (h : d.EIGood e) (he' : e'.IsSymm) (h' : (e - e').Nonneg) : d.EIGood e' :=
-  ⟨h.toEI.weaken he' h', h.closed⟩
 
 end Deg
 end OAI.NumberTheory.BSD.RADCOM

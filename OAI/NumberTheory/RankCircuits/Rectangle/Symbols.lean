@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: station trial signatures. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Plates
@@ -67,10 +68,6 @@ def hiOn (s t T : Slot) (p : HPrime) :=
 @[legal] theorem legal_changeY : Legal z.changeY := by unfold changeY; legal
 @[legal] theorem legal_loOn : Legal z.loOn := by unfold loOn; legal
 @[legal] theorem legal_hiOn : Legal z.hiOn := by unfold hiOn; legal
-
-example : Legal z.Flies := by legal
-example : Legal (fun (s : Slot) (t : Slot) (p : HPrime) (x : ℝˢ) =>
-    ((z.lo s t p).comp (z.ey s p x)).range.dim) := by legal
 
 end Plates
 

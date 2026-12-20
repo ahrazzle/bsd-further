@@ -72,9 +72,6 @@ include h
 theorem symm : SplitsAt y x u :=
   mk' ((inf_comm ..).le.trans h.lower) (h.sup.ge.trans (sup_comm ..).le)
 
-theorem mem (c : IsComplOn lo hi x y) : u ∈ Icc lo hi :=
-  ⟨c.inf.ge.trans h.lower, h.upper.trans c.sup.le⟩
-
 theorem le (hx : u ⊓ x ≤ v) (hy : u ⊓ y ≤ v) : u ≤ v :=
   h.sup.ge.trans (sup_le hx hy)
 

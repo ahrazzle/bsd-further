@@ -93,21 +93,6 @@ theorem schur_pull (Y : QMat κ γ) :
 @[simp] theorem schur_zero (A : HMat ι) (C : HMat κ) : A.schur 0 C = C := by
   simp [schur]
 
-/-- Unitriangular block-elimination identity; `γ` can differ from `κ`. -/
-theorem block_elim (h : IsUnit A.mat) (Y : QMat κ γ) :
-    (A.block B C).pull
-      (.block (1 : QMat ι ι) (A.correction B * Y) 0 Y) =
-      A.block 0 ((A.schur B C).pull Y) := by
-  hmat [mat_schur_eq_add A B C, mul_correction h B]
-
-theorem schur_pull_triangular (h : IsUnit A.mat)
-    (X : QMat ι γ) (Y : QMat κ γ) {B' : QMat ι γ} {C' : HMat γ}
-    (he : (A.block B C).pull (.block (1 : QMat ι ι) X 0 Y) = A.block B' C') :
-    A.schur B' C' = (A.schur B C).pull Y := by
-  have hi : A.mat * A⁻¹.mat = 1 := QMat.mul_inv h
-  unfold schur
-  hmat [he, hi]
-
 theorem schur_eq_of_correction (h : IsUnit A.mat) (X : QMat ι κ)
     (hx : A.mat * X + B = 0) :
     (A.schur B C).mat = C.mat + B.adj * X := by
@@ -118,13 +103,6 @@ theorem schur_eq_of_correction (h : IsUnit A.mat) (X : QMat ι κ)
 section Inverse
 
 variable [Finite κ]
-
-theorem elim (h : IsUnit A.mat) (B : QMat ι κ) (C : HMat κ) :
-    (A.block B C).pull
-      (.block (1 : QMat ι ι) (A.correction B) 0 (1 : QMat κ κ)) =
-      A.block 0 (A.schur B C) := by
-  simpa only [QMat.mul_one, pull_one] using
-    block_elim (B := B) (C := C) h (1 : QMat κ κ)
 
 theorem inv_block (h : IsUnit A.mat) (hs : IsUnit (A.schur B C).mat) :
     (A.block B C)⁻¹ =
@@ -159,14 +137,6 @@ theorem posDef_aug_iff (A : HMat ι) (b : QCol ι) (x : ℝ) :
   rw [aug, posDef_block_iff, schur_scalar, posDef_scalar, sub_pos]
 
 open Filter Topology
-
-theorem _root_.Filter.Tendsto.hmat_schur {X : Type*} {l : Filter X}
-    {a : X → HMat ι} {b : X → QMat ι κ} {c : X → HMat κ}
-    (ha : Tendsto a l (𝓝 A)) (hb : Tendsto b l (𝓝 B)) (hc : Tendsto c l (𝓝 C))
-    (h : IsUnit A.mat) :
-    Tendsto (fun x => (a x).schur (b x) (c x)) l (𝓝 (A.schur B C)) :=
-  hc.sub (continuous_pull.continuousAt.tendsto.comp
-    (((continuousAt_inv h).tendsto.comp ha).prodMk_nhds hb) :)
 
 end HMat
 end OAI.NumberTheory.BSD.RADCOM

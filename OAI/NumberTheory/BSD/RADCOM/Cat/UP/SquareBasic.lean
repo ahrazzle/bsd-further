@@ -36,15 +36,6 @@ theorem reflect_arr [T.Total] [T.Faithful] {l m : F.UPLink} {f g}
 section
 variable [∀ i, (S i).StrictAdd] [T.StrictAdd]
 
-@[simp] theorem send_zero : q.send 0 = 0 :=
-  eq_zero (funext fun i => (S i).ob_zero) T.ob_zero
-
-@[simp] theorem send_plus [∀ i, (S i).Total] [T.Total] (l m : F.UPLink) :
-    q.send (l.plus m) = (q.send l).plus (q.send m) := by
-  refine eq_plus (funext fun i => (S i).ob_plusT ..) ?_ ?_
-  · simpa only [Map.arr_fstT] using! q.arr (Map.UPLink.Arr.fst l m)
-  · simpa only [Map.arr_sndT] using! q.arr (Map.UPLink.Arr.snd l m)
-
 end
 
 variable [∀ i, (S i).Total]
@@ -73,11 +64,6 @@ theorem cut {A b} (h : l.Cut A b) :
   rw [← T.cut_imT, Ob.im_incl (l.cut_le_full A), h.eq] at d
   refine d.congr ((q.tendsto.eventually h.host).mono fun i hi => ?_)
   rw [← (S i).cut_imT, Ob.im_incl hi]
-
-theorem cut_send (l : F.UPLink) {A}
-    (h : ∀ᶠ i in U, A i ≤ (l.src i).full) :
-    (q.send l).cut (fun i => (S i).cut (A (φ i))) = T.cut (l.cut A) :=
-  (q.cut (l.cut_self h)).eq
 
 variable [G.Total]
 

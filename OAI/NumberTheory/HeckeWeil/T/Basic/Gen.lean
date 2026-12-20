@@ -29,26 +29,15 @@ namespace Iso
 
 variable {h : Gen K R} {e : g.X ≃ h.X}
 
-lemma refl (g : Gen K R) : Iso g g (.refl _) := ⟨by intros; rfl, fun _ => rfl, fun _ _ => rfl⟩
-
 lemma symm (he : Iso g h e) : Iso h g e.symm where
   rel a x y := by rw [he.rel]; simp
   s x := by rw [he.s]; simp
   tensor i x := by rw [he.tensor]; simp
 
-lemma trans (he : Iso g h e) {j : Gen K R} {f} (hf : Iso h j f) :
-    Iso g j (e.trans f) where
-  rel a x y := (he.rel a x y).trans (hf.rel ..)
-  s x := (he.s x).trans (hf.s _)
-  tensor i x := (he.tensor i x).trans (hf.tensor ..)
-
 lemma supp_subset (he : Iso g h e) : g.supp ⊆ h.supp := by
   rintro a ⟨x, y, h⟩
   rw [he.rel] at h
   exact ⟨_, _, h⟩
-
-lemma supp (he : Iso g h e) : g.supp = h.supp :=
-  Set.Subset.antisymm he.supp_subset he.symm.supp_subset
 
 end Iso
 
@@ -107,18 +96,6 @@ lemma Full.prod [Finite R] [Finite D] (h : g.Full) {j : Gen K D} (k : j.Full) :
   unfold Matrix.kronecker
   rw [← Matrix.mul_kronecker_mul, hA, hB, Matrix.one_kronecker_one]
 
-lemma Full.map [Finite R] {L : Type} [Field L] (h : g.Full) (f : K →+* L) :
-    (g.map f).Full := by
-  let := Fintype.ofFinite g.X
-  let : Fintype (g.map f).X := inferInstanceAs (Fintype g.X)
-  obtain ⟨A, hA⟩ := full_iff_exists_mul.mp h
-  apply full_iff_exists_mul.mpr
-  refine ⟨A.map f, ?_⟩
-  change g.T.map f * A.map f = _
-  ext i j
-  rw [← RingHom.map_matrix_mul, hA]
-  simp [Matrix.one_apply]
-
 variable {I : Type} [Finite I] {B : I → Type}
 
 lemma full_sum [∀ i, Finite (B i)] {g : ∀ i, Gen K (B i)} (hg : ∀ i, (g i).Full)
@@ -150,10 +127,6 @@ lemma full_concat [Finite R] (g : I → Gen K R) {i : I} (h : (g i).Full) (s : F
 lemma Full.iso [Finite R] (hg : g.Full) {h : Gen K R} {e} (he : Iso g h e) :
     h.Full :=
   full_of_columns hg e (fun i x => (he.tensor i x).symm)
-
-lemma Full.card_le [Finite R] (hg : g.Full) : Nat.card R ≤ Nat.card g.X := by
-  let := Fintype.ofFinite R; let := Fintype.ofFinite g.X
-  simpa [Nat.card_eq_fintype_card] using LinearIndependent.fintype_card_le_finrank hg
 
 lemma Full.tensor_ne_zero [Nonempty R] (hg : g.Full) : g.tensor ≠ 0 := by
   intro he
@@ -205,10 +178,6 @@ lemma supp_sumView (g : ∀ i, Gen K (B i)) : (sumView s g).supp ⊆ tags s g :=
 
 lemma sumView_has (g : ∀ i, Gen K (B i)) {a} (ha : a ∈ tags s g) :
     (sumView s g).Has a Sigma.fst := fun _ _ h => (h ha).choose.symm
-
-lemma in_sum {g : ∀ i, Gen K (B i)} (hg : ∀ i, (g i).In s) (ht : t ⊆ s) :
-    (sum t g).In s :=
-  (supp_sumView g).trans (tags_subset hg ht)
 
 lemma in_concat {g : I → Gen K R} (hg : ∀ i, (g i).In s) (ht : t ⊆ s) :
     (concat t g).In s :=

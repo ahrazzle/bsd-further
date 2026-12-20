@@ -18,7 +18,6 @@ variable (W : Coh) {A B : W.C.Ob} {X Y : W.G.Back.Cut}
 variable {f g : W.C.Back.Arr}
 
 @[wt 100] theorem H_eq (A : W.C.Ob) : W.H A = (W.η.ob A).back := rfl
-@[simp] theorem front_H (A) : (W.H A).front = W.η.ob A := Ob.front_back _
 
 @[simp] theorem Harr_back (f) : W.Harr f.back = (W.η.arr f).back := by
   rw [Harr, Arr.front_back]
@@ -351,13 +350,6 @@ theorem Clear.free_perp {P} (h : W.Clear A P) : W.Free A ((W.η.ob A).perp P) :=
   ⟨h.reg.regular_perp, h.neutral, by rw [h.reg.cost_perp, h.neutral.eq, h.eq, sub_self]⟩
 
 namespace Free
-
-omit [BackAPI] in
-theorem clear (x : W.Free A X) : W.Clear A ((W.η.ob A).orth X) := by
-  refine ⟨x.reg, x.neutral, ?_⟩
-  have h := x.cost
-  rw [Coh.cost, x.neutral.eq, sub_eq_zero] at h
-  exact h.symm
 
 @[wt] theorem inf (x : W.Free A X) (y : W.Free A Y) : W.Free A (X ⊓ Y) := by
   refine (x.toRegular.inf y.toRegular).free x.neutral ?_

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Roster
@@ -42,8 +43,6 @@ def roster : E.Roster (E.single d) :=
   change Set.range (fun _ : Unit => x.root) = _
   simp
 
-lemma vec_roster : x.roster.vec = x.sym := rfl
-
 lemma exists_fresh (d : Station E.C A) (s : Finset E.Root) :
     ∃ x : E.Seat d, x.root ∉ s :=
   ⟨⟨s.sup Root.index + 1⟩, fun h => Nat.not_succ_le_self _ (Finset.le_sup (f := Root.index) h)⟩
@@ -71,12 +70,6 @@ lemma reads (v : E.Mode) (T : Test (E.port v) A) :
       (E.single d).Q v 0 (T.dil E.D) / E.Z := by
   rw [← x.roots_roster]
   exact x.roster.starts_zero v T
-
-lemma entropy {F : Type} (f : A → F) :
-    (start {x.root}).H (tap x.sym) (f ∘ x.sym) =
-      (E.single d).ent f * (E.D / E.Z) := by
-  rw [← x.roots_roster]
-  exact x.roster.H_start f
 
 variable {τ : E.Trace} {C : Exact E.Ω}
 
@@ -127,16 +120,6 @@ variable [Fintype I]
 
 abbrev roster : E.Roster (E.family d) := x
 
-lemma reads (v) (T : Test (E.port v) (∀ i, α i)) :
-    (start x.roots).q v (Test.exact 0 x.sym + T.pull x.sym) =
-      (E.family d).Q v 0 (T.dil E.D) / E.Z :=
-  x.roster.starts_zero v T
-
-lemma entropy {F : Type} (f : (∀ i, α i) → F) :
-    (start x.roots).H (tap x.sym) (f ∘ x.sym) =
-      (E.family d).ent f * (E.D / E.Z) :=
-  x.roster.H_start f
-
 lemma sum_roots {G : Type*} [AddCommMonoid G] (f : E.Root → G) :
     ∑ r ∈ x.roots, f r = ∑ i, f (x.root i) := by
   have u : x.roots = Finset.univ.map ⟨x.root,x.inj⟩ := by
@@ -146,8 +129,6 @@ lemma sum_roots {G : Type*} [AddCommMonoid G] (f : E.Root → G) :
   rw [u,Finset.sum_map]; rfl
 
 lemma sum_rate : ∑ r ∈ x.roots, r.e = ∑ i, E.rate (d i) := by simp [x.sum_roots,root]
-
-lemma sum_ht : ∑ r ∈ x.roots, r.ht = ∑ i, E.ht (d i) := by simp [x.sum_roots,root]
 
 /-- Separate reads. -/
 def taps (s : I → ℝ) := ∑ i, tap (x.seat i).sym (s i)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Algebra
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.PreFun
@@ -51,9 +52,6 @@ theorem Denom.iso (h : Denom U f) : (arr U f).Iso :=
 
 theorem denom_of_iso (hf : FitsArr U f) (hi : (arr U f).Iso) : Denom U f :=
   ⟨hf, (arr_mono_iff hf).mp hi.1, (arr_epi_iff hf).mp hi.2⟩
-
-theorem arr_iso_iff (hf : FitsArr U f) : (arr U f).Iso ↔ Denom U f :=
-  ⟨denom_of_iso hf, Denom.iso⟩
 
 variable [∀ i, (C i).Reg]
 

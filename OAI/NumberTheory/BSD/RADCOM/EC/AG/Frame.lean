@@ -44,11 +44,6 @@ lemma cancel_right (u : IsUnit f) {g h : Matrix n m R} (e : g*f = h*f) : g = h :
 lemma map_unit (φ : F) (u : IsUnit f) : IsUnit (f.map φ) :=
   u.map ((φ : R →+* S).mapMatrix)
 
-lemma map_inv (φ : F) (u : IsUnit f) : f⁻¹.map φ = (f.map φ)⁻¹ := by
-  symm
-  apply Matrix.inv_eq_left_inv
-  rw [← Matrix.map_mul, inv_mul u, map_one]
-
 end
 
 lemma isUnit_fn {f : Matrix m m X.Fn} :
@@ -178,9 +173,6 @@ variable {ι : Type} (R : ι → LR A) (V : Bundle (Spec A (∀ i, R i)) m)
 /-- Canonical frame, identity on the given tuple of local rings. -/
 def piFrame : Matrix m m (Spec A (∀ i, R i)).Fn :=
   Mat.fn fun g => V.act ⟨g, Grid.proj R⟩
-
-lemma piFrame_eval {S} (g : Grid R S) :
-    (piFrame R V).map (Fn.eval g) = V.act ⟨g, Grid.proj R⟩ := rfl
 
 lemma piFrame_proj (i : ι) :
     (piFrame R V).map (Fn.eval (Grid.proj R i)) = 1 := V.proj ..

@@ -91,10 +91,6 @@ theorem Fits.proj [∀ i, (C i).Coker] (hx : Fits U X) :
   have hs : Fits U (fun i => ((X i).proj (A i)).src) := by simpa only [Ob.src_proj]
   exact ⟨hs, hs.of_epi (.of_forall fun _ => Ob.epi_proj ..)⟩
 
-theorem Fits.quot [∀ i, (C i).Coker] (hx : Fits U X) :
-    Fits U (fun i => (X i).quot (A i)) :=
-  (hx.proj (A := A)).tgt
-
 variable [Small.{1} ι] [UPTheory]
 
 omit [UPTheory] in

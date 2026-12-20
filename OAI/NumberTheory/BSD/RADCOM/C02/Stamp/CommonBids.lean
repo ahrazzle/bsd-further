@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.ContactSeed
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Tour
@@ -372,10 +373,6 @@ lemma Holds.contact_quote (h : z.Holds F) (t : τ) :
     z.quote (k.quest z.pos t) = (k.quest z.pos t).raw c := by
   apply (Money.cast_strictMono s.u).injective
   rw [← h.total, h.contact]
-
-lemma Holds.mem (h : z.Holds F) (o : Offer D) :
-    o ∈ z.m ↔ z.quote o.q ≤ o.v := by
-  rw [h.threshold, Set.mem_ofPred_eq, h.total, Money.cast_le]
 
 end Session
 end OAI.NumberTheory.BSD.RADCOM.Stamp

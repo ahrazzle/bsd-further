@@ -41,16 +41,6 @@ def opM (X : C.Ob) (M : Matrix ι κ X.End) : (X.cols κ).Hom (X.cols ι) :=
 @[simp] theorem arr_opM (X : C.Ob) (M : Matrix ι κ X.End) :
     (X.opM M).arr = X.opMat M := rfl
 
-@[simp] theorem cproj_cinc_same (X : C.Ob) (i : ι) :
-    X.cproj i ⊚ₜ X.cinc i = 1 :=
-  Hom.ext ((X.colsStack ι).pr_inc i)
-
-theorem cproj_cinc (X : C.Ob) [DecidableEq ι] (i j : ι) :
-    X.cproj i ⊚ₜ X.cinc j = if i = j then 1 else 0 := by
-  split
-  · subst j; exact cproj_cinc_same ..
-  · exact Hom.ext ((X.colsStack ι).pr_inc_ne ‹_›)
-
 theorem cproj_ext {a b : X.Hom (Y.cols ι)}
     (h : ∀ i, Y.cproj i ⊚ₜ a = Y.cproj i ⊚ₜ b) : a = b :=
   Hom.ext ((Y.colsStack ι).pr_ext a.on b.on fun i ↦ congrArg arr (h i))
@@ -66,11 +56,6 @@ theorem cinc_ext {a b : (X.cols ι).Hom Y}
 @[simp] theorem cdesc_cinc (f : ι → X.Hom Y) (i : ι) :
     cdesc f ⊚ₜ X.cinc i = f i :=
   Hom.ext ((X.colsStack ι).desc_inc (fun j ↦ (f j).on) i)
-
-theorem Hom.clift_comp (f : ι → Y.Hom Z) (a : X.Hom Y) :
-    clift f ⊚ₜ a = clift (fun i ↦ f i ⊚ₜ a) := by
-  apply cproj_ext; intro i
-  rw [← comp_assoc, cproj_clift, cproj_clift]
 
 theorem Hom.comp_cdesc (a : Y.Hom Z) (f : ι → X.Hom Y) :
     a ⊚ₜ cdesc f = cdesc (fun i ↦ a ⊚ₜ f i) := by
@@ -97,21 +82,10 @@ theorem Hom.cdesc_comp (g : j → Y.Hom Z) (f : X.Hom (Y.cols j)) :
   rw [comp_via_cols]
   simp only [cdesc_cinc]
 
-theorem Hom.comp_clift (g : (Y.cols j).Hom Z) (f : j → X.Hom Y) :
-    g ⊚ₜ clift f = ∑ i, g ⊚ₜ Y.cinc i ⊚ₜ f i := by
-  rw [comp_via_cols]
-  simp only [cproj_clift, comp_assoc]
-
 theorem Hom.cdesc_clift (g : j → Y.Hom Z) (f : j → X.Hom Y) :
     cdesc g ⊚ₜ clift f = ∑ i, g i ⊚ₜ f i := by
   rw [cdesc_comp]
   simp only [cproj_clift]
-
-theorem Hom.clift_sum_cinc (f : j → X.Hom Y) :
-    clift f = ∑ i, Y.cinc i ⊚ₜ f i := by simpa using comp_clift (1 : (Y.cols j).End) f
-
-theorem Hom.cdesc_sum_cproj (f : j → X.Hom Y) :
-    cdesc f = ∑ i, f i ⊚ₜ X.cproj i := by simpa using cdesc_comp f (1 : (X.cols j).End)
 
 end
 
@@ -135,15 +109,5 @@ theorem opM_cinc (X : C.Ob) (M : Matrix ι κ X.End) (k) :
 @[simp] theorem cproj_opM_cinc (X : C.Ob) (M : Matrix ι κ X.End) (i k) :
     X.cproj i ⊚ₜ X.opM M ⊚ₜ X.cinc k = M i k := by
   rw [opM_cinc, cproj_clift]
-
-theorem opM_clift (X : C.Ob) {j : Type*} [Fintype j]
-    (M : Matrix ι j X.End) (p : j → X.End) :
-    X.opM M ⊚ₜ clift p = clift (M.mulVec p) :=
-  Hom.ext (X.opCol_mulVec M p).symm
-
-theorem cdesc_opM (X : C.Ob) {j : Type*} [Fintype j]
-    (p : j → X.End) (M : Matrix j ι X.End) :
-    cdesc p ⊚ₜ X.opM M = cdesc (Matrix.vecMul p M) :=
-  Hom.ext (X.opRow_vecMul p M).symm
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Ob

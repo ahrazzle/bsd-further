@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.BigOperators.Finprod
@@ -125,15 +126,9 @@ abbrev pow (L : Layout S X) (n : ℕ) : Layout S (Fin n → X) := pi (fun _ => L
 
 abbrev wire (s t : S) (X : Type) := (atom s X).prod (atom t X)
 
-abbrev triple (s t u : S) (X : Type) := (atom s X).prod (wire t u X)
-
 abbrev shared (f : I → S) (X : Type) := pi (fun i => atom (f i) X)
 
 variable (L : Layout S X) (M : Layout S Y)
-
-@[simp]
-theorem rel_subsingle [Subsingleton X] (s : S) (x y : X) :
-    (subsingle S X).rel s x y := trivial
 
 @[simp]
 theorem rel_prod (s : S) (a b : X × Y) :
@@ -211,9 +206,6 @@ open Classical
 
 def wire (X K : Type) [Zero K] [One K] : X × X → K :=
   fun p => if p.1 = p.2 then 1 else 0
-
-def triple (X K : Type) [Zero K] [One K] : X × X × X → K :=
-  fun p => if p.1 = p.2.1 ∧ p.1 = p.2.2 then 1 else 0
 
 /-- Diagonal across the indices `I`. For empty `I` we set this to 1
 (even when the label set is empty). -/

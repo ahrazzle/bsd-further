@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.Rate
@@ -78,28 +79,6 @@ theorem hl_nonneg (p : P.On s.a s.b) (U : X.Sub) : 0 ≤ P.hl s U := by
 theorem hl'_nonneg (p : P.On s.a s.b) (U : X.Sub) : 0 ≤ P.hl' s U := by
   rw [← p.hl'_bot]; exact p.hl'_mono bot_le
 
-theorem hl_submod (p : P.On s.a s.b) (U V : X.Sub) :
-    P.hl s (U ⊓ V) + P.hl s (U ⊔ V) ≤ P.hl s U + P.hl s V := by
-  have lp : Legal P := p.legal
-  unfold hl; focus_sum
-  intro
-  rw [← mul_add,← mul_add,← Obj.Sub.dim_inf_add_sup (Hom.image _ U), Hom.image_sup]
-  apply mul_le_mul_of_nonneg_left _ (s.hrate_nonneg G)
-  exact add_le_add (Obj.Sub.dim_mono (le_inf (Hom.image_mono _ inf_le_left)
-    (Hom.image_mono _ inf_le_right))) le_rfl
-
-theorem hl'_supermod (p : P.On s.a s.b) (U V : X.Sub) :
-    P.hl' s U + P.hl' s V ≤ P.hl' s (U ⊓ V) + P.hl' s (U ⊔ V) := by
-  have lp : Legal P := p.legal
-  unfold hl'; focus_sum
-  intro
-  rw [← mul_add,← mul_add,← Obj.Sub.dim_inf_add_sup]
-  apply mul_le_mul_of_nonneg_left _ (s.hrate_nonneg G)
-  apply add_le_add (Obj.Sub.dim_mono _) (Obj.Sub.dim_mono _)
-  · exact le_inf (le_inf (inf_le_left.trans inf_le_left) (inf_le_right.trans inf_le_left))
-      (inf_le_left.trans inf_le_right)
-  · exact sup_le (inf_le_inf_right _ le_sup_left) (inf_le_inf_right _ le_sup_right)
-
 theorem hl_leak (p : P.On s.a s.b) (hs : s.InRange G) (U V : X.Sub) :
     P.hl s U - P.hl s V ≤ G.res s.a⁻¹ * U.leak V := by
   have lp : Legal P := p.legal
@@ -134,25 +113,6 @@ theorem hl_slope_lower (p : P.On s.a s.b) (hs : s.InRange G) (h : U ≤ V) :
 theorem hl_le (p : P.On s.a s.b) (hs : s.InRange G) (U : X.Sub) :
     P.hl s U ≤ G.res s.a⁻¹ * U.dim := by
   simpa [p.hl_bot] using p.hl_slope_upper hs (bot_le (a:=U))
-
-theorem hl_ge (p : P.On s.a s.b) (hs : s.InRange G) (U : X.Sub) :
-    G.res s.b⁻¹ * U.dim ≤ P.hl s U := by
-  simpa [p.hl_bot] using p.hl_slope_lower hs (bot_le (a:=U))
-
-theorem hl_prod (p : P.On s.a s.b) (q : Q.On s.a s.b) (U : X.Sub) (V : Y.Sub) :
-    (P.prod Q).hl s (U.prod V) = P.hl s U + Q.hl s V := by
-  have lp : Legal P := p.legal
-  have lq : Legal Q := q.legal
-  unfold hl; focus_sum
-  intro i
-  rw [← mul_add, ← Obj.Sub.dim_prod]
-  congr 2
-  apply Obj.Sub.ext
-  rw [Obj.El.forall_pair]
-  simp [hx_mem,RadialView.prod,Obj.El.exists_pair]
-  intro x y
-  exact ⟨by rintro ⟨_,_,⟨u,v⟩,a,b⟩; exact ⟨⟨_,u,a⟩,⟨_,v,b⟩⟩,
-    by rintro ⟨⟨_,u,a⟩,⟨_,v,b⟩⟩; exact ⟨_,_,⟨u,v⟩,a,b⟩⟩
 
 end On
 end RadialView

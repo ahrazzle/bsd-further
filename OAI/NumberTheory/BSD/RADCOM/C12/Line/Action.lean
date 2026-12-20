@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Bpf
@@ -77,23 +78,6 @@ structure Compat (G : W.LineAction P)
     (γ : AG.Line X → AG.Line Y → W.C.Arr) (p : W.G.Arr) : Prop where
   acts : G.Acts p
   comm (L M) : W.η.arr (γ L M) ⊚ p = p ⊚ W.η.arr (γ L M)
-
-open Classical in
-/-- Constructor with junk on raw functions with invalid map types. -/
-def of (A : AG.Line X → W.C.Ob) (f : AG.Line X → AG.Line X → X.Fn → W.C.Arr) :
-    W.LineAction X where
-  obj := A
-  map L M s := if f L M s :ₒ A L ⟶ A M then f L M s else (A L).zero (A M)
-  map_on _ _ _ := by
-    split
-    · assumption
-    · exact ⟨rfl,rfl⟩
-
-lemma of_map {A : AG.Line X → W.C.Ob} {f : AG.Line X → AG.Line X → X.Fn → W.C.Arr}
-    {L M s} (h : f L M s :ₒ A L ⟶ A M) : (of A f).map L M s = f L M s := by
-  unfold of
-  dsimp only
-  rw [ite_eq_left h]
 
 end LineAction
 end OAI.NumberTheory.BSD.RADCOM.Coh

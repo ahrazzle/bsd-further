@@ -31,9 +31,6 @@ theorem onSet_ne_zero_iff (i j : ι) :
     A.onSet s i j ≠ 0 ↔ i ∈ s ∧ j ∈ s ∧ A i j ≠ 0 := by
   simp [onSet_apply]
 
-@[simp] theorem onSet_univ : A.onSet Set.univ = A := by
-  apply ext; simp [mat_onSet]
-
 @[simp] theorem onSet_empty : A.onSet ∅ = 0 := by
   apply ext; simp [mat_onSet]
 
@@ -112,35 +109,12 @@ theorem On.onSet_eq_filter {u} (h : A.On u) [DecidablePred (· ∈ s)] :
   change _ = A.onSet (↑u ∩ s)
   rw [← onSet_onSet, (onSet_eq_self_coe ..).mpr h]
 
-theorem On.onSet_filter {u} (h : A.On u) [DecidablePred (· ∈ s)] :
-    (A.onSet s).On (u.filter (· ∈ s)) := by
-  rw [h.onSet_eq_filter s]; exact on_onSet_coe ..
-
-theorem EntriesIn.onSet {S : Type} [SetLike S ℍ] [ZeroMemClass S ℍ] {U : S}
-    (h : A.EntriesIn U) : (A.onSet s).EntriesIn U :=
-  (QMat.EntriesIn.rowsOn _ h).colsOn _
-
 end
-
-theorem onSet_pull (M : QMat ι κ) : (A.pull M).onSet t = A.pull (M.colsOn t) := by
-  apply ext
-  rw [mat_onSet, mat_pull, mat_pull, QMat.rowsOn_mul, QMat.rowsOn_mul, QMat.colsOn_mul,
-    QMat.adj_colsOn]
-
-theorem onSet_push (M : QMat κ ι) : (A.push M).onSet t = A.push (M.rowsOn t) := by
-  apply ext
-  rw [mat_onSet, mat_push, mat_push, QMat.rowsOn_mul, QMat.rowsOn_mul, QMat.colsOn_mul,
-    QMat.adj_rowsOn]
 
 theorem pull_onSet (M : QMat ι κ) : (A.onSet s).pull M = A.pull (M.rowsOn s) := by
   apply ext
   rw [mat_pull, mat_onSet, mat_pull, ← QMat.colsOn_mul, QMat.mul_rowsOn,
     ← QMat.mul_rowsOn, QMat.adj_rowsOn]
-
-theorem push_onSet (M : QMat κ ι) : (A.onSet s).push M = A.push (M.colsOn s) := by
-  apply ext
-  rw [mat_push, mat_onSet, mat_push, ← QMat.colsOn_mul, QMat.mul_rowsOn,
-    ← QMat.mul_rowsOn, QMat.adj_colsOn]
 
 theorem onSet_sq (M : QMat ι κ) : M.sq.onSet t = (M.colsOn t).sq := by
   apply ext
@@ -161,12 +135,5 @@ theorem posDefOn_onSet {u : Finset ι} (hu : ↑u ⊆ s) :
   refine forall_congr' fun x => forall_congr' fun hx => ?_
   have : x.rowsOn s = x := (QMat.rowsOn_eq_self ..).mpr fun _ _ p => hu (hx p)
   rw [quad_onSet, this]
-
-theorem PosDefOn.onSet_filter {A : HMat ι} {u : Finset ι} (h : A.PosDefOn u)
-    [DecidablePred (· ∈ s)] :
-    (A.onSet s).PosDefOn (u.filter (· ∈ s)) := by
-  rw [posDefOn_onSet _ _ (fun _ hi => (Finset.mem_filter.mp hi).2)]
-  intro x hx
-  exact h (hx.mono (Finset.filter_subset ..))
 
 end OAI.NumberTheory.BSD.RADCOM.HMat

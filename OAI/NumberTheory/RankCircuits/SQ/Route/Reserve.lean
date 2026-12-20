@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -59,11 +60,6 @@ theorem fund_nonneg (i p) : 0 ≤ u.fund i p := by
   unfold fund
   focus_sum
   exact u.reserve_nonneg i p
-
-theorem tab_bounds (i j p) : 0 ≤ u.tab i j p ∧ u.tab i j p ≤ u.fund i p := by
-  unfold tab fund
-  constructor <;> focus_sum <;> intro e <;> split <;>
-    first | exact le_rfl | exact u.reserve_nonneg ..
 
 theorem chip_eq (t i e) : u.chip t i e = Scale.sumOn k.roof.pays (u.coin i t e) := by
   unfold chip Game.reward

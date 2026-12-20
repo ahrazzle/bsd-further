@@ -190,12 +190,6 @@ lemma Realizes.mul (h : Realizes g a z) (k : Realizes g b w) :
 lemma Realizes.low (h : Realizes g a z) (v : Abs r) :
     Low v (a v) (scalar z) := h.pays.low h.based v
 
-lemma Realizes.inv_mul (h : Realizes g a z) : z⁻¹ * z = 1 :=
-  funext fun D => inv_mul_cancel₀ (h.nz D)
-
-lemma Realizes.mul_inv (h : Realizes g a z) : z * z⁻¹ = 1 :=
-  (mul_comm ..).trans h.inv_mul
-
 lemma exists_realizes_finite (ha : a.Over g) (hd : a.deg = 0) :
     ∃ z, Realizes g a z ∧
       ∀ D p (v : Abs (some p)), v.abs (z D) ≤ exp (dsq D * a v) := by

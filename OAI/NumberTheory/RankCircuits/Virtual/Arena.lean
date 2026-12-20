@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Virtual.Prices
@@ -99,9 +100,5 @@ def arena : Arena C v where
   copy_bit := P.bit
 
 end Pool
-
-/-- Spectral arena from finite-place chip engines. -/
-theorem arena (a : Agree C v) : Nonempty (Arena C v) :=
-  (pool a).map Pool.arena
 
 end OAI.NumberTheory.RankCircuits.Virtual

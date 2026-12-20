@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.BigOperators.WithTop
@@ -183,21 +184,6 @@ lemma _root_.LowerSemicontinuous.wtMul {X : Type*} [TopologicalSpace X]
     {f : X → WithTop ℝ} (hf : LowerSemicontinuous f) (h : 0 ≤ r) :
     LowerSemicontinuous (fun x => ↑r * f x) :=
   (continuous_scale h).comp_lowerSemicontinuous hf (fun _ _ => mul_le h)
-
-lemma _root_.Filter.Tendsto.wtMul {X : Type*} {l : Filter X}
-    {f : X → WithTop ℝ} (hf : Tendsto f l (𝓝 x)) (h : 0 ≤ r) :
-    Tendsto (fun i => ↑r * f i) l (𝓝 (↑r * x)) :=
-  ((continuous_scale h).tendsto _).comp hf
-
-/-- Right scalar monotonicity on nonnegative reals. -/
-lemma mul_le_right (hx : 0 ≤ x) (ha : 0 ≤ a) (h : a ≤ b) : ↑a * x ≤ ↑b * x := by
-  rcases h.eq_or_lt with rfl | h
-  · exact le_rfl
-  cases x with
-  | top => rw [WithTop.mul_top (coe_pos.mpr (ha.trans_lt h)).ne']; exact le_top
-  | coe x =>
-    rw [← coe_mul, ← coe_mul, coe_le_coe]
-    exact mul_le_mul_of_nonneg_right h.le (coe_nonneg.mp hx)
 
 lemma add_mul (ha : 0 ≤ a) (hb : 0 ≤ b) (x : WithTop ℝ) :
     ↑(a + b : ℝ) * x = ↑a * x + ↑b * x := by

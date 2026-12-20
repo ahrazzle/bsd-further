@@ -67,47 +67,6 @@ theorem mul_adj_selectOn_apply (A : QMat ι δ) (g : κ → δ)
   rw [← adj_adj (A * _), adj_mul, adj_adj, adj_apply, selectOn_mul_apply hj,
     adj_apply, star_star]
 
-@[simp] theorem renR_select [Finite ι] (f : ι → κ) (g : κ → γ) :
-    (select f).renR g = select (g ∘ f) := by
-  classical
-  apply ext_row
-  intro i
-  have aux {δ : Type} (h : ι → δ) :
-      unitRow i * select h = unitRow (h i) :=
-    ext fun _ _ => by rw [unitRow_mul_apply, select_apply, unitRow_apply, eq_comm (a := h i)]
-  rw [← renR_mul, aux, renR_unitRow, aux]
-  rfl
-
-@[simp] theorem renR_selectOn (s : Finset ι) (f : ι → κ) (g : κ → γ) :
-    (selectOn s f).renR g = selectOn s (g ∘ f) := by
-  unfold selectOn
-  rw [renR_mul, renR_select]
-  rfl
-
-@[simp] theorem renR_diagId (s : Finset ι) (f : ι → κ) :
-    (diagId s).renR f = selectOn s f := by
-  rw [← selectOn_id, renR_selectOn, Function.comp_id]
-
-@[simp] theorem renL_diagId (s : Finset ι) (f : ι → κ) :
-    (diagId s).renL f = (selectOn s f).adj := by
-  rw [renL, adj_diagId, renR_diagId]
-
-@[simp] theorem renR_one [Finite ι] (f : ι → κ) :
-    (1 : QMat ι ι).renR f = select f := by
-  rw [renR_eq_mul_select, one_mul]
-
-@[simp] theorem renL_one [Finite ι] (f : ι → κ) :
-    (1 : QMat ι ι).renL f = (select f).adj := by
-  rw [renL_eq_adj_select_mul, mul_one]
-
-@[simp] theorem renR_single (i : ι) (j : κ) (q : ℍ) (g : κ → γ) :
-    (single i j q).renR g = single i (g j) q := by
-  rw [← ren_id_left, ren_single, id_eq]
-
-@[simp] theorem renL_single (i : ι) (j : κ) (q : ℍ) (f : ι → γ) :
-    (single i j q).renL f = single (f i) j q := by
-  rw [← ren_id_right, ren_single, id_eq]
-
 end Misc
 
 theorem selectOn_mul_adj (hf : Set.InjOn f s) :
@@ -129,11 +88,6 @@ theorem Cols.renR_mul_adj_selectOn (h : A.Cols t) (hg : Set.InjOn g t) :
 theorem Rows.selectOn_mul_renL (h : A.Rows s) (hf : Set.InjOn f s) :
     selectOn s f * A.renL f = A := by
   rw [h.renL_eq, ← mul_assoc, selectOn_mul_adj hf, h.diagId_mul]
-
-theorem selectOn_mul_ren_mul_adj_selectOn (h : A.Rows s) (k : A.Cols t)
-    (hf : Set.InjOn f s) (hg : Set.InjOn g t) :
-    selectOn s f * A.ren f g * (selectOn t g).adj = A := by
-  rw [mul_assoc, ren, (k.renL f).renR_mul_adj_selectOn hg, h.selectOn_mul_renL hf]
 
 theorem Cols.renR_apply (h : A.Cols t) (hg : Set.InjOn g t) (i) {j} (hj : j ∈ t) :
     A.renR g i (g j) = A i j := by
@@ -177,18 +131,6 @@ theorem Cols.renR_eq_zero (h : A.Cols t) (hg : Set.InjOn g t) :
     rw [← h.renR_mul_adj_selectOn hg, h0, zero_mul]
   · rintro rfl; simp
 
-theorem Rows.renL_eq_zero (h : A.Rows s) (hf : Set.InjOn f s) :
-    A.renL f = 0 ↔ A = 0 := by
-  constructor
-  · intro h0
-    rw [← h.selectOn_mul_renL hf, h0, mul_zero]
-  · rintro rfl; simp
-
-theorem ren_eq_zero_of_injOn (h : A.Rows s) (k : A.Cols t)
-    (hf : Set.InjOn f s) (hg : Set.InjOn g t) :
-    A.ren f g = 0 ↔ A = 0 :=
-  ((k.renL f).renR_eq_zero hg).trans (h.renL_eq_zero hf)
-
 theorem renR_injective (hg : Function.Injective g) :
     Function.Injective (fun A : QMat ι κ => A.renR g) := by
   intro A B h
@@ -201,10 +143,6 @@ theorem renL_injective (hf : Function.Injective f) :
   change A.renL f = B.renL f at h
   exact ext fun i j => by rw [← renL_apply _ hf, h, renL_apply _ hf]
 
-theorem ren_injective (hf : Function.Injective f) (hg : Function.Injective g) :
-    Function.Injective (fun A : QMat ι κ => A.ren f g) :=
-  fun _ _ h => renL_injective hf (renR_injective hg h)
-
 theorem renR_eq_zero (hg : Function.Injective g) :
     A.renR g = 0 ↔ A = 0 :=
   (renR_injective hg).eq_iff' (renR_zero g)
@@ -212,10 +150,6 @@ theorem renR_eq_zero (hg : Function.Injective g) :
 theorem renL_eq_zero (hf : Function.Injective f) :
     A.renL f = 0 ↔ A = 0 :=
   (renL_injective hf).eq_iff' (renL_zero f)
-
-theorem ren_eq_zero (hf : Function.Injective f) (hg : Function.Injective g) :
-    A.ren f g = 0 ↔ A = 0 :=
-  (ren_injective hf hg).eq_iff' (ren_zero f g)
 
 theorem renR_mul_renL_of_injOn {B : QMat κ γ}
     (h : A.Cols t) (k : B.Rows t) (hg : Set.InjOn g t) :
@@ -232,15 +166,6 @@ theorem ren_mul_ren {ζ : Type} (A : QMat ι κ) (B : QMat κ ε)
     A.ren f g * B.ren g f' = (A * B).ren f f' := by
   rw [ren, ← renL_renR, ren_mul, renR_mul_renL _ _ hg]
 
-theorem On.tr_ren {A : QMat ι ι} (h : A.On s) (hf : Set.InjOn f s) :
-    (A.ren f f).tr = A.tr := by
-  rw [h.ren_eq, tr_mul_comm, ← mul_assoc, selectOn_mul_adj hf, h.1.diagId_mul]
-
-theorem tr_ren (A : QMat ι ι) (hf : Function.Injective f) :
-    (A.ren f f).tr = A.tr := by
-  obtain ⟨s, h⟩ := A.exists_on
-  exact h.tr_ren hf.injOn
-
 section Equiv
 
 def renEquiv (f : ι ≃ γ) (g : κ ≃ δ) : QMat ι κ ≃ₗ[ℝ] QMat γ δ where
@@ -255,10 +180,6 @@ def renEquiv (f : ι ≃ γ) (g : κ ≃ δ) : QMat ι κ ≃ₗ[ℝ] QMat γ δ
 
 @[simp] theorem renEquiv_apply (f : ι ≃ γ) (g : κ ≃ δ) (A) :
     renEquiv f g A = A.ren f g := rfl
-
-@[simp] theorem symm_renEquiv (f : ι ≃ γ) (g : κ ≃ δ) :
-    (renEquiv f g).symm = renEquiv f.symm g.symm :=
-  LinearEquiv.ext fun _ => rfl
 
 theorem ren_equiv_apply (A : QMat ι κ) (f : ι ≃ γ) (g : κ ≃ δ) (i j) :
     A.ren f g i j = A (f.symm i) (g.symm j) := by

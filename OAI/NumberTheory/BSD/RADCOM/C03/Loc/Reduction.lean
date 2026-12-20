@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Force
@@ -185,16 +186,6 @@ theorem roof_red (n : ¬ W.Bundle (v.red h A)) :
   rw [red_eq_quot] at n ⊢
   rw [reduce_eq_proj]
   exact W.roof_quot (v.power_le ..) n
-
-theorem roof_red_bundle {h} (p : h ≠ 0) (a : W.Bundle A) :
-    W.roof (v.red h A) = v.reduce h A := by
-  rcases p.lt_or_gt with n|p
-  · rw [v.red_of_neg n, W.roof_id a, v.reduce_of_neg n]
-  by_cases z : A = 0
-  · rw [z, red_zero_ob, W.roof_id W.bundle_zero]
-    have k := v.killed_zero p.le
-    rw [reduce_eq_proj, k.power, proj_bot]
-  rwₒ [v.roof_red h (v.red_not_bundle p.le (v.red_ne_zero p a z)), W.roof_id a, comp_id]
 
 namespace Killed
 variable {v h}

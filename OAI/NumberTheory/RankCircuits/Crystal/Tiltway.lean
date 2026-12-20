@@ -23,10 +23,6 @@ open Crystal.Deck
 section Sharp
 variable [z.Ukulele]
 
-/-- Real shear, Sharp. -/
-def slam (a : Duet) (k : ℤˢ) := z.permActor (rivet z.E a k)
-
-@[legal] theorem legal_slam : Legal z.slam := by unfold slam; legal
 end Sharp
 
 @[internal] def chaseR {E : EC.Env} (a : Duet) : Rally E := opack (chase a)

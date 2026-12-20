@@ -44,27 +44,6 @@ namespace Good
 
 variable {S T U : C.Weave ι}
 
-theorem one_left (hs : S.Good) : 1 * S = S := by
-  refine Weave.ext (funext fun _ => one_mul _) (one_mul _) ?_
-  funext s t
-  rwₒ [mul_mul_map, one_mul_map, one_obj, one_obj, interchange_one_right,
-    one_mul, one_mul, comp_id]
-
-theorem one_right (hs : S.Good) : S * 1 = S := by
-  refine Weave.ext (funext fun _ => mul_one _) (mul_one _) ?_
-  funext s t
-  rwₒ [mul_mul_map, one_mul_map, one_obj, one_obj, interchange_one_left,
-    mul_one, mul_one, comp_id]
-
-theorem mul_assoc_good (hs : S.Good) (ht : T.Good) (hu : U.Good) :
-    S * T * U = S * (T * U) := by
-  refine Weave.ext (funext fun _ => mul_assoc ..) (mul_assoc ..) ?_
-  funext s t
-  simp only [mul_mul_map, mul_obj]
-  nth_rw 1 [← comp_id (hu.src_mul s t)]
-  nth_rw 2 [← comp_id (hs.src_mul s t)]
-  rwₒ [comp_mul_comp, comp_mul_comp, comp_assoc, comp_assoc, interchange_three_cols, mul_assoc]
-
 omit [C.Tensor] in
 private theorem ident (X : C.Ob) : X.id :ₒ X ⟶ X := by wt
 
@@ -94,16 +73,6 @@ private theorem ident (X : C.Ob) : X.id :ₒ X ⟶ X := by wt
     rwₒ [interchange_nat_on (ident _) (ident _) (hs.mul_on t u) (ht.mul_on t u),
       ← comp_assoc, ← comp_mul_comp, comp_assoc]
 
-theorem hom_swap (hs : S.Good) (ht : T.Good) :
-    (S*T).Hom (T*S) (fun s => (S.obj s).swap (T.obj s)) where
-  typed _ := by wt
-  unit := by
-    rwₒ [Weave.mul_unit, Weave.mul_unit, swap_nat_on hs.unit_on ht.unit_on,
-      swap_one_left, comp_id]
-  mul _ := by
-    rwₒ [mul_mul_map, mul_mul_map, ← comp_assoc, swap_nat_on (hs.mul_on _ _) (ht.mul_on _ _),
-      comp_assoc, interchange_swap_cols, ← comp_assoc]
-
 end Good
 
 variable {S T U V : C.Weave ι}
@@ -122,16 +91,5 @@ theorem Hom.tensor (hs : S.Good) (ht : T.Good) (hu : U.Good) (hv : V.Good)
     rwₒ [mul_mul_map, mul_mul_map, ← comp_assoc, ← comp_mul_comp, hf.mul d, hg.mul d,
       comp_mul_comp, comp_assoc, ← interchange_nat_on (hf.typed _) (hg.typed _)
         (hf.typed _) (hg.typed _), ← comp_assoc]
-
-theorem zip_mul (hs : S.Good) (ht : T.Good) (hu : U.Good) (hv : V.Good)
-    {f g : ι → C.Arr} {s}
-    (hf : ∀ i ∈ s, f i :ₒ S.obj {i} ⟶ U.obj {i})
-    (hg : ∀ i ∈ s, g i :ₒ T.obj {i} ⟶ V.obj {i}) :
-    (S*T).zip (U*V) (fun i => f i * g i) s = S.zip U f s * T.zip V g s := by
-  symm
-  apply (Hom.tensor hs ht hu hv (hs.hom_zip hu f) (ht.hom_zip hv g)).eq_zip
-    (hs.mul ht) (hu.mul hv)
-  intro i hi
-  rw [hs.zip_singleton hu f (hf i hi), ht.zip_singleton hv g (hg i hi)]
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Weave

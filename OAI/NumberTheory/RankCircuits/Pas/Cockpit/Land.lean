@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Across
@@ -30,12 +31,6 @@ lemma spin (A) : d.deck.spin A = z.main.fly s p m m A := rfl
 lemma depth (e) : d.deck.depth e = z.main.powY s p m e := rfl
 
 @[legal] theorem legal_deck : Legal (@deck z) := by unfold deck; legal
-
-lemma wind (T : Torch z) {u : Swarm z} (hu : Cooled p u) :
-    d.deck.wind T u = T.hot s p m u := by
-  apply Obj.Iso.hom_injective
-  rw [Deck.wind_hom T d.deck hu, T.hot_hom d hu]
-  rfl
 
 lemma link_res {t : Slot} (ht : t ≤ s) (e : Landing z t p m) :
     d.deck.Link e.deck (z.main.resY s t p m) :=

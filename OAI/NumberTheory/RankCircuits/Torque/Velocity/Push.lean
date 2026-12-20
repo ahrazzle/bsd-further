@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Velocity.Tilt
@@ -54,16 +55,6 @@ lemma map_inf (e : D (T x) (T y) = D x y) : T (x ⊓ y) = T x ⊓ T y := by
   rw [D_sym _ (T x), D_sym _ x] at l
   linear_combination (l+r+D_bot x y-D_bot (T x) (T y)-e)/2
 
-lemma map_seg (e : D (T x) (T y) = D x y) {t} (ht : UnitSeg t) :
-    T (seg x y t) = seg (T x) (T y) t := by
-  symm
-  apply eq_of_D
-  refine le_trans (cat _ _ _ ht) ?_
-  rw [D_sym (T x), D_sym (T y), e]
-  have l := mul_le_mul_of_nonneg_left ((h.bound ..).trans (D_seg_left x y ht)) ht.compl.1
-  have r := mul_le_mul_of_nonneg_left ((h.bound ..).trans (D_seg_right x y ht)) ht.1
-  linear_combination l+r
-
 end Shrinks
 
 /-- Pushes tangent points with fixed displacement governed by a tilt. -/
@@ -111,11 +102,6 @@ lemma sup (p : PL f) (q : PL g) :
 lemma inf (p : PL f) (q : PL g) :
     T (A.render (fun z => min (f z) (g z))) = T (A.render f) ⊓ T (A.render g) := by
   rw [A.render_inf p q,h.toShrinks.map_inf (h.sharp k p q)]
-
-lemma chord (p : PL f) (q : PL g) {t} (ht : UnitSeg t) :
-    T (A.render (fun z => (1-t)*f z + t*g z)) =
-      seg (T (A.render f)) (T (A.render g)) t := by
-  rw [A.render_seg p q ht,h.toShrinks.map_seg (h.sharp k p q) ht]
 
 end Push
 end OAI.NumberTheory.RankCircuits.Velo

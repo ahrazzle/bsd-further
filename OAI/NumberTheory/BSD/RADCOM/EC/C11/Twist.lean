@@ -85,9 +85,6 @@ lemma pull_torLine (a : I → Γ) (x : X ⟶ mp I) :
     (torLine a).pull x = Psum (tors a) x := by
   simp [torLine, pull_Psum]
 
-@[simp] lemma pull_torLine_tors (a b : I → Γ) :
-    (torLine a).pull (tors (X := X) b) = 0 := by simp [pull_torLine]
-
 lemma torLine_reindex (e : I ≃ J) (a : J → Γ) :
     torLine a = (torLine (a ∘ e)).pull (rename e) := by
   rw [pull_torLine, torLine, Psum_reindex e, tors_rename, Category.id_comp]
@@ -259,14 +256,6 @@ lemma IsTwist.pull_stepM (h : IsTwist L d) (b : Γ) (n : ℤ) :
   | add _ _ h₁ h₂ => rw [add_mul]; exact h₁.add h₂
   | neg _ h₁ => rw [neg_mul]; exact h₁.neg
 
-lemma IsTwist.pull_row (h : IsTwist L d) (b : Γ) (v : I → ℤ) :
-    IsMat (L.pull (row b v)) (d • outer v) := by
-  induction h with
-  | zero => rw [zero_smul]; exact .zero
-  | step => rw [← Line.pull_comp, row_stepM, ← outer_smul]; exact .row ..
-  | add _ _ h₁ h₂ => rw [add_smul]; exact h₁.add h₂
-  | neg _ h₁ => rw [neg_smul]; exact h₁.neg
-
 end
 
 section
@@ -312,19 +301,6 @@ lemma IsMat.pull_rename [DecidableEq J] (h : IsMat L T) (f : I → J) :
     IsMat (L.pull (rename f)) (Aᵀ * T * A) := by
   rw [rename_eq_aff]
   exact h.pull_aff ..
-
-lemma IsMat.pull_rename_equiv (h : IsMat L T) {S : Matrix J J ℤ} (e : I ≃ J)
-    (he : S.submatrix e e = T) :
-    IsMat (L.pull (rename e)) S := by
-  classical
-  let A := (1 : Matrix J J ℤ).submatrix e id
-  have ha : S = Aᵀ * T * A := by
-    ext i j
-    obtain ⟨i,rfl⟩ := e.surjective i
-    obtain ⟨j,rfl⟩ := e.surjective j
-    simp [A, Matrix.mul_apply, Matrix.one_apply, ← he]
-  rw [ha]
-  exact h.pull_rename e
 
 end
 

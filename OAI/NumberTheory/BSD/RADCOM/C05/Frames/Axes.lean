@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Calibration
@@ -153,8 +154,6 @@ end
 
 variable {A : ℕ → Arena κ} [∀ n, (A n).Valid] {u : Line}
   {m : ℕ → ℕ} {p : Plans A m}
-
-abbrev Plans.resize (p : Plans A m) (a b : ℝ) : Plans A m := fun n => (p n).resize a b
 
 namespace Balanced
 

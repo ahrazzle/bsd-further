@@ -82,11 +82,6 @@ theorem WeakRF.cross_right (h : F.WeakRF P) (b : W.Neutral Z)
   (preserves_right b).cross h hp hd x w
 
 omit [W.Here] in
-theorem mult_right (X : W.C.Radial) (Z : W.C.Ob) :
-    (X.right Z).mult = X.mult * W.r Z :=
-  W.r_mul ..
-
-omit [W.Here] in
 theorem ρ_right (F : W.C.RF) (Z : W.C.Ob) :
     (F.right Z).ρ = F.ρ * W.r Z :=
   W.r_mul ..
@@ -111,20 +106,5 @@ theorem WeakRF.left (h : F.WeakRF P) (b : W.Neutral Z) : (F.left Z).WeakRF P :=
 
 theorem IsRF.left (h : F.IsRF P) (b : W.Neutral Z) : (F.left Z).IsRF P :=
   (preserves_left b).isRF h
-
-theorem WeakRF.cross_left (h : F.WeakRF P) (b : W.Neutral Z)
-    (hp : p ∈ P) (hd : 0 ≤ d) (x : Box.Cross p d B A) (w : ℝ) :
-    (F.left Z).cross p d B A w = Z.id * F.cross p d B A w :=
-  (preserves_left b).cross h hp hd x w
-
-omit [W.Here] in
-theorem mult_left (X : W.C.Radial) (Z : W.C.Ob) :
-    (X.left Z).mult = W.r Z * X.mult :=
-  W.r_mul ..
-
-omit [W.Here] in
-theorem ρ_left (F : W.C.RF) (Z : W.C.Ob) :
-    (F.left Z).ρ = W.r Z * F.ρ :=
-  W.r_mul ..
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Table

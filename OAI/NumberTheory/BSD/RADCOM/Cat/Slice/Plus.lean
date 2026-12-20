@@ -45,13 +45,6 @@ theorem pull_box (U V : C.Cut) :
   rw [pull,p_plus,hs.p.comap_plus_box ht.p,i_plus,hs.i.map_plus_box ht.i]
   rfl
 
-theorem push_box (U V : C.Cut) :
-    (s ⊞ t).push (s.host.box t.host U V) =
-      s.obj.box t.obj (s.push U) (t.push V) := by
-  rw [push,i_plus,hs.i.comap_plus_box ht.i,p_plus,hs.p.map_plus_box ht.p]
-  rfl
-
-
 theorem lo_plus : (s ⊞ t).lo = s.host.box t.host s.lo t.lo := by
   simpa only [Ob.box_bot_bot,pull_bot] using hs.pull_box ht ⊥ ⊥
 

@@ -56,9 +56,6 @@ lemma Range.zero (h : z.Range x s) (hx : x < 0) : s = 0 := by
 lemma Timbre.add (h : z.Timbre c f) (k : z.Timbre c g) : z.Timbre c (f+g) :=
   fun v => (h v).add (k v)
 
-lemma Timbre.neg (h : z.Timbre c f) : z.Timbre c (-f) :=
-  fun v => (h v).by_eq fun _ _ => congrArg Neg.neg
-
 lemma Timbre.left (h : z.Timbre c f) : z.Timbre (c.prod d) (f ∘ Prod.fst) :=
   fun v => (hue_prod ..).mpr ((hue_fst _ _ _ (fun a => f a v)).mpr (h v))
 

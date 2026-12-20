@@ -100,10 +100,6 @@ theorem exists_zip (hz : z ∈ s.total.full) :
     ∃ x ∈ s.left.full, ∃ y ∈ s.right.full, s.zip x y = z :=
   ⟨_, s.on_p0.apply_mem _, _, s.on_p1.apply_mem _, s.unzip hz⟩
 
-theorem ext_el (hx : x ∈ s.total.full) (hy : y ∈ s.total.full)
-    (h : s.p0 x = s.p0 y) (k : s.p1 x = s.p1 y) : x = y := by
-  rw [← s.unzip hx, h, k, s.unzip hy]
-
 @[simp] theorem zip_zero_left (y : C.El) : s.zip 0 y = s.i1 y := by simp [zip]
 @[simp] theorem zip_zero_right (x : C.El) : s.zip x 0 = s.i0 x := by simp [zip]
 
@@ -144,10 +140,6 @@ theorem box_eq (U V : C.Cut) : s.box U V = s.i0.map U ⊔ s.i1.map V := by
 @[simp] theorem box_bot : s.box ⊥ ⊥ = ⊥ := by simp [box_eq]
 @[simp] theorem box_full : s.box s.left.full s.right.full = s.total.full := by simp [box]
 
-theorem map_p0_box (U V : C.Cut) :
-    s.p0.map (s.box U V) = U ⊓ s.left.full := by
-  simp [box_eq, map_sup, ← map_comp, map_id]
-
 theorem comap_i0_box (U V : C.Cut) :
     s.i0.comap (s.box U V) = U ⊓ s.left.full := by
   rwₒ [box, comap_inf, ← comap_comp, ← comap_comp, p0_i0, p1_i0,
@@ -169,28 +161,10 @@ theorem map_p1_box (U V : C.Cut) :
     s.p1.map (s.box U V) = V ⊓ s.right.full := by
   simp [box_eq, map_sup, ← map_comp, map_id]
 
-theorem comap_i1_box (U V : C.Cut) :
-    s.i1.comap (s.box U V) = V ⊓ s.right.full := by
-  rwₒ [box, comap_inf, ← comap_comp, ← comap_comp, p0_i1, p1_i1,
-    comap_id, comap_zero_arr, inf_eq_right.mpr inf_le_right]
-
 @[simp, wt] theorem mono_i1 : s.i1.Mono :=
   mono_of_left_inv (g := s.p1) (by simp)
 @[simp, wt] theorem epi_p1 : s.p1.Epi :=
   epi_of_right_inv (g := s.i1) (by simp)
-
-theorem im_i1 : s.i1.im = s.box ⊥ s.right.full := by
-  simp [box_eq]
-
-theorem ker_p0 : s.p0.ker = s.box ⊥ s.right.full := by
-  rw [box, comap_bot]
-  rwₒ [comap_full, src_p1, inf_eq_left.mpr (by wt)]
-
-theorem shortExact0 : ShortExact s.i0 s.p1 :=
-  ⟨⟨by wt, by rw [im_i0, ker_p1]⟩, s.mono_i0, s.epi_p1⟩
-
-theorem shortExact1 : ShortExact s.i1 s.p0 :=
-  ⟨⟨by wt, by rw [im_i1, ker_p0]⟩, s.mono_i1, s.epi_p0⟩
 
 theorem arr_ext {f g : C.Arr}
     (hf : f.src = s.total) (hg : g.src = s.total)
@@ -205,16 +179,6 @@ theorem arr_ext' {f g : C.Arr}
     (k : s.p1 ⊚ f = s.p1 ⊚ g) : f = g := by
   rwₒ [← id_comp hf, ← id_comp hg, ← s.sum, add_comp, add_comp,
     comp_assoc, comp_assoc _ s.p1, h, k, comp_assoc, comp_assoc]
-
-theorem zip_ext {f g : C.Arr}
-    (hf : f.src = s.total) (hg : g.src = s.total) (ht : f.tgt = g.tgt)
-    (h : ∀ x ∈ s.left.full, ∀ y ∈ s.right.full, f (s.zip x y) = g (s.zip x y)) :
-    f = g := by
-  refine Arr.ext_mem (by wt) ?_
-  rw [hf]
-  rintro z hz
-  obtain ⟨x, hx, y, hy, rfl⟩ := s.exists_zip hz
-  exact h x hx y hy
 
 end Fork
 

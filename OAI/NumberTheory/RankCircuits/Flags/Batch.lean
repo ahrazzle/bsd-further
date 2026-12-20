@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: rich plots. -/
 module
 
@@ -192,62 +193,18 @@ variable [HFinite I] [Nonempty I] [g.Small I]
 
 @[simp] theorem Obj.mass_batch : (V.batch I).mass = V.mass := rfl
 
-def Pt.atIdx (X : (V.batch I).Pt) : I → V.Pt := Batch.Arr.val X
-
-def Obj.pack (V : A.Obj) (Y : I → V.Pt) (h : Legal Y) : (V.batch I).Pt := ⟨Y,h⟩
-
-@[legal] theorem Obj.legal_pack :
-    Legal (fun (V : A.Obj) (Y : I → V.Pt) h => V.pack Y h) :=
-  Batch.legal_mk
-
 @[legal] theorem Obj.legal_batch : Legal (fun (V : A.Obj) => V.batch I) := by
   legal_intro p v hv
   exact hv
 
 namespace Pt
 
-@[legal] theorem legal_atIdx :
-    Legal (fun (V : A.Obj) (X : (V.batch I).Pt) => X.atIdx) :=
-  Batch.legal_val
-
 section
 variable {J : NSA.Obj.{3}} {v : J → A.Obj}
 
-@[rich] theorem rich_atIdx {x : ∀ j, ((v j).batch I).Pt} (hx : Richly x) :
-    Richly (fun j => (x j).atIdx) :=
-  Batch.rich_val (x := x) hx
-
-@[rich] theorem rich_pack {y : ∀ j, I → (v j).Pt}
-    (hy : Richly (fun j k => y j k)) (h : ∀ j, Legal (y j)) :
-    Richly (fun j => (v j).pack (y j) (h j)) :=
-  ⟨hy.legal,hy.live⟩
 end
 
-@[simp] theorem atIdx_pack (Y : I → V.Pt) (h : Legal Y) :
-    (V.pack Y h).atIdx = Y := rfl
-
 variable (X Y : (V.batch I).Pt) (a : g.R) (i : I)
-
-theorem batch_ext (h : ∀ i, X.atIdx i = Y.atIdx i) : X = Y :=
-  Batch.val_inj (funext h)
-
-
-@[simp] theorem atIdx_const : ((V.batch I).const a).atIdx i = V.const a := rfl
-@[simp] theorem atIdx_zero : (0 : (V.batch I).Pt).atIdx i = 0 := rfl
-@[simp] theorem atIdx_add : (X+Y).atIdx i = X.atIdx i + Y.atIdx i := rfl
-@[simp] theorem atIdx_sup : (X ⊔ Y).atIdx i = X.atIdx i ⊔ Y.atIdx i := rfl
-@[simp] theorem atIdx_inf : (X ⊓ Y).atIdx i = X.atIdx i ⊓ Y.atIdx i := rfl
-@[simp] theorem atIdx_smul : (a • X).atIdx i = a • X.atIdx i := rfl
-@[simp] theorem atIdx_shift : (X.shift a).atIdx i = (X.atIdx i).shift a := rfl
-@[simp] theorem atIdx_clip : (X.clip a).atIdx i = (X.atIdx i).clip a := rfl
-@[simp] theorem atIdx_seg : (X.seg Y a).atIdx i = (X.atIdx i).seg (Y.atIdx i) a := rfl
-
-theorem batch_le_iff : X ≤ Y ↔ ∀ i, X.atIdx i ≤ Y.atIdx i := Iff.rfl
-
-theorem batch_box_iff : X.box a ↔ ∀ i, (X.atIdx i).box a :=
-  forall_and.symm
-
-theorem batch_pair : X.pair Y = ravg fun i => (X.atIdx i).pair (Y.atIdx i) := rfl
 
 end Pt
 

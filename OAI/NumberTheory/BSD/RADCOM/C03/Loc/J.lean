@@ -31,12 +31,6 @@ theorem gap_join_of_below (k : W.Below B C) :
     W.formGap (W.join A B) C = W.formGap A C := by
   rw [(h.join_right.comm_right k).gap_join, h.join_join_of_below k, (h.trans k.comm).gap_join]
 
-theorem gap_meet_of_below (k : W.Below C B) :
-    W.formGap (W.meet A B) C = W.formGap A C - W.formGap A B := by
-  rw [(h.meet_right.comm_left k).gap_meet, h.meet_meet_of_below k,
-    (h.trans k.comm.symm).gap_meet, h.gap_meet]
-  ring
-
 end Comm
 
 namespace Place
@@ -102,28 +96,6 @@ theorem J_gap (b : v.Bound l u A B) :
     v.weight * v.J A B X = v.weight * u * len X - W.formGap (v.panel l u A X) B :=
   x.weight_J b
 
-theorem J_meet (b : v.Bound l u A B) :
-    v.weight * v.J A B X =
-      v.weight * l * len X + (W.d (W.meet (v.panel l u A X) B) - W.d (v.shift l A)) :=
-  (x.weight_J b).trans (x.fee_meet b)
-
-theorem J_self : v.J A A X = 0 := by
-  apply mul_left_cancel₀ v.pos.ne'
-  rw [x.J_gap (v.bound_refl x.bundle), x.panel_point, shift_zero, x.bundle.formGap_self]
-  ring
-
-theorem J_shift_right (b : v.Lat A B) (t) :
-    v.J A (v.shift t B) X = v.J A B X + t * len X := by
-  obtain ⟨l,u,b⟩ := b
-  apply mul_left_cancel₀ v.pos.ne'
-  rw [x.J_gap (b.shift_right t), ← v.shift_panel,
-    v.formGap_shift t ((x.hi_panel b.le).comm_left b.hi),
-    mul_add _ (v.J ..), x.J_gap b]
-  ring
-
-theorem J_shift (t) : v.J A (v.shift t A) X = t * len X := by
-  rw [x.J_shift_right (v.lat_refl x.bundle), x.J_self, zero_add]
-
 theorem J_sub_le (y : v.Dom A Y) (b : v.Bound l u A B) :
     v.J A B X - v.J A B Y ≤ u * gap X Y - l * gap Y X := by
   apply (mul_le_mul_iff_right₀ v.pos).mp
@@ -150,53 +122,6 @@ theorem lat (b : v.Lat A B) : v.Dom B X := b.comm.dom_iff.mp x
 
 variable {s t : ℝ}
 
-/-- Change-of-lattice law for specialization:
-restrict by intersection, then pass to quotient.
-For inclusion, first use the arrow rule at equal widths from the
-same upper endpoints. For equality, compare degrees via `J`. -/
-theorem panel_change (b : v.Lat A B) (p : l ≤ u) (q : s ≤ t)
-    (lo : W.Below (v.shift l A) (v.shift s B))
-    (hi : W.Below (v.shift t B) (v.shift u A)) :
-    v.panel s t B X =
-      W.join (W.meet (v.panel l u A X) (v.shift t B)) (v.shift s B) := by
-  have y := x.lat b
-  have st := v.shift_mono q y.bundle
-  have bs : v.Bound l u A (v.shift s B) := ⟨p, x.bundle, lo, st.trans hi⟩
-  have bt : v.Bound l u A (v.shift t B) := ⟨p, x.bundle, lo.trans st, hi⟩
-  have c := (x.hi_panel p).comm_left hi
-  have d := c.meet_right.comm_left st
-  have le : W.Below (v.panel s t B X)
-      (W.join (W.meet (v.panel l u A X) (v.shift t B)) (v.shift s B)) := by
-    have e : t - (u-l) ≤ t := sub_le_self t (sub_nonneg.mpr p)
-    have k := (y.below_panel_eq_width e (sub_sub_cancel _ _).symm x hi le_rfl).meet
-      (y.hi_panel e)
-    rcases le_total s (t-(u-l)) with h | h
-    · exact ((y.panel_lower h e).trans k).trans d.join_left
-    · rw [← y.panel_join h q]
-      exact (k.trans d.join_left).join d.join_right
-  apply le.eq_of_d
-  rw [d.d_join, d.gap_meet, c.meet_meet_of_below st, y.d_panel q]
-  have e := x.J_meet bs
-  have f := x.J_meet bt
-  rw [x.J_shift_right b] at e f
-  linarith only [e, f]
-
-theorem J_cocycle (b : v.Lat A B) (c : v.Lat B C) :
-    v.J A C X = v.J A B X + v.J B C X := by
-  obtain ⟨s,t,c⟩ := c
-  obtain ⟨l,u,bs,bt⟩ := (b.shift_right s).common (b.shift_right t)
-  have ac : v.Bound l u A C :=
-    ⟨bs.le, x.bundle, bs.lo.trans c.lo, c.hi.trans bt.hi⟩
-  have e := (x.hi_panel bt.le).comm_left bt.hi
-  have d := e.meet_right.comm_left (c.lo.trans c.hi)
-  apply mul_left_cancel₀ v.pos.ne'
-  rw [x.J_gap ac, mul_add, (x.lat b).J_gap c,
-      x.panel_change b bs.le c.le bs.lo bt.hi,
-      d.gap_join_of_below c.lo, e.gap_meet_of_below c.hi]
-  have eq := x.J_gap bt
-  rw [x.J_shift_right b] at eq
-  linarith only [eq]
-
 end Dom
 end Place
 
@@ -219,12 +144,6 @@ theorem deg_lat (b : v.Lat A B) : W.deg B X = W.deg A X + v.weight * v.J A B X :
     ← W.charge.comap_mono_arr b.hi.mono_incl, ← e, charge_sat]
   ring
 
-theorem deg_bound (b : v.Bound l u A B) :
-    W.deg B X - W.deg A X =
-      v.weight * l * len X +
-        (W.d (W.meet (v.panel l u A X) B) - W.d (v.shift l A)) := by
-  rw [x.deg_lat b.lat, add_sub_cancel_left, (x.dom v).J_meet b]
-
 theorem deg_modif {h} {U} (p : 0 ≤ h) (u : U ≤ (v.red h A).full) :
     W.deg (v.modif h A U) X =
       W.deg A X - W.charge.gap (v.spec h A X) U := by
@@ -241,11 +160,6 @@ namespace Place.Lat
 variable {v : W.Place} (b : v.Lat A B)
 include b
 
-theorem J_bot : v.J A B ⊥ = 0 := by
-  have e := b.left.reg_bot.deg_lat b
-  rw [b.left.deg_bot, b.right.deg_bot, zero_add] at e
-  exact (mul_eq_zero.mp e.symm).resolve_left v.pos.ne'
-
 end Place.Lat
 
 namespace Map
@@ -255,12 +169,6 @@ theorem Places.panel_reg (p : F.Places v w) (x : W.Reg A X) {l u} (e : l ≤ u) 
     F.c.ob (v.panel l u A X) = w.panel l u (F.c.ob A) (F.g.cut X) := by
   unfold Place.panel
   rw [p.latticeOf ((x.dom v).winSpec_le e), p.winSpec_reg e x]
-
-theorem Places.J_reg (p : F.Places v w) (x : W.Reg A X) (b : v.Lat A B) :
-    w.J (F.c.ob A) (F.c.ob B) (F.g.cut X) = v.J A B X := by
-  have e := (F.reg x).deg_lat (p.lat b)
-  rw [F.deg x, F.deg (b.comm.reg_iff.mp x), p.weight, x.deg_lat b] at e
-  exact mul_left_cancel₀ v.pos.ne' (add_left_cancel e.symm)
 
 theorem SpecPlaces.J (p : F.SpecPlaces v w) (x : W.Host A X) (b : v.Lat A B) :
     w.J (F.c.ob A) (F.c.ob B) (F.g.cut X) = v.J A B X := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Defs
@@ -69,11 +70,6 @@ lemma property (X : R.cat.Ob) : P (R.table X) := (R.range _).mp ⟨X, rfl⟩
 
 lemma table_injective : Function.Injective R.table := R.bij
 
-lemma ext_ob {X Y : R.cat.Ob}
-    (hp : ∀ i, (R.pt i).ob X = (R.pt i).ob Y)
-    (he : ∀ e, (R.edge e).app X = (R.edge e).app Y) : X = Y :=
-  R.table_injective (Table.ext (funext hp) (funext he))
-
 lemma exists_ob {T} (h : P T) : ∃ X, R.table X = T := (R.range _).mpr h
 
 def liftOb (T : C.Table N) : R.cat.Ob := by
@@ -83,9 +79,6 @@ def liftOb (T : C.Table N) : R.cat.Ob := by
 lemma table_liftOb {T : C.Table N} (h : P T) : R.table (R.liftOb T) = T := by
   rw [liftOb, dite_eq_left h]
   exact (R.exists_ob h).choose_spec
-
-@[simp] lemma liftOb_table (X : R.cat.Ob) : R.liftOb (R.table X) = X :=
-  R.table_injective (R.table_liftOb (R.property X))
 
 def raw (f : R.cat.Arr) (i : N.V) : C.Arr :=
   (R.pt i).arr f
@@ -138,11 +131,6 @@ lemma arr_liftArr {X Y : R.cat.Ob} {f : N.V → C.Arr}
     (h : (R.table X).IsHom (R.table Y) f) (i) :
     (R.pt i).arr (R.liftArr X Y f) = f i :=
   congrFun (R.raw_liftArr h) i
-
-lemma liftArr_raw {X Y : R.cat.Ob} {f : R.cat.Arr} (h : f :ₒ X ⟶ Y) :
-    R.liftArr X Y (R.raw f) = f := by
-  rw [← h.src, ← h.tgt]
-  exact R.faithful (R.on_liftArr ..) (R.arr_liftArr (R.isHom_raw f))
 
 end Rack
 

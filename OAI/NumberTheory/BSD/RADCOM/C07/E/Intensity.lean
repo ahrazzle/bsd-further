@@ -109,10 +109,6 @@ lemma M_nonneg : 0 ≤ i.M P := integral_nonneg (fun x => x.1.R_pos.le)
 lemma m_mono : Monotone i.m :=
   fun _ _ h => measureReal_mono (Profile.hypo_mono h) (i.finite _)
 
-lemma M_mono : Monotone i.M :=
-  fun _ _ h => setIntegral_mono_set (i.integrableOn_R _)
-    (.of_forall (fun x => x.1.R_pos.le)) (.of_forall (Profile.hypo_mono h))
-
 lemma m_sup_add_m_inf : i.m (P ⊔ Q) + i.m (P ⊓ Q) = i.m P + i.m Q := by
   unfold m
   rw [Profile.hypo_sup, Profile.hypo_inf,
@@ -139,8 +135,6 @@ lemma δ_eq : i.δ P Q = i.m (P ⊔ Q) - i.m (P ⊓ Q) := by
 
 lemma δ_of_le {P Q : Profile G} (h : P ≤ Q) : i.δ P Q = i.m Q - i.m P := by
   rw [δ_eq, sup_eq_right.mpr h, inf_eq_left.mpr h]
-
-@[simp] lemma δ_self : i.δ P P = 0 := by simp [δ_eq]
 
 lemma integral_haar_hypo {f : Z G → ℝ} (hf : Continuous f) :
     ∫ x in P.hypo, f x.1 ∂(haar G).μ = ∫ z, f z * P z ∂kappa G := by
@@ -174,10 +168,6 @@ variable (P Q : Profile G)
 
 lemma mass_sup_add_mass_inf : (P ⊔ Q).mass + (P ⊓ Q).mass = P.mass + Q.mass := by
   simpa only [Intensity.m_haar] using (Intensity.haar G).m_sup_add_m_inf P Q
-
-lemma comass_sup_add_comass_inf :
-    (P ⊔ Q).comass + (P ⊓ Q).comass = P.comass + Q.comass := by
-  simpa only [Intensity.M_haar] using (Intensity.haar G).M_sup_add_M_inf P Q
 
 lemma dist_eq_mass_sup_sub_mass_inf : dist P Q = (P ⊔ Q).mass - (P ⊓ Q).mass := by
   rw [dist_comm, dist_eq, mass, mass,

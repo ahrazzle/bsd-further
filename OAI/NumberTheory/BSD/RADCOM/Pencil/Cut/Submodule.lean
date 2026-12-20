@@ -254,14 +254,10 @@ variable (F X Y)
 
 @[simp] lemma cell_dom : (F.cell X Y).dom = F.dom := rfl
 
-lemma cell_obj (u) : (F.cell X Y).obj u = (F.obj u).cell (X u) (Y u) := rfl
-
 lemma cls_on (u) : F.cls X Y u :ₒ (F.sub Y).obj u ⟶ (F.cell X Y).obj u :=
   ⟨Ob.src_cls .., Ob.tgt_cls ..⟩
 
 @[simp] lemma src_cls (u) : (F.cls X Y u).src = (F.sub Y).obj u := (F.cls_on X Y u).src
-
-@[simp] lemma tgt_cls (u) : (F.cls X Y u).tgt = (F.cell X Y).obj u := (F.cls_on X Y u).tgt
 
 lemma epi_cls (u) : (F.cls X Y u).Epi := Ob.epi_cls ..
 

@@ -44,6 +44,5 @@ instance : Inv (HSPD I) := ⟨fun p => ★ᵢ[I](p⁻¹)⟩
 @[internal] def plogm (p : HSPD I) : HMatrix I I ℝ := ★ᵢ[I](p.logm)
 
 variable (p q : HSPD I)
-@[simp] theorem pdist_self : pdist p p = 0 := by standardize; exact dist_self _
 
 end OAI.NumberTheory.RankCircuits.NSA

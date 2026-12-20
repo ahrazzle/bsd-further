@@ -137,27 +137,5 @@ lemma pow [NormOneClass K] [Fintype I] [DecidableEq I] {A : Matrix I I K}
     rw [pow_succ, Nat.cast_succ, add_mul, one_mul]
     exact mul ih h
 
-lemma support [Fintype J] [DecidableEq K] (h : Guard u A) (i) :
-    ((Finset.univ.filter fun j => A i j ≠ 0).card : ℝ) ≤ exp u := by
-  rw [Finset.card_filter]
-  push_cast
-  refine le_trans (Finset.sum_le_sum fun j _ => ?_) (iff.mp h i)
-  split
-  · exact weight_ne ‹_›
-  exact weight_nn _
-
-lemma viaRows [Finite J] [Finite L] {C : Matrix I L K}
-    (f : I → J ↪ L)
-    (off : ∀ i l, l ∉ Set.range (f i) → C i l = 0)
-    (each : ∀ i, ∑' j, weight (C i (f i j)) ≤ exp u) : Guard u C := by
-  cases nonempty_fintype J
-  cases nonempty_fintype L
-  refine iff.mpr fun i => ?_
-  have hj := each i
-  rw [tsum_fintype] at hj
-  refine le_of_eq_of_le (Fintype.sum_of_injective (f i) (f i).injective _ (fun l => weight (C i l)) ?_ (fun _ => rfl)).symm hj
-  intro l hl
-  rw [off i l hl, weight_zero]
-
 end Guard
 end OAI.NumberTheory.RankCircuits.Glaze

@@ -96,14 +96,4 @@ end ScalarReps
 
 open Sheet.Ob Sheet.Arr
 
-theorem Sheet.Map.UPLink.Arr.smul_rep
-    [∀ i, (C i).Linear k] [D.Linear K]
-    {F : (UP U C).Map D} {R : ScalarReps U k K}
-    {l m : F.UPLink} {f g} (h : l.Arr m f g)
-    (hc : R.Compatible F) (a : K) :
-    l.Arr m (fun i => R.rep a i • f i) (a • g) := by
-  have z := (hc.sca m a).comp h
-  rw [sca_comp a h.on.tgt] at z
-  exact z.congr (h.host.mono fun _ hi => sca_comp _ hi.tgt)
-
 end OAI.NumberTheory.BSD.RADCOM

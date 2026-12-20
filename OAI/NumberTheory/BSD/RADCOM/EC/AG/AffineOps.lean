@@ -143,16 +143,6 @@ def piIndexIso (e : I ≃ J) (F : J → Space A) :
   (Hom.pi (fun i => proj F (e i))).isoOfBijective
     (fun S => (Equiv.piCongrLeft (fun j => F j S) e).symm.bijective)
 
-lemma IsAffine.pi [Finite I] (F : I → Space A) (h : ∀ i, (F i).IsAffine) :
-    (pi F).IsAffine := by
-  induction I using Finite.induction_empty_option with
-  | of_equiv e ih =>
-    exact (ih _ (fun i => h (e i))).of_iso (piIndexIso e F).symm
-  | h_empty =>
-    exact (IsAffine.pt A).of_iso (piEmptyIso F).symm
-  | h_option ih =>
-    exact ((h none).prod (ih _ (fun i => h (some i)))).of_iso (piOptionIso F).symm
-
 end pi
 
 section closed
@@ -163,9 +153,6 @@ def closed (s : Set X.Reg) : X.Sub where
   map_mem g x h f hf := by
     exact (f.property ⟨g,x⟩).trans (show g (fun i => evalReg (x i) f) = 0 by
       rw [show (fun i => evalReg (x i) f) = 0 from funext fun i => h i f hf, map_zero])
-
-lemma closed_apply (s : Set X.Reg) {S} (x : X S) :
-    closed s x ↔ ∀ f ∈ s, evalReg x f = 0 := Iff.rfl
 
 lemma closed_span_le (s : Set X.Reg) :
     Ideal.span s ≤ RingHom.ker (closed s).ι.reg :=

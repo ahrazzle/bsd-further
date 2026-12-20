@@ -72,12 +72,6 @@ def bake (f : E.world.Fn) (r : ℚ) : LitMult E := fun D => f ^ k r D
 
 lemma bake_apply (f : E.world.Fn) (r D) : bake f r D = f ^ k r D := rfl
 
-@[simp] lemma bake_one (r) : bake (1 : E.world.Fn) r = 1 :=
-  funext fun _ => one_pow _
-
-@[simp] lemma bake_zero_exp (f : E.world.Fn) : bake f 0 = 1 :=
-  funext fun D => by rw [bake_apply, k_zero, pow_zero]; rfl
-
 lemma bake_add_exp (hr : 0 ≤ r) (hs : 0 ≤ s) (f : E.world.Fn) :
     bake f (r+s) =ᶠ[divFilter] bake f r * bake f s := by
   filter_upwards [eventually_k_add hr hs] with D h

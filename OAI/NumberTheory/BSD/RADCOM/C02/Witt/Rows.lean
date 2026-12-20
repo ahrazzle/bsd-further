@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Base
@@ -176,12 +177,6 @@ lemma exists_coords [Finite D] (h : Primary p D) :
   classical
   rw [coords, dite_eq_left h.exists_cyclic]
   exact ⟨_, rfl⟩
-
-lemma sum_coords [Finite D] (h : Primary p D) :
-    ((coords p D).map (fun r => (r.k : ℝ))).sum = weight p D := by
-  obtain ⟨c,hc⟩ := exists_coords h
-  rw [hc, Cyclic.rows, List.map_ofFn, List.sum_ofFn, c.weight_eq]
-  rfl
 
 /-- Shift the rows, including the full record. -/
 def shift (rs : Rows p D) (t : ℝ) : Rows p D :=

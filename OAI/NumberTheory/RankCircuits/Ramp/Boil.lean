@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank: sparse legality.
 
@@ -27,12 +28,6 @@ open HChannel
 theorem boil_out [HFinite A] [Nonempty A] (c : P → A → ℝˢ) :
     out (boil c) = A := by
   unfold boil; generalize opack _ = x
-  standardize; rfl
-
-theorem boil_pull [Testable P] [Testable A] {R : Obj.{0}} [HFinite A] [Nonempty A]
-    (c : P → A → ℝˢ) (l : Legal c) (x : R ⟶ᵢ P) :
-    pull (boil c) x = boil (fun p => c (x p)) := by
-  obtain ⟨f,rfl⟩ := getArray l
   standardize; rfl
 
 theorem boil_prod [Testable P] [Testable A] [Testable B]

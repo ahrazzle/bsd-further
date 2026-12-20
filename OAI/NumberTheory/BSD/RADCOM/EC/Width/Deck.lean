@@ -23,9 +23,6 @@ variable (E : Curve) {A : Type} [CommRing A] [E.Smooth A] (I : OptI A)
 @[simp] theorem deck_zero (W : HMat ι) (s : (E.powX A c).Fn) : E.deck I c W 0 s = s :=
   Line.shift_zero ..
 
-@[simp] theorem deck_zero_width (t : pt A ⟶ E.powX A c) (s : (E.powX A c).Fn) :
-    E.deck I c 0 t s = (translate t).comap s := by simp [deck]
-
 variable [CubeLaw] {c} {d : κ → Color} {W V : HMat ι} {g : Prop}
   {n : ℕ} {t u : pt A ⟶ E.powX A c}
 
@@ -79,31 +76,6 @@ theorem widthPull_deck (hn : 0 < n) (h : (W.lower n).Doubled I.isSome c)
     (E.ready_lower I hn h.standard) (E.lin_additive ..)
     (by rw [HMat.lower_pull]; exact E.ready_lin I h hb) ht s
 
-/-- Along multiplication by m, downstairs deck action of n-torsion
-and upstairs deck action of nm-torsion intertwine. -/
-theorem widthPullN_deck_mul {m : ℕ}
-    (hn : 0 < n) (hm : 0 < m) (h : (W.lower n).Standard g c)
-    (ht : (n*m) • t = 0) (s : (E.powX A c).Fn) :
-    E.widthPullN I c W m (E.deck I c W (m • t) s) =
-      E.deck I c (m^2 • W) t (E.widthPullN I c W m s) := by
-  have hp := Nat.mul_pos hn hm
-  have e : (m^2 • W).lower (n*m) = W.lower n := by
-    rw [mul_comm, HMat.lower_mul, W.lower_sq hm]
-  have hk : ((m^2 • W).lower (n*m)).Standard g c := e.symm ▸ h
-  let f := m • 𝟙 (E.powX A c)
-  have ht' : n • (t ≫ f) = 0 := by
-    simpa [f, mul_smul] using ht
-  rw [show m • t = t ≫ f by simp [f],
-      E.deck_eq I hn h ht', E.deck_eq I hp hk ht]
-  have hb :
-      (E.width I c ((m^2 • W).lower (n*m))).pull ((n*m) • 𝟙 _) =
-      ((E.width I c (W.lower n)).pull (n • 𝟙 _)).pull f := by
-    rw [e, ← Line.pull_comp, Hom.comp_nsmul, Category.comp_id, mul_smul]
-  exact (E.ready_lower I hp hk).cpull_shift (E.ready_lower I hn h)
-    (show f.Additive from .nsmul .id _)
-    (by rw [hb, sub_self]; exact .zero)
-    (by rw [hb, sub_self]; simp) s
-
 theorem deck_widthPullN (hn : 0 < n) (h : W.Standard g c)
     (ht : n • t = 0) (s : (E.powX A c).Fn) :
     E.deck I c (n^2 • W) t (E.widthPullN I c W n s) =
@@ -111,20 +83,6 @@ theorem deck_widthPullN (hn : 0 < n) (h : W.Standard g c)
   have hk : ((n^2 • W).lower n).Standard g c := by rw [W.lower_sq hn]; exact h
   rw [E.deck_eq I hn hk ht, W.lower_sq hn]
   exact Line.shift_cpull_nsmul ht s
-
-theorem widthPullN_deck (hn : 0 < n) (h : (W.lower n).Standard g c)
-    (ht : n • t = 0) (m : ℕ) (s : (E.powX A c).Fn) :
-    E.widthPullN I c W m (E.deck I c W (m • t) s) =
-      E.deck I c (m^2 • W) t (E.widthPullN I c W m s) := by
-  let f := m • 𝟙 (E.powX A c)
-  have hf : f.Additive := .nsmul .id _
-  have ht' : n • (t ≫ f) = 0 := by rw [← hf.nsmul_comp, ht, hf.zero_comp]
-  have hk : ((m^2 • W).lower n).Standard g c := by
-    rw [HMat.lower_nsmul]; exact h.nsmul _
-  rw [show m • t = t ≫ f by simp [f],
-      E.deck_eq I hn h ht', E.deck_eq I hn hk ht]
-  exact (E.ready_lower I hn hk).cpull_shift_nsmul (E.ready_lower I hn h) hf
-    (by rw [HMat.lower_nsmul]; exact E.ready_width_nsmul I h m) ht s
 
 /-- Intertwining width deck and ordinary unary theta deck
 under row substitution, for degree divisible by twice n². -/
@@ -152,61 +110,5 @@ theorem row_thetaDeck (hn : 0 < n) (ht : n • t = 0)
   exact (E.ready_lower I hn hw).cpull_shift_nsmul
     ((a.curve E).ready_theta_deg _ _) hf
     (by rw [e]; exact E.ready_row I hv (even_two_mul _)) ht s
-
-omit [CubeLaw] in
-private theorem comap_shift {X Y : Space A}
-    [Space.Group X] [Space.Group Y] [X.ProperConnected]
-    {L M : Line X} {P Q : Line Y} {f : X ⟶ Y}
-    (hf : f.Additive)
-    (h : (L - M.pull (n • 𝟙 _)).Ready 0)
-    (k : (P - Q.pull (n • 𝟙 _)).Ready 0)
-    (hl : P.pull f = L) (hm : Q.pull f = M)
-    {t : pt A ⟶ X} (ht : n • t = 0) (s : Y.Fn) :
-    f.comap (P.shift (Q.pull (n • 𝟙 _)) (t ≫ f) s) =
-      L.shift (M.pull (n • 𝟙 _)) t (f.comap s) := by
-  subst L M
-  have hr : (Q.pull f - Q.pull f).Ready 0 := by rw [sub_self]; exact .zero
-  simpa only [Line.cpull_pull] using h.cpull_shift_nsmul k hf hr ht s
-
-theorem axis_thetaDeck (hn : 0 < n) (ht : n • t = 0)
-    (i : ι) {k : ℕ} (hk : n^2 ∣ k) (s : (((c i).curve E).X A).Fn) :
-    (E.axis A c i).comap (((c i).curve E).thetaDeck k (t ≫ E.axis A c i) s) =
-      E.deck I c (k • HMat.diagId {i}) t ((E.axis A c i).comap s) := by
-  obtain ⟨m,rfl⟩ := hk
-  have hd : (HMat.diagId {i}).Standard False c := .diagId _
-  have hw : (((n^2 * m) • HMat.diagId {i}).lower n).Standard False c := by
-    rw [mul_smul, HMat.lower_sq _ hn]
-    exact hd.nsmul _
-  have hf := E.axis_additive A c i
-  have ht' : n • (t ≫ E.axis A c i) = 0 := by rw [← hf.nsmul_comp, ht, hf.zero_comp]
-  have hl (j : ℕ) : (j • ((c i).curve E).theta A).pull (E.axis A c i) =
-      E.width I c (j • HMat.diagId {i}) := by
-    rw [Line.pull_nsmul, E.width_nsmul I hd, width_diagId_singleton]; rfl
-  rw [((c i).curve E).thetaDeck_eq hn ht', E.deck_eq I hn hw ht]
-  exact comap_shift hf (E.ready_lower I hn hw) (((c i).curve E).ready_theta_deg _ _)
-    (hl _) (by rw [mul_smul, HMat.lower_sq _ hn, hl]) ht s
-
-theorem deck_congr (hn : 0 < n) (h : (W.lower n).Standard g c)
-    {s : Finset ι} (hs : W.On s) (ht : n • t = 0) (hu : n • u = 0)
-    (he : ∀ i ∈ s, t ≫ E.axis A c i = u ≫ E.axis A c i)
-    {v} (hv : v ∈ (E.width I c W).sects) :
-    E.deck I c W t v = E.deck I c W u v := by
-  let f := E.lin I c c (QMat.diagId s)
-  have hf : f.Additive := E.lin_additive ..
-  have hs' : (W.lower n).On s := hs.smul _
-  have hp (r) (hr : n • r = 0) :
-      f.comap (E.deck I c W (r ≫ f) v) = E.deck I c W r v := by
-    have hr' : n • (r ≫ f) = 0 := by rw [← hf.nsmul_comp, hr, hf.zero_comp]
-    have e : f.comap v = v := E.width_sect_diagId I c hs hv
-    have hl (V : HMat ι) (hV : V.On s) : (E.width I c V).pull f = E.width I c V := by
-      unfold f; rw [pull_width_diagId, hV.pull_diagId]
-    have hw := E.ready_lower I hn h
-    rw [E.deck_eq I hn h hr', E.deck_eq I hn h hr, comap_shift hf hw hw
-        (hl _ hs) (hl _ hs') hr, e]
-  have e : t ≫ f = u ≫ f := by
-    unfold f
-    rw [lin_diagId, ← Category.assoc, ← Category.assoc]
-    exact congrArg (· ≫ _) (axes_ext fun i : s => he i i.property)
-  rw [← hp _ ht, ← hp _ hu, e]
 
 end OAI.NumberTheory.BSD.RADCOM.Curve

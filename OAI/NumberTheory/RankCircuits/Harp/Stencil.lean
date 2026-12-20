@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Harp.Frame
@@ -24,7 +25,6 @@ namespace Stencil
 @[internal] def size (s : Stencil) : ℝˢ := isnd s
 @[internal] def mk (v : Cols) (d : ℝˢ) : Stencil := ipair v d
 
-@[simp] theorem vec_mk (v d) : vec (mk v d) = v := by standardize; rfl
 @[simp] theorem size_mk (v d) : size (mk v d) = d := by standardize; rfl
 
 /-- Resolution weight **per degree**, at row `r` and clock `t`. -/
@@ -60,8 +60,6 @@ theorem weight_apply (s : Stencil) (b i) :
     rate (axis i) E r t = price E r t i := by rw [rate,axis_size,inv_pow,← div_eq_mul_inv]; rfl
 
 @[simp] theorem mesh_size (w) : size (mesh w) = S := size_mk ..
-@[simp] theorem physical_size (x) : size (physical x) = S := mesh_size ..
-@[simp] theorem extra_size (i) : size (extra i) = S := mesh_size ..
 
 theorem mesh_vec (w b i) :
     vec (mesh w) b i = hfloor (w b i * (S * colScale i)) := by standardize; rfl

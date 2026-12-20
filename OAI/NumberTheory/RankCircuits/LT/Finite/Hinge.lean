@@ -93,13 +93,6 @@ lemma eI_mul_point {x} (hx : x ∈ v.iw) :
 @[simp] lemma CS_mul_eK (k n : ℕ) : v.CS k n * v.eK = v.CS k n := by
   rw [CS, mul_assoc, eK_mul_self]
 
-@[simp] lemma eI_mul_CI (k n : ℕ) : v.eI * v.CI k n = v.CI k n := by
-  have h : Commute v.eI v.U := v.eI_mul_U.trans v.U_mul_eI.symm
-  have hc : Commute v.eI (v.CI k n) :=
-    ((h.pow_right _).sub_right ((((v.Z_commute _).symm.pow_right _).mul_right (h.pow_right _)).smul_right
-      _)).mul_right (.refl _)
-  rw [hc.eq, CI_mul_eI]
-
 @[simp] lemma eK_mul_CS (k n : ℕ) : v.eK * v.CS k n = v.CS k n := by
   have z := (v.Z_commute v.eK).symm
   have h i := Commute.adams_right i (show Commute v.eK v.T from v.eK_mul_T.trans v.T_mul_eK.symm) z

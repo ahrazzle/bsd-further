@@ -192,22 +192,12 @@ theorem Flat.retract (h : Y.Flat)
 theorem Flat.iso (h : X.Flat) (hf : f :ₒ X ⟶ Y) (i : f.Iso) : Y.Flat :=
   h.retract (u := f.inv) (by wt) hf (by rw [i.comp_inv, hf.tgt])
 
-theorem flat_iff_of_iso (hf : f :ₒ X ⟶ Y) (i : f.Iso) : X.Flat ↔ Y.Flat :=
-  ⟨fun h => h.iso hf i, fun k => k.iso (by wt) i.inv⟩
-
-theorem Flat.mul_flip (h : (X*Y).Flat) : (Y*X).Flat :=
-  h.iso (swap_on ..) (iso_swap ..)
-
 theorem flat_of_full_bot (h : X.full = ⊥) : X.Flat := by
   refine flat_one.retract (u := X.zero 1) (v := (1 : C.Ob).zero X) (by wt) (by wt) ?_
   rw [zero_comp, src_zero]
   exact ((eq_zero_iff_im (by wt)).mpr (by rw [im_id,h])).symm
 
 @[simp, wt] theorem flat_zero : (0 : C.Ob).Flat := flat_of_full_bot full_zero
-
-@[simp] theorem flat_tag [C.Tag] (X : C.Ob) (r : ℝ) :
-    (X.tag r).Flat ↔ X.Flat :=
-  (flat_iff_of_iso (enter_on ..) (iso_enter ..)).symm
 
 end Ob
 
@@ -238,12 +228,6 @@ theorem Ob.mulPlus_nat_id (f : C.Arr) (X Y : C.Ob) :
     (epi_mulPlus ..) (mono_mulPlus ..) (mono_mulPlus g.tgt X Y)
     (mulPlus_nat_id ..) _ (by wt) (by wt) (by wt)
   rw [p.mid, mulPlus_nat_id]
-
-@[simp] theorem Ob.flat_plus :
-    (X ⊞ Y).Flat ↔ X.Flat ∧ Y.Flat := by
-  refine ⟨fun h => ⟨?_, ?_⟩, fun h => h.1.plus h.2⟩
-  · exact h.retract (by wt) (by wt) (fst_inl X Y)
-  · exact h.retract (by wt) (by wt) (snd_inr X Y)
 
 /-- Every object has an epi from a flat object. -/
 class EnoughFlat (C : Sheet) [C.Tensor] : Prop where

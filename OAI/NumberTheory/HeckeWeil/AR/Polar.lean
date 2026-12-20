@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.GeometryDefs
@@ -44,7 +45,6 @@ lemma dist_origin (x : X) : dist x 0 = size x := rfl
 lemma dist_origin_left (x : X) : dist 0 x = size x := dist_comm ..
 
 lemma size_nonneg (x : X) : 0 ≤ size x := dist_nonneg
-lemma size_pos {x : X} : 0 < size x ↔ x ≠ 0 := dist_pos
 @[simp] lemma size_zero : size (0 : X) = 0 := dist_self _
 @[simp] lemma size_eq_zero {x : X} : size x = 0 ↔ x = 0 := dist_eq_zero
 
@@ -145,10 +145,6 @@ lemma abs_pair_sub_right (x y z : X) :
   rw [pair_comm x, pair_comm x, mul_comm]
   exact abs_pair_sub_left ..
 
-lemma size_chord_le (x y : X) (t : I) :
-    size (chord x y t) ≤ (1 - (t : ℝ)) * size x + t * size y := by
-  simpa only [chord_same, dist_origin] using dist_chord_le x y 0 0 t
-
 lemma size_sq_chord_le (x y : X) (t : I) :
     size (chord x y t) ^ 2 ≤
       (1 - (t : ℝ)) * size x ^ 2 + t * size y ^ 2 -
@@ -200,17 +196,5 @@ lemma dist_halfChord_le (x y z w : X) :
 
 @[fun_prop] lemma continuous_halfChord : Continuous (fun p : X × X => halfChord p.1 p.2) :=
   continuous_chord continuous_fst continuous_snd continuous_const
-
-lemma _root_.Filter.Tendsto.halfChord {ι : Type*} {l : Filter ι}
-    {f : ι → X} {g : ι → X} {a : X} {b : X}
-    (hf : Tendsto f l (𝓝 a)) (hg : Tendsto g l (𝓝 b)) :
-    Tendsto (fun i => halfChord (f i) (g i)) l (𝓝 (halfChord a b)) :=
-  tendsto_op AR.halfChord continuous_halfChord hf hg
-
-@[fun_prop] lemma _root_.Continuous.halfChord {ι : Type*} [TopologicalSpace ι]
-    {f : ι → X} {g : ι → X}
-    (hf : Continuous f) (hg : Continuous g) :
-    Continuous (fun i => halfChord (f i) (g i)) :=
-  continuous_op AR.halfChord continuous_halfChord hf hg
 
 end OAI.NumberTheory.HeckeWeil.AR

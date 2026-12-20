@@ -79,16 +79,6 @@ theorem exists_isHom [F.Full] [F.Faithful] [F.Total] (hx : X.Valid) (hy : Y.Vali
   choose f hf e using fun i => Full.surj _ _ (F.dom_all _) (F.dom_all _) _ (h.on i)
   exact ⟨f, F.isHom_of_table hx hy hf (by simp only [e]; exact h), e⟩
 
-theorem Trans.isHomOn {F G : C.Map D} (η : F.Trans G) (hx : X.Valid)
-    (dx : ∀ i, F.Dom (X.obj i)) :
-    (F.table X).IsHom (G.table X) fun i => η.app (X.obj i) where
-  on i := η.on _
-  comm e := by rw [← hx.src, ← hx.tgt]; exact (η.natural' _ (by wt) (by wt)).symm
-
-theorem Trans.isHom {F G : C.Map D} [F.Total] (η : F.Trans G) (hx : X.Valid) :
-    (F.table X).IsHom (G.table X) fun i => η.app (X.obj i) :=
-  η.isHomOn hx (fun _ => F.dom_all _)
-
 theorem table_sub [F.Total] [F.PP] [C.Reg] [D.Reg] [F.StrictSub]
     (hx : X.Valid) (hu : X.IsCut U) :
     F.table (X.sub U) = (F.table X).sub (fun i => F.cut (U i)) := by
@@ -110,24 +100,6 @@ theorem table_quot [F.Total] [F.PP] [C.Coker] [D.Coker] [F.StrictQuot]
 section
 variable [C.Tensor] [D.Tensor] [F.Sym] [F.Total]
 
-theorem isHom_split_right (hx : X.Valid) (A : C.Ob) :
-    (F.table (X.right A)).IsHom ((F.table X).right (F.ob A))
-      fun i => F.split (X.obj i) A where
-  on i := F.splits.split_on ..
-  comm e := by
-    rw [arr_table, Table.arr_right, Table.arr_right, arr_table, ← hx.src, ← hx.tgt,
-      ← F.arr_id (F.dom_all A)]
-    exact (Sym.natural _ A.id (F.dom_all _) (by wt) (by wt) (by wt)).symm
-
-theorem isHom_split_left (hx : X.Valid) (A : C.Ob) :
-    (F.table (X.left A)).IsHom ((F.table X).left (F.ob A))
-      fun i => F.split A (X.obj i) where
-  on i := F.splits.split_on ..
-  comm e := by
-    rw [arr_table, Table.arr_left, Table.arr_left, arr_table, ← hx.src, ← hx.tgt,
-      ← F.arr_id (F.dom_all A)]
-    exact (Sym.natural A.id _ (F.dom_all _) (by wt) (by wt) (by wt)).symm
-
 variable [F.StrictMul]
 
 private theorem ob_prod (A B : C.Ob) : F.ob (A * B) = F.ob A * F.ob B :=
@@ -146,12 +118,6 @@ theorem table_right (X : C.Table N) (A : C.Ob) :
   apply Table.ext_obj
   · intro; exact ob_prod ..
   · intro; rwₒ [arr_table, Table.arr_right, Table.arr_right, arr_prod, arr_table, F.arr_id]
-
-theorem table_left (X : C.Table N) (A : C.Ob) :
-    F.table (X.left A) = (F.table X).left (F.ob A) := by
-  apply Table.ext_obj
-  · intro; exact ob_prod ..
-  · intro; rwₒ [arr_table, Table.arr_left, Table.arr_left, arr_prod, arr_table, F.arr_id]
 
 end
 end Map

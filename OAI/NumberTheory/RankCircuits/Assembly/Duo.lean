@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -111,31 +112,12 @@ theorem prod_const (a ma) :
 @[simp] theorem left_shift (a ma) :
     (Z.shift a ma).left = Z.left.shift a ma := (leftMap V W).map_shift ..
 
-@[simp] theorem left_const (a ma) :
-    ((V ×ₕ W).const a ma).left = V.const a ma := (leftMap V W).map_const ..
-
 @[simp] theorem left_zero : (0 : (V ×ₕ W).Flag).left = 0 := (leftMap V W).map_zero
-
-@[simp] theorem left_scale (a ma) :
-    (Z.scale a ma).left = Z.left.scale a ma := (leftMap V W).map_scale ..
-
-
-@[simp] theorem right_shift (a ma) :
-    (Z.shift a ma).right = Z.right.shift a ma := (rightMap V W).map_shift ..
-
-@[simp] theorem right_const (a ma) :
-    ((V ×ₕ W).const a ma).right = W.const a ma := (rightMap V W).map_const ..
 
 @[simp] theorem right_zero : (0 : (V ×ₕ W).Flag).right = 0 := (rightMap V W).map_zero
 
-@[simp] theorem right_scale (a ma) :
-    (Z.scale a ma).right = Z.right.scale a ma := (rightMap V W).map_scale ..
-
 section
 variable {X X' Y Y' Z Z'} {s : Grain G} {a b : ℝˢ}
-
-theorem prod_mono (hx : X ≤ X') (hy : Y ≤ Y') : X.prod Y ≤ X'.prod Y' :=
-  fun t => Duo.mono (hx t) (hy t)
 
 theorem On.prod (hx : X.On s) (hy : Y.On s) : (X.prod Y).On s := hx.zip hy
 

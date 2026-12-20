@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Leaf.Entropy
@@ -26,9 +27,6 @@ variable [f : HFinite P] [n : Nonempty P]
   standardize with f n
   refine ⟨H_nonneg _,le_trans (b:=H (@id P)) ?_ (H_le_log_card _)⟩
   exact Factors.H_le (fun _ _ => congrArg X)
-
-theorem hH_le_info (X : P ⟶ᵢ B) [u : HFinite B] : hH X ≤ Ramp.info B := by
-  standardize with f n u; exact H_le_log_card _
 
 end
 
@@ -78,9 +76,6 @@ theorem hFactors.trans {X : P ⟶ᵢ B} {Y : P ⟶ᵢ C} {Z : P ⟶ᵢ I}
 theorem hSame_iff (X : P ⟶ᵢ B) (Y : P ⟶ᵢ C) :
     hSame X Y ↔ hFactors X Y ∧ hFactors Y X := by standardize; rfl
 
-@[refl] theorem hSame.refl (X : P ⟶ᵢ B) : hSame X X :=
-  (hSame_iff ..).mpr ⟨.refl _,.refl _⟩
-
 @[symm] theorem hSame.symm {X : P ⟶ᵢ B} {Y : P ⟶ᵢ C} (h : hSame X Y) : hSame Y X :=
   (hSame_iff ..).mpr ((hSame_iff ..).mp h).symm
 
@@ -94,10 +89,6 @@ variable [f : HFinite P] [n : Nonempty P]
 theorem hIndep.of {D : Obj.{0}} {X : P ⟶ᵢ B} {Y : P ⟶ᵢ C} (h : hIndep X Y)
     {U : P ⟶ᵢ I} {W : P ⟶ᵢ D} (u : hFactors U X) (w : hFactors W Y) :
     hIndep U W := by standardize with f n h u w; exact h.of u w
-
-theorem hIndep.of_uniform [g : HFinite B] [u : HFinite C] [r : Nonempty B] [s : Nonempty C]
-    {X : P ⟶ᵢ B} {Y : P ⟶ᵢ C} (h : hUniform (joint X Y)) : hIndep X Y := by
-  standardize with f n g u r s h; exact Indep.of_uniform h
 
 theorem hUniform.H_eq [g : HFinite B] [r : Nonempty B] {X : P ⟶ᵢ B}
     (h : hUniform X) : hH X = Ramp.info B := by

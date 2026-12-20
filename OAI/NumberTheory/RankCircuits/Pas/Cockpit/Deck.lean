@@ -95,10 +95,6 @@ def depth (e : ℕˢ) : X.End := K.spin (z.main.vertical p (z.main.powMat p e))
 
 @[legal] theorem legal_depth : Legal (@depth z) := by unfold depth; legal
 
-lemma depth_zero : K.depth 0 = 1 := by
-  unfold depth
-  push_cast; rw [z.main.powMat_zero,z.main.vertical_one,K.spin_one]
-
 lemma depth_add (e e' : ℕˢ) : K.depth (e+e') = K.depth e * K.depth e' := by
   unfold depth
   push_cast; rw [z.main.powMat_add,z.main.vertical_mul,K.spin_mul (.depth _) (.depth _)]
@@ -269,11 +265,6 @@ lemma Closed.sup {U V : X.Sub} (hu : K.Closed U) (hv : K.Closed V) :
   intro A ha
   rw [Hom.image_sup]
   exact sup_le_sup (hu ha) (hv ha)
-
-lemma Closed.inf {U V : X.Sub} (hu : K.Closed U) (hv : K.Closed V) :
-    K.Closed (U ⊓ V) :=
-  fun _ ha => le_inf ((Hom.image_mono _ inf_le_left).trans (hu ha))
-    ((Hom.image_mono _ inf_le_right).trans (hv ha))
 
 end Deck
 end OAI.NumberTheory.RankCircuits.Pas

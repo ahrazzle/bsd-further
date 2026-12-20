@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Bid
@@ -75,21 +76,11 @@ lemma add (h : τ.Knows A C) (k : τ.Knows B C) : τ.Knows (A+B) C :=
   mk' (fun l b => (h.based l b).add (k.based l b))
     (fun d => by simpa using (h.may d).add (k.may d))
 
-lemma bind (h : τ.Knows A B) (k : τ.Knows C (B+A)) : τ.Knows C B :=
-  k.trans (refl.add h)
-
 lemma zero : τ.Knows 0 A := le Test.nonneg
 
 lemma sum {ι : Type*} {s : Finset ι} {A : ι → Exact E.Ω}
     (h : ∀ i ∈ s, τ.Knows (A i) B) : τ.Knows (∑ i ∈ s, A i) B :=
   Finset.sum_induction _ (fun x => τ.Knows x B) (fun _ _ => add) zero h
-
-lemma add_iff : τ.Knows (A+B) C ↔ τ.Knows A C ∧ τ.Knows B C :=
-  ⟨fun h => ⟨h.down Test.fst_le,h.down Test.snd_le⟩, fun h => h.1.add h.2⟩
-
-lemma sum_iff {ι : Type*} {s : Finset ι} {A : ι → Exact E.Ω} :
-    τ.Knows (∑ i ∈ s, A i) B ↔ ∀ i ∈ s, τ.Knows (A i) B :=
-  ⟨fun h _ m => h.down (Test.le_sum m), sum⟩
 
 lemma congr {A' B'} (l : A.stamp 0 = A'.stamp 0) (r : B.stamp 0 = B'.stamp 0) :
     τ.Knows A B ↔ τ.Knows A' B' :=
@@ -99,21 +90,6 @@ lemma congr {A' B'} (l : A.stamp 0 = A'.stamp 0) (r : B.stamp 0 = B'.stamp 0) :
 @[simp] lemma stamp_l {d} : τ.Knows (A.stamp d) B ↔ τ.Knows A B :=
   congr (by simp) rfl
 @[simp] lemma stamp_r {d} : τ.Knows A (B.stamp d) ↔ τ.Knows A B :=
-  congr rfl (by simp)
-
-@[simp] lemma shift_l {d} : τ.Knows (A.shift d) B ↔ τ.Knows A B :=
-  congr (by simp) rfl
-@[simp] lemma shift_r {d} : τ.Knows A (B.shift d) ↔ τ.Knows A B :=
-  congr rfl (by simp)
-
-@[simp] lemma dil_l {d} : τ.Knows (A.dil d) B ↔ τ.Knows A B :=
-  congr (by simp) rfl
-@[simp] lemma dil_r {d} : τ.Knows A (B.dil d) ↔ τ.Knows A B :=
-  congr rfl (by simp)
-
-@[simp] lemma retime_l {d} : τ.Knows (A.retime d) B ↔ τ.Knows A B :=
-  congr (by simp) rfl
-@[simp] lemma retime_r {d} : τ.Knows A (B.retime d) ↔ τ.Knows A B :=
   congr rfl (by simp)
 
 lemma on_trace (h : τ.Knows A B) : Based τ.roots B → Based τ.roots A :=
@@ -232,20 +208,6 @@ lemma equivalent (V : τ.Valid v X)
     (l : Y.stamp 0 ≤ X.stamp 0) (r : X.stamp 0 ≤ Y.stamp 0) : τ.Valid v Y :=
   V.transfer (.blind (by simpa using Test.solid_mono l)) (.blind (by simpa using Test.solid_mono r))
     (.le l) (.le r)
-
-/-- May append data known from part of hot test. -/
-lemma add (V : τ.Valid v X)
-    (h : τ.Knows Y.solid A)
-    (l : widen (A.stamp 0) ≤ X.stamp 0) :
-    τ.Valid v (X + Y) := by
-  have k : τ.Knows A X.solid := .blind (by simpa using Test.solid_mono l)
-  apply V.transfer
-  · rw [Test.add_solid]; exact .add .refl (h.trans k)
-  · rw [Test.add_solid]; exact .le Test.fst_le
-  · rw [Test.add_stamp]
-    exact (((h.may _).discount _).down
-      (by simpa using Test.le_solid (Y.stamp 0))).append l
-  · rw [Test.add_stamp]; exact .le Test.fst_le
 
 lemma stitch (V : τ.Valid v X)
     (W : τ.Valid v Y) (U : τ.Valid none A) (s : Y.Stitch A X) :

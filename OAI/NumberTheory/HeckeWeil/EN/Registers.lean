@@ -154,11 +154,6 @@ variable {A B C D : Reg s}
 
 namespace Gate
 
-lemma rate_eq (g : Gate A B) : A.rate = B.rate := by
-  unfold Reg.rate
-  congr 1
-  exact funext fun i => by unfold Scale.cost; rw [Nat.card_congr (g i)]
-
 /-- Identity wiring. -/
 def refl (A : Reg s) : Gate A A := fun _ => Equiv.refl _
 

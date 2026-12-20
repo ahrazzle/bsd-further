@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Trans
 
@@ -51,11 +52,6 @@ theorem cmp_natural (h : l.src = m.src) (_h' : l'.src = m'.src)
     comp_assoc (η.cmp l' m'), Link.arr_iso, ← comp_assoc (η.cmp l' m'),
     cmp_iso, comp_assoc]
 
-theorem cmp_link {X} (d : F.Dom X) : η.cmp (F.link X) (G.link X) = η.app X := by
-  have := η.dom d
-  apply cmp_eq _ (by wt)
-  rwₒ [iso_link, comp_id, iso_link, id_comp, src_link]
-
 theorem cmp_plus (h : l.src = m.src) (h' : l'.src = m'.src) :
     η.cmp (l ⊞ l') (m ⊞ m') = η.cmp l m ⊞ η.cmp l' m' := by
   have e : (l ⊞ l').src = (m ⊞ m').src := by wt
@@ -66,14 +62,6 @@ theorem cmp_plus (h : l.src = m.src) (h' : l'.src = m'.src) :
       Link.arr_snd_of]
 
 end
-
-theorem refl_cmp (l l' : F.Link) : (refl F).cmp l l' = l.cmp l' := by
-  rwₒ [cmp, refl_app, id_comp, Link.cmp]
-
-theorem comp_cmp (θ : G.Trans H) (η : F.Trans G) (h : l.src = m.src) (n : H.Link) :
-    (θ.comp η).cmp l n = θ.cmp m n ⊚ η.cmp l m := by
-  apply cmp_eq _ (by wt)
-  rw [comp_assoc, cmp_iso, ← comp_assoc, cmp_iso, comp_app, h, comp_assoc]
 
 section
 variable [C.Tensor] [D.Tensor] [F.Sym] [G.Sym]
@@ -92,11 +80,6 @@ end
 
 section
 variable [F.PP] [G.PP]
-
-theorem Pres.cmp_cut (p : η.Pres) (h : l.src = m.src) (U : C.Cut) :
-    (η.cmp l m).map (l.cut U) ≤ m.cut U := by
-  rw [Link.cut, Link.cut, ← map_comp, cmp_iso, map_comp, ← h]
-  exact m.iso.map_mono (p _ l.dom _ inf_le_right)
 
 theorem Respects.cmp_cut (p : η.Respects) (h : l.src = m.src) (U : C.Cut) :
     (η.cmp l m).map (l.cut U) = m.cut U := by
@@ -224,9 +207,6 @@ theorem quot [C.Coker] [D.Coker] (k : η.Respects) (d : F.Dom (l.src.quot U)) :
   rwₒ [cmp_quot, p.cmp, ← p.cut k, quotMap_id, Link.tgt_quot]
 end
 
-theorem comp (q : θ.Rel m n) (p : η.Rel l m) : (θ.comp η).Rel l n :=
-  ⟨p.src.trans q.src, by rw [p.iso, q.iso, comp_app, comp_assoc, p.src]⟩
-
 theorem zero (η : F.Trans G) : η.Rel 0 0 :=
   ⟨by wt, by rwₒ [Link.iso_zero, Link.iso_zero, zero_comp, src_app, Link.src_zero]⟩
 
@@ -275,9 +255,6 @@ end
 
 theorem IsIso.rel_send (k : η.IsIso) (l : F.Link) : η.Rel l (η.send l) :=
   Trans.rel_send (k _ l.dom)
-
-theorem Rel.send (p : η.Rel l m) : η.send l = m :=
-  (rel_send p.iso_app).right p
 
 theorem Rel.pull (p : η.Rel l m) : η.pull m = l :=
   (rel_pull (p.src ▸ l.dom) (p.src ▸ p.iso_app)).left p

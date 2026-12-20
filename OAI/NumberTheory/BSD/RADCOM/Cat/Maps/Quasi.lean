@@ -55,18 +55,6 @@ private theorem rawIso : F.rawSource.IsIso :=
 theorem isIso_quasiSource : F.quasiSource.IsIso :=
   F.rawIso.lift _
 
-/-- Triangle. -/
-theorem arr_quasiSource {X} (d : F.Dom X) :
-    F.arr (F.quasiSource.app X) = F.quasiTarget.app (F.ob X) :=
-  F.rawSource.arr_lift _ (by wt)
-
-/-- Triangle. -/
-theorem arr_quasiTarget (Y) :
-    F.quasi.arr (F.quasiTarget.app Y) = F.quasiSource.app (F.quasi.ob Y) := by
-  rwₒ [← F.arr_inj, arr_quasiSource]
-  apply (F.isIso_quasiTarget Y (by wt)).mono.cancel (by wt) (by wt)
-  exact (F.quasiTarget.natural_on (F.quasiTarget.on Y) (by wt) (by wt)).symm
-
 section
 variable [F.PP] [F.Embeds]
 

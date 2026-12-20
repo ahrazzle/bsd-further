@@ -25,12 +25,8 @@ def zv (x : n → ℤ) : n → ℝ := fun i => (x i : ℝ)
 
 @[simp] theorem zv_add (x y : n → ℤ) : zv (x+y) = zv x + zv y := by ext; simp
 @[simp] theorem zv_sub (x y : n → ℤ) : zv (x-y) = zv x - zv y := by ext; simp
-@[simp] theorem zv_neg (x : n → ℤ) : zv (-x) = -zv x := by ext; simp
 
 @[simp] theorem zv_zsmul (a : ℤ) (x : n → ℤ) :
-    zv (a • x) = (a : ℝ) • zv x := by ext; simp
-
-@[simp] theorem zv_nsmul (a : ℕ) (x : n → ℤ) :
     zv (a • x) = (a : ℝ) • zv x := by ext; simp
 
 theorem zv_injective : Function.Injective (zv (n := n)) :=

@@ -30,18 +30,6 @@ theorem ren_diagId [DecidableEq κ] (hf : Set.InjOn f s) :
     (diagId s).ren f = diagId (s.image f) :=
   ext (QMat.ren_diagId hf)
 
-theorem ren_one [Finite ι] [Finite κ] (hf : Function.Bijective f) :
-    (1 : HMat ι).ren f = 1 :=
-  ext (QMat.ren_one hf)
-
-theorem On.tr_ren (h : A.On s) (hf : Set.InjOn f s) :
-    (A.ren f).tr = A.tr :=
-  QMat.On.tr_ren h hf
-
-theorem tr_ren (A : HMat ι) (hf : Function.Injective f) :
-    (A.ren f).tr = A.tr :=
-  QMat.tr_ren _ hf
-
 theorem On.ren_apply (h : A.On s) (hf : Set.InjOn f s) {i j}
     (hi : i ∈ s) (hj : j ∈ s) :
     A.ren f (f i) (f j) = A i j :=
@@ -55,59 +43,10 @@ theorem ren_equiv_apply (A : HMat ι) (f : ι ≃ κ) (i j) :
     A.ren f i j = A (f.symm i) (f.symm j) :=
   QMat.ren_equiv_apply _ _ _ i j
 
-theorem ren_injective (hf : Function.Injective f) :
-    Function.Injective (fun A : HMat ι => A.ren f) :=
-  fun _ _ h => ext (QMat.ren_injective hf hf (congrArg mat h))
-
-theorem On.push_ren (h : A.On s) (hf : Set.InjOn f s) :
-    (A.ren f).push (QMat.selectOn s f) = A :=
-  ext (QMat.selectOn_mul_ren_mul_adj_selectOn h.1 h.2 hf hf)
-
-theorem ren_mono (f : ι → κ) : Monotone (fun A : HMat ι => A.ren f) := by
-  intro A B h
-  obtain ⟨s, ha, hb⟩ := (A.eventually_on.and B.eventually_on).exists
-  change A.ren f ≤ B.ren f
-  rw [ha.ren_eq, hb.ren_eq]
-  exact pull_mono _ h
-
-theorem ren_nonneg (h : 0 ≤ A) (f : ι → κ) :
-    0 ≤ A.ren f :=
-  (ren_zero f).ge.trans (ren_mono f h)
-
-theorem On.ren_le_ren (ha : A.On s) (hb : B.On s) (hf : Set.InjOn f s) :
-    A.ren f ≤ B.ren f ↔ A ≤ B := by
-  refine ⟨fun h => ?_, fun h => ren_mono f h⟩
-  rw [← ha.push_ren hf, ← hb.push_ren hf]
-  exact push_mono _ h
-
-theorem ren_le_ren (hf : Function.Injective f) :
-    A.ren f ≤ B.ren f ↔ A ≤ B := by
-  obtain ⟨s, ha, hb⟩ := (A.eventually_on.and B.eventually_on).exists
-  exact ha.ren_le_ren hb hf.injOn
-
-theorem On.ren_nonneg_iff (h : A.On s) (hf : Set.InjOn f s) :
-    0 ≤ A.ren f ↔ 0 ≤ A := by
-  simpa only [ren_zero] using (on_zero s).ren_le_ren h hf
-
-theorem ren_nonneg_iff (hf : Function.Injective f) :
-    0 ≤ A.ren f ↔ 0 ≤ A := by
-  obtain ⟨s, ha⟩ := A.exists_on
-  exact ha.ren_nonneg_iff hf.injOn
-
-theorem On.pull_ren (ha : A.On s) {M : QMat ι γ} (hM : M.Rows s)
-    (hf : Set.InjOn f s) :
-    (A.ren f).pull (M.renL f) = A.pull M := by
-  rw [ha.ren_eq, ← pull_mul, hM.selectOn_mul_renL hf]
-
 theorem On.quad_ren (ha : A.On s) {x : QCol ι} (hx : x.Rows s)
     (hf : Set.InjOn f s) :
     (A.ren f).quad (x.renL f) = A.quad x := by
   rw [ha.ren_eq, pull_quad, hx.selectOn_mul_renL hf]
-
-theorem pull_ren (A : HMat ι) (M : QMat ι γ) (hf : Function.Injective f) :
-    (A.ren f).pull (M.renL f) = A.pull M := by
-  obtain ⟨s, ha, hM⟩ := (A.eventually_on.and M.eventually_rows).exists
-  exact ha.pull_ren hM hf.injOn
 
 theorem quad_ren (A : HMat ι) (x : QCol ι) (hf : Function.Injective f) :
     (A.ren f).quad (x.renL f) = A.quad x := by
@@ -170,15 +109,6 @@ theorem On.posDefOn_ren (ha : A.On s) (hf : Set.InjOn f s) :
     (A.ren f).PosDefOn (s.image f) ↔ A.PosDefOn s :=
   ha.posDefOn_ren_of_subset hf (Finset.Subset.refl _)
 
-theorem posDefOn_ren (hf : Function.Injective f) :
-    (A.ren f).PosDefOn (s.image f) ↔ A.PosDefOn s :=
-  posDefOn_iff_of_bijOn (bijOn_finsetImage hf.injOn) fun _ _ _ _ =>
-    ren_apply _ hf _ _
-
-theorem PosDefOn.ren (h : A.PosDefOn s) (hf : Function.Injective f) :
-    (A.ren f).PosDefOn (s.image f) :=
-  (posDefOn_ren hf).mpr h
-
 end Restr
 
 theorem On.ren_restr_subtype (ha : A.On s) :
@@ -215,9 +145,5 @@ def renEquiv (f : ι ≃ κ) : HMat ι ≃ₗᵢ[ℝ] HMat κ where
 
 @[simp] theorem renEquiv_apply (f : ι ≃ κ) (A) :
     renEquiv f A = A.ren f := rfl
-
-@[simp] theorem symm_renEquiv (f : ι ≃ κ) :
-    (renEquiv f).symm = renEquiv f.symm :=
-  LinearIsometryEquiv.ext fun _ => rfl
 
 end OAI.NumberTheory.BSD.RADCOM.HMat

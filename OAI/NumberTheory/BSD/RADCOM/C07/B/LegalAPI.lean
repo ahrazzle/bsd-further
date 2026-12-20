@@ -102,10 +102,6 @@ lemma tail_mono (h : e.vars ⊆ f.vars) : f.tail s B p ⊆ e.tail s B p :=
     (coneConst u t l).Legal B p A ↔ (Test.const u t l).Legal B p A :=
   legal_cone
 
-@[simp] lemma legal_sup :
-    Legal (.sup e f) B p A ↔ e.Legal B p A ∧ f.Legal B p A := by
-  simp [Legal, or_imp, forall_and]
-
 @[simp] lemma legal_inf :
     Legal (.inf e f) B p A ↔ e.Legal B p A ∧ f.Legal B p A := by
   simp [Legal, or_imp, forall_and]
@@ -113,19 +109,9 @@ lemma tail_mono (h : e.vars ⊆ f.vars) : f.tail s B p ⊆ e.tail s B p :=
 @[simp] lemma legal_top : Legal .top B p A := by simp [Legal]
 @[simp] lemma legal_bot : Legal .bot B p A := by simp [Legal]
 
-lemma legal_const {u : Finset ℕ} {t l : ℝ} (h1 : ∀ i ∈ u, 0 < A.diagonal i)
-    (h2 : ∀ i ∈ u, 0 < A.diagonal (p.j i))
-    (h : ∀ i ∈ u, t < cap (A.diagonal i) (A.diagonal (p.j i)) B.lo) :
-    (coneConst u t l).Legal B p A :=
-  legal_cone.mpr fun i hi _ hx =>
-    (h i hi).trans_le (cap_mono (h1 i hi) (h2 i hi) le_rfl le_rfl hx.1)
-
 lemma tail_inf_left : tail (.inf e f) s B p ⊆ e.tail s B p :=
   tail_mono Set.subset_union_left
 
 end Event
-
-lemma Rect.Legal.mem_tail {r : Rect Λ} (h : r.Legal A) (ha : A.DP s) : A ∈ r.tail s :=
-  ha.mem_dpHull h
 
 end OAI.NumberTheory.BSD.RADCOM.Cones

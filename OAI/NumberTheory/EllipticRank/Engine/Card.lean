@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Engine.Entail
 
@@ -71,8 +72,6 @@ def full (r : Sensor a) : Guard s :=
 
 @[legal] theorem legal_lock : Legal (@lock _ _ B) := by unfold lock; legal
 @[legal] theorem legal_full : Legal (@full _ _ B) := by unfold full; legal
-
-@[simp] theorem lock_zero (r) : E.lock r 0 = E.full r := by simp [lock,full]
 
 theorem plug_lock (f r y) : plug f ▷ E.lock r y = (E.into f).lock r (plug f ⋆ₑ y) := by
   simp [lock,into]

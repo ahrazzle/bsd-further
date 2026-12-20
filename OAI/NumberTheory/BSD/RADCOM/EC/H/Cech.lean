@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Cx
 public import Mathlib.Data.Fin.Tuple.Basic
@@ -183,10 +184,6 @@ def cx : Cx R where
   d n := F.δ (n+1)
   dd x := F.δ_sq x
 
-lemma δ_zero (c : F.Term 0) (w : Word ι 1) :
-    F.δ _ c w = F.res (range_tail w) (c (Fin.tail w)) := by
-  rw [δ_val,alt,F.atWord_val _ (range_tail w)]
-
 abbrev fst (w : Word ι 2) : Word ι 1 := cons (w 0) (Fin.tail (Fin.tail w))
 
 lemma range_fst (w : Word ι 2) : range (fst w) ⊆ range w := by
@@ -281,21 +278,6 @@ end Map
 
 abbrev Hom (F : Coeff.{u} R ι) (G : Coeff.{u} R κ) (g : κ → ι) :=
   F.Map G (RingHom.id R) g
-
-lemma ses {A B C : Coeff.{u} R ι} (i : A.Hom B id) (p : B.Hom C id)
-    (h : ∀ n (w : Word ι (n+1)), Injective (i.val w) ∧ Function.Exact (i.val w) (p.val w) ∧
-        Surjective (p.val w)) :
-    Cx.SES i.cx p.cx where
-  inj n := i.term_injective surjective_id (fun w ↦ (h n w).1)
-  surj n := p.term_surjective injective_id (fun w ↦ (h n w).2.2)
-  ex n b := by
-    constructor
-    · intro hb
-      have hb' (w : Word ι (n+1)) : p.val w (b w) = 0 := congrFun hb w
-      choose a ha using fun w ↦ ((h n w).2.1 (b w)).mp (hb' w)
-      exact ⟨a,funext ha⟩
-    · rintro ⟨a,rfl⟩
-      exact funext fun w ↦ ((h n w).2.1 _).mpr ⟨a w,rfl⟩
 
 lemma mv {A C : Coeff.{u} R ι} {B D : Coeff.{u} R κ} {e : κ → ι}
     (f : A.Hom B e) (g : A.Hom C id) (h : B.Hom D id) (k : C.Hom D e) (he : Injective e)

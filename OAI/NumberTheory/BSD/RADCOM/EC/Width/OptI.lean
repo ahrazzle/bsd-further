@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Ring.Commute
 public import Mathlib.Algebra.Ring.Hom.Defs
@@ -48,8 +49,6 @@ theorem pow_four : i.val ^ 4 = 1 :=
 
 theorem mul_neg_eq : i.val * (-i.val) = 1 := by rw [mul_neg, i.mul_self, neg_neg]
 
-theorem isUnit : IsUnit i.val := IsUnit.of_mul_eq_one _ i.mul_neg_eq
-
 theorem eq_or_eq_neg [NoZeroDivisors A] (j : RootI A) : i = j ∨ i = -j := by
   rw [RootI.ext_iff, RootI.ext_iff (y := -j), val_neg, ← sq_eq_sq_iff_eq_or_eq_neg, i.sq, j.sq]
 
@@ -63,12 +62,6 @@ def map (f : A →+* B) : RootI B :=
 
 @[simp] theorem map_id : i.map (RingHom.id A) = i := rfl
 
-theorem map_map (f : A →+* B) (g : B →+* C) : (i.map f).map g = i.map (g.comp f) := rfl
-
-theorem map_injective {f : A →+* B} (hf : Function.Injective f) :
-    Function.Injective (fun i : RootI A => i.map f) :=
-  fun _ _ h => RootI.ext (hf (congrArg val h))
-
 end RootI
 
 namespace OptI
@@ -78,10 +71,6 @@ namespace OptI
 @[reducible] def some (i : RootI A) : OptI A := ⟨True, fun _ => i⟩
 
 instance : Inhabited (OptI A) := ⟨none⟩
-
-@[simp] theorem isSome_none : ¬(none : OptI A).isSome := id
-
-@[simp] theorem isSome_some (i : RootI A) : (some i).isSome := trivial
 
 @[simp] theorem get_some (i : RootI A) (h : (some i).isSome) : (some i).get h = i := rfl
 
@@ -104,13 +93,6 @@ theorem eq_some_get (h : I.isSome) : I = some (I.get h) :=
 theorem eq_none (h : ¬ I.isSome) : I = none :=
   ext (iff_of_false h id) fun _ hj => False.elim hj
 
-@[simp] theorem some_inj {i j : RootI A} : some i = some j ↔ i = j :=
-  ⟨fun h => by simpa only [some, OptI.mk.injEq, heq_eq_eq, true_and, funext_iff, forall_true_left] using h,
-   congrArg some⟩
-
-@[simp] theorem some_ne_none (i : RootI A) : some i ≠ none :=
-  fun h => isSome_none (A := A) (h ▸ isSome_some i)
-
 @[elab_as_elim, cases_eliminator]
 noncomputable def cases {motive : OptI A → Sort*} (none : motive none) (some : ∀ i, motive (some i))
     (I : OptI A) : motive I := by
@@ -128,8 +110,6 @@ variable (I)
 
 @[simp] theorem neg_some (i : RootI A) : -(some i) = some (-i) := rfl
 
-@[simp] theorem neg_none : -(none : OptI A) = none := eq_none (isSome_none (A := A))
-
 instance : InvolutiveNeg (OptI A) where
   neg_neg _ := ext Iff.rfl (fun _ _ => neg_neg _)
 
@@ -140,26 +120,9 @@ instance : InvolutiveNeg (OptI A) where
 @[simp] theorem map_get (f : A →+* B) (h : I.isSome) :
     (I.map f).get h = (I.get h).map f := rfl
 
-@[simp] theorem none_map (f : A →+* B) : (none : OptI A).map f = none :=
-  eq_none (isSome_none (A := A))
-
 @[simp] theorem some_map (f : A →+* B) (i : RootI A) : (some i).map f = some (i.map f) := rfl
 
-@[simp] theorem neg_map (f : A →+* B) : (-I).map f = -(I.map f) :=
-  ext Iff.rfl (fun _ _ => RootI.neg_map _ _)
-
 @[simp] theorem map_id : I.map (RingHom.id A) = I := rfl
-
-theorem map_map (f : A →+* B) (g : B →+* C) : (I.map f).map g = I.map (g.comp f) := rfl
-
-theorem map_injective {f : A →+* B} (hf : Function.Injective f) :
-    Function.Injective (fun I : OptI A => I.map f) := by
-  intro I J h
-  cases I <;> cases J
-  · rfl
-  · simp at h
-  · simp at h
-  · exact some_inj.mpr (RootI.map_injective hf (some_inj.mp h))
 
 end OptI
 end OAI.NumberTheory.BSD.RADCOM

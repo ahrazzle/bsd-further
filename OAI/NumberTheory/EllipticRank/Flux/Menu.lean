@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Flux.Rated
 
@@ -100,7 +101,6 @@ theorem safe_iff (U) : a.Safe U ↔ payScale.Mod (d.B a U).val := by
 theorem testCost_nonneg (U) : 0 ≤ d.testCost a U :=
   Scale.sum_nonneg (by legal) (fun i => charge_nonneg _)
 
-@[simp] theorem B_bot : d.B a ⊥ = 0 := d.score_B.bot _
 @[simp] theorem D_bot : d.D a ⊥ = 0 := d.score_D.bot _
 @[simp] theorem B_top : d.B a ⊤ = 0 := by simp [B]
 

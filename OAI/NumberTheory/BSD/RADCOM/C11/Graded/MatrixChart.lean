@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Relax
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.ColOver
@@ -108,11 +109,6 @@ theorem vRelax_lat (ha : L A a m) :
     Deg.VRelax U (h.ends ha).rankCone.Rep (fun i => (d i).lat (a i)) (c.lat A) :=
   (h.ends ha).vRelax_rankCone (h.relax ha)
 
-theorem eiLimit (ha : L A a m) {e E}
-    (hn : Deg.EINet U (fun i => (d i).lat (a i)) e E) :
-    Deg.EILimit (h.ends ha).rankCone (fun i => (d i).lat (a i)) (c.lat A) e E :=
-  ⟨hn, h.vRelax_lat ha⟩
-
 end FormLimit
 
 section cols
@@ -134,13 +130,6 @@ section cols
 variable {V : Type*} [TopologicalSpace V] [PartialOrder V]
 variable [D.Length] [D.Complete] [F.LengthPreserving]
 variable {x : ∀ i, (C i).Ob} {X : D.Ob} {l : F.UPLink}
-
-omit [∀ i, (C i).Complete] in
-theorem UltraLink.vRelax_lat {d : ∀ i, Chart (x i).columnShell V}
-    {c : Chart X.columnShell V} (h : UltraLink l d c)
-    {m} {a : ∀ i, (x i).Col} {A : X.Col} (ha : l.Col m a A) :
-    Deg.VRelax U ha.ends.rankCone.Rep (fun i => (d i).lat (a i)) (c.lat A) :=
-  ha.ends.vRelax_rankCone (h.relax ha)
 
 end cols
 

@@ -42,37 +42,6 @@ theorem isRect : IsRect (X.rectCut Y) where
   len u v := Cut.len_mul u.2 v.2
 
 
-theorem pair_cylinders (x : X.Flag) (y : Y.Flag) :
-    pair (X.lFlag Y x) (X.rFlag Y y) = len x * len y := by
-  simp only [lFlag_eq_push, rFlag_eq_push]
-  exact (X.isRect Y).pair_push_push ..
-
-
-theorem rotates_left (x x' : X.Flag) (y : Y.Flag) :
-    Rotates (X.lFlag Y x) (X.lFlag Y x') (X.rFlag Y y) := by
-  simp only [lFlag_eq_push, rFlag_eq_push]
-  exact (X.isRect Y).rotates_left ..
-
-
-theorem rotates_right (y y' : Y.Flag) (x : X.Flag) :
-    Rotates (X.rFlag Y y) (X.rFlag Y y') (X.lFlag Y x) := by
-  simp only [lFlag_eq_push, rFlag_eq_push]
-  exact (X.isRect Y).rotates_right ..
-
-
-theorem rotates_tensorFlag (x x' : X.Flag) (y y' : Y.Flag) :
-    Rotates (X.tensorFlag Y x y) (X.lFlag Y x') (X.rFlag Y y') := by
-  simp only [lFlag_eq_push, rFlag_eq_push, tensorFlag_eq]
-  exact (X.isRect Y).rotates_rectF ..
-
-
-theorem pair_tensorFlag (x x' : X.Flag) (y y' : Y.Flag) :
-    pair (X.tensorFlag Y x y) (X.tensorFlag Y x' y') =
-      Y.rk * pair x x' + X.rk * pair y y' + len x * len y' + len x' * len y := by
-  simp only [tensorFlag_eq]
-  exact (X.isRect Y).pair_rectF ..
-
-
 theorem len_tensorFlag (x : X.Flag) (y : Y.Flag) :
     len (X.tensorFlag Y x y) = Y.rk * len x + X.rk * len y := by
   simp only [tensorFlag_eq]
@@ -83,26 +52,6 @@ theorem dil_tensorFlag (t : ℝ) (x : X.Flag) (y : Y.Flag) :
     dil t (X.tensorFlag Y x y) = X.tensorFlag Y (dil t x) (dil t y) := by
   simp only [tensorFlag_eq]
   exact (X.isRect Y).dil_rectF ..
-
-
-theorem dist_tensorFlag_sq (x x' : X.Flag) (y y' : Y.Flag) :
-    dist (X.tensorFlag Y x y) (X.tensorFlag Y x' y') ^ 2 =
-      Y.rk * dist x x' ^ 2 + X.rk * dist y y' ^ 2 +
-        2 * ((len x - len x') * (len y - len y')) := by
-  simp only [tensorFlag_eq]
-  exact (X.isRect Y).dist_rectF_sq ..
-
-
-theorem displ_tensorFlag (x x' : X.Flag) (y y' : Y.Flag) :
-    displ (X.tensorFlag Y x y) (X.tensorFlag Y x' y') = (displ x x').conv (displ y y') := by
-  simp only [tensorFlag_eq]
-  exact (X.isRect Y).displ_rectF ..
-
-
-theorem marginal_tensorFlag (x : X.Flag) (y : Y.Flag) :
-    displ 0 (X.tensorFlag Y x y) = (displ 0 x).conv (displ 0 y) := by
-  simp only [tensorFlag_eq]
-  exact (X.isRect Y).marginal_rectF ..
 
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Ob

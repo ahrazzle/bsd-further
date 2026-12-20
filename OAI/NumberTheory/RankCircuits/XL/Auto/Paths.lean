@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Line
@@ -40,9 +41,6 @@ variable (f g : Paths W) (x y z : P)
 lemma join : f x y + f y z = f x z := f.chain x y z
 
 @[simp] lemma self : f x x = 0 := by simpa using f.join x x x
-
-lemma flip : f y x = - f x y := neg_eq_of_add_eq_zero_right (by rw [join,self]) |>.symm
-
 
 lemma diff : f x z - f x y = f y z := by rw [← f.join x y z]; abel
 
@@ -124,13 +122,6 @@ instance : SMulCommClass QG R (Paths W) where
   smul_comm _ _ _ := rfl
 
 @[simp] lemma smul_apply (r : R) : (r • f) x y = r • f x y := rfl
-
-def mapL (u : W →ₗ[R] V) : Paths W →ₗ[R] Paths V where
-  toFun := map u.toAddMonoidHom
-  map_add' := map_add _
-  map_smul' _ _ := Paths.ext fun _ _ => map_smul u _ _
-
-@[simp] lemma mapL_apply (u : W →ₗ[R] V) : mapL u f x y = u (f x y) := rfl
 
 end Paths
 

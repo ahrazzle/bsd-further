@@ -3,7 +3,8 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Represent
 public import OAI.NumberTheory.RankCircuits.Bose.Hinge
-public import OAI.NumberTheory.RankCircuits.Momentum
+public import OAI.NumberTheory.RankCircuits.Momentum.Absolute
+public import OAI.NumberTheory.RankCircuits.Momentum.Tails
 import OAI.NumberTheory.RankCircuits.PriceGeometry.Assembly
 
 @[expose] public section
@@ -89,28 +90,6 @@ theorem Air.formula (A : Air ι E K S) {t : ι → ℝ} {T : ℝ}
         (𝓝 (∫ k, gain r F k ∂ν E T)) :=
   let L : Heat ι E K S := ⟨A,t,T,hp,ht⟩
   ⟨(L.formula hf).1, (L.formula hf).2 ▸ L.tendsto_thermal hf⟩
-
-def Air.const {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}
-    (p : Price W v) (σ : E → S)
-    (h : ∀ x y, p.d (σ x) (σ y) = dist x y) :
-    Air Unit E K S where
-  u := pure ()
-  site := fun _ => σ
-  av := fun _ => v
-  width := fun _ => W
-  price := fun _ => p
-  metric := fun x y => by simpa only [h] using tendsto_const_nhds
-
-
-/-- Web price formula on any Euclidean slice of a wire price. -/
-theorem thermal_formula {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}
-    (p : Price W v) (σ : E → S)
-    (h : ∀ x y, p.d (σ x) (σ y) = dist x y)
-    {r F} (hf : Good r F) {T} (hp : 0 < T) :
-    Integrable (gain r F) (ν E T) ∧
-      thermal p σ T r F = ∫ k, gain r F k ∂ν E T :=
-  let ⟨hi,ht⟩ := (Air.const p σ h).formula hp tendsto_const_nhds hf
-  ⟨hi,tendsto_nhds_unique tendsto_const_nhds ht⟩
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 lemma gain_le_iff (r : Pair E) (F : Finset (Pair E)) (k : E) (s : ℝ) :

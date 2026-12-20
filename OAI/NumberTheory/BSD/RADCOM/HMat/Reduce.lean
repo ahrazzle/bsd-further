@@ -40,9 +40,6 @@ theorem posDef_iff_reduce :
     D.PosDef ↔ D.ul.PosDef ∧ D.reduce.PosDef :=
   (iff_of_eq (congrArg PosDef (block_parts D).symm)).trans posDef_block_iff
 
-theorem PosDef.reduce (h : D.PosDef) : D.reduce.PosDef :=
-  (posDef_iff_reduce.mp h).2
-
 theorem detP_reduce [Finite J] (D : HMat (I ⊕ J)) :
     D.detP = D.ul.detP * D.reduce.detP :=
   (congrArg detP (block_parts D).symm).trans (detP_block ..)
@@ -149,13 +146,6 @@ theorem reduce_pull_block_diag (D : HMat (I ⊕ J))
   unfold reduce schur
   rw [ul_pull_block_upper, inv_pull _ hx hz]
   hmat [hx]
-
-theorem reduce_pull_block_upper {D : HMat (I ⊕ J)} (h : IsUnit D.ul.mat)
-    (hx : X * Z = 1) (hz : Z * X = 1) (W : QMat I L) (Y : QMat J L) :
-    (D.pull (.block X W 0 Y)).reduce = D.reduce.pull Y := by
-  unfold reduce schur
-  rw [ul_pull_block_upper, inv_pull _ hx hz]
-  hmat [hx, show D.ul.mat * D.ul⁻¹.mat = 1 from QMat.mul_inv h]
 
 omit [Finite I] in
 theorem _root_.OAI.NumberTheory.BSD.RADCOM.QMat.select_sum_map [Finite L] (f : K → I) (g : L → J) :

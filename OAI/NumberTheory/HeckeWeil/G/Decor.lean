@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Stage
 
@@ -84,18 +85,6 @@ instance : Copies D.frame where
   eval_perm := F.eval_perm
   eval_fuse := F.eval_fuse
   eval_ctrl I _ _ g := F.eval_ctrl I fun i => (g i).1
-
-abbrev forget : Recode D.frame F where
-  obj A := A.1
-  map g := g.1
-  zip _ _ := F.id _
-  start := F.id _
-  map_id _ := rfl
-  map_seq _ _ := rfl
-  zip_par _ _ := by rw [F.id_seq, F.seq_id]; rfl
-  zip_swap _ _ := by rw [F.id_seq, F.seq_id]; rfl
-  zip_assoc _ _ _ := by simp; rfl
-  zip_unitor _ := by simp; rfl
 
 /-- Criteria for lifting a recoding into the decorated frame. -/
 structure Lift {G : Frame} (r : Recode G F) (a : ∀ A, D.mark (r A)) : Prop where

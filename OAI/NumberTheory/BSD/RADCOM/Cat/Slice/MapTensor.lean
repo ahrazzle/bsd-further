@@ -13,15 +13,6 @@ open Slice
 variable {C D : Sheet} [C.Tensor] [D.Tensor]
   (F : C.Map D) [F.Sym] {s t : C.Slice}
 
-theorem over_split (h : s.Valid) (k : t.Valid)
-    (a : F.SliceDom s) (b : F.SliceDom t)
-    (v : (F.slice (s*t)).Valid) (w : (F.slice s * F.slice t).Valid) :
-    Over (F.slice (s*t)) (F.slice s * F.slice t)
-      (F.split s.host t.host) (F.split s.obj t.obj) :=
-  ⟨v,w,by wt,by wt,F.split s.mid t.mid,by wt,
-    (F.split_nat_on h.i k.i a.mid a.host b.mid b.host).symm,
-    (F.split_nat_on h.p k.p a.mid a.obj b.mid b.obj).symm⟩
-
 variable [F.StrictMul]
 
 theorem slice_mul (h : s.Valid) (k : t.Valid)

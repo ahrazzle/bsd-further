@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Anchors
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Expr.Render
@@ -113,27 +114,7 @@ lemma box [W.Strict] (u : P.Cut x) (w : P.Cut y) :
 section
 variable [W.Strict]
 
-lemma graph (f : OAI.NumberTheory.BSD.RADCOM.Log.Hom x y) :
-    v.cut (P.graph f) = (A.arr f).graph := by
-  rw [Carpet.graph, v.map, v.top, Arr.graph, Arr.im, A.arr_eq, A.arr_eq, Anchors.top, A.host_eq]
-  simp
-
-lemma plus (u : P.Cut x) (w : P.Cut y) :
-    v.cut (P.plus u w) = (A.host x).box (A.host y) (v.cut u) (v.cut w) := by
-  rw [Carpet.plus, Carpet.block, v.sup, v.map, v.map, A.arr_eq, A.arr_eq]
-  simp [A.host_eq, Ob.box]
-
 end
-
-include v in
-lemma rk (x) : P.rk x = W.r (A.bun x) := by
-  rw [Carpet.rk, ← v.len_cut, v.top]
-  rfl
-
-include v in
-lemma total (x) : P.total x = W.d (A.bun x) := by
-  have h : P.Reg (⊤ : P.Cut x) := (P.full x).top
-  rw [Carpet.total, ← v.deg h, v.top, Anchors.top, Anchors.host, W.deg_full]
 
 def back (x : Expr I) : W.G.Cut → P.Cut x := Function.invFun v.cut
 

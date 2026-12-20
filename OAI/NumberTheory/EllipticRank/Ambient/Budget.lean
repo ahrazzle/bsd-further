@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ScaleEj
@@ -120,13 +121,6 @@ theorem facts :
 instance test_L : Testable z.L := by
   rw [testable_iff_card]; trop [z.facts]
 
-example (v : View) : ((z.raw v).n : ℝˢ) ≥ Q 900000000 ∧
-    (z.raw v).bar ≤ Q 350000000 ∧ EjS 15 < (z.raw v).G := by
-  trop [z.facts,v.range]
-
-example : Testable z.finish.L := inferInstance
-
--- Aid TC when reducing settings projections.
 instance light_u : U.Light z.primes := z.size.small
 instance light_r : R.Light z.primes := z.finish.r_small
 instance light_finish : floorG.Light z.primes := z.finish.g_small

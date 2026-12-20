@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Shuttle.Cable
 public import OAI.NumberTheory.EllipticRank.HX.Spell
@@ -40,10 +41,6 @@ theorem zone (U : X.Sub) : (p.send U).zone = p.zip U.zone := rfl
 @[simp] theorem send_inf (U V : X.Sub) :
     p.send (U ⊓ V) = p.send U ⊓ p.send V :=
   Obj.Sub.zone_injective (p.zip_inf _ _)
-
-@[simp] theorem send_sup (U V : X.Sub) :
-    p.send (U ⊔ V) = p.send U ⊔ p.send V :=
-  Obj.Sub.zone_injective (p.zip_sup _ _)
 
 theorem send_mono : Monotone p.send := fun _ _ h =>
   Obj.Sub.zone_le.mp (p.mono (Obj.Sub.zone_le.mpr h))
@@ -97,11 +94,6 @@ namespace Knot
 theorem id : p.Knot p (Hom.id X) (Hom.id x) := by
   refine ⟨Spell.id X, Spell.id x, fun u => ?_⟩
   change M.C.act p.out (M.C.act (Knobs.id _) u) = M.C.act (Knobs.id _) (M.C.act p.out u)
-  simp
-
-theorem zero : p.Knot q 0 0 := by
-  refine ⟨Spell.zero _ _, Spell.zero _ _, fun u => ?_⟩
-  change M.C.act q.out (M.C.act 0 u) = M.C.act 0 (M.C.act p.out u)
   simp
 
 theorem fst : (p.prod q).Knot p (Hom.fst X Y) (Hom.fst x y) := by

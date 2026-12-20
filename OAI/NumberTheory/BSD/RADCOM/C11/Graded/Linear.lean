@@ -28,11 +28,6 @@ theorem Valid.over_sca (hf : f.Valid) (k : K) :
     · rw [Arr.sca_comp k h.p.tgt, Arr.comp_sca k h.p.src]
   · rw [Arr.sca_comp k (f.stack.inc_on i).tgt, Arr.comp_sca k (f.stack.inc_on i).src]
 
-theorem Over.smul {x y : C.Arr} (h : f.Over g x y) (k : K) :
-    f.Over g (k • x) (k • y) := by
-  rw [← Arr.sca_comp k h.arr.tgt, ← Arr.sca_comp k h.gr.tgt]
-  exact (h.tgt.over_sca k).comp h
-
 namespace Valid
 variable (hf : f.Valid) {ι κ : Type*} [Finite ι] [Finite κ]
 include hf

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Thin
@@ -117,9 +118,6 @@ theorem thru_sum {I : Type*} {f : I → Wave E} (hf : ∀ i, Thin (f i)) (s : Fi
 /-- Approximate scalar invariance. -/
 def Calm (δ : g.R) :=
   ∀ a, Light a → R.thru (foam a) X X ≤ δ
-
-theorem Calm.nonneg {R : Reef E V} {X} {δ : g.R} (h : R.Calm X δ) : 0 ≤ δ := by
-  simpa [foam_zero,R.zero] using h 0 .zero
 
 theorem calm_iff {δ : g.R} : R.Calm X δ ↔
     ∀ a, Light a → a ≠ 0 → R.splash X (foam a) ≤ δ := by

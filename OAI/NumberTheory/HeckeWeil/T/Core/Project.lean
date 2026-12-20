@@ -65,15 +65,6 @@ lemma box_singleton (hv : V.Separates) (x : X) : Box V {x} := by
   obtain ⟨z, hz, hyz⟩ := hy a
   rwa [← Set.mem_singleton_iff.mp hz]
 
-lemma box_at (a : S) (h : ∀ x y, V.rel a x y → y ∈ A → x ∈ A) : Box V A := by
-  intro x hx
-  obtain ⟨y, hy, e⟩ := hx a
-  exact h _ _ e hy
-
-lemma box_has {Z : Type*} {a : S} {f : X → Z} (h : V.Has a f) (b : Set Z) :
-    Box V (f ⁻¹' b) :=
-  box_at a fun _ _ e => by simp [h e]
-
 end Box
 
 variable {E K X Y : Type} [NormedAddCommGroup E] [Field K]
@@ -122,17 +113,6 @@ lemma vproject {V : View E X} {B : Set X} (hb : Box V B) (T) :
   rw [push_indicator]
   exact h.project hd _
 
-lemma ventry {V : View E X} (hv : V.Separates) (T : X → K) (x) :
-    C.scalar (T x) ≤ p.vval V T := by
-  have eq : ({x} : Set X).indicator T = Pi.single x (T x) := by
-    ext y
-    by_cases e : y = x <;> simp [e]
-  simpa only [eq, h.vval_single] using h.vproject (box_singleton hv x) T
-
-lemma entry (L : Layout E X) (T : X → K) (x) : C.scalar (T x) ≤ p.val L T := by
-  rw [← h.vval_view]
-  exact h.ventry L.separates_view ..
-
 lemma pure_upper {L : Layout E X} {T : X → K} (hT : L.Pure T) :
     p.val L T ≤ C.mass T := by
   let M := Layout.subsingle E Unit
@@ -145,22 +125,6 @@ lemma pure_upper {L : Layout E X} {T : X → K} (hT : L.Pure T) :
 
 lemma atom_upper (a : E) (T : X → K) : p.val (Layout.atom a X) T ≤ C.mass T :=
   h.pure_upper (Layout.at_atom a T).pure
-
-lemma atom [C.Full] (a : E) (T : X → K) : p.val (Layout.atom a X) T = C.mass T := by
-  apply le_antisymm (h.atom_upper ..)
-  by_cases ht : T = 0
-  · simp [ht]
-  obtain ⟨U, hu, he⟩ := C.exists_norming ht
-  let A : Matrix Unit X K := Matrix.of fun _ x => U x
-  have hf : C.feeOp A ≤ C.mass U :=
-    C.feeOp_rows (fun _ _ _ _ _ => rfl) fun _ => le_rfl
-  apply (WithBot.add_le_add_iff_left (show C.mass U ≠ ⊥ by simpa)).mp
-  rw [he, add_comm]
-  exact (h.entry (Layout.atom a Unit) (mv A T) ()).trans
-    ((h.val_mv (.atom ..) T).trans (add_le_add le_rfl hf))
-
-lemma vatom [C.Full] (a : E) (T : X → K) : p.vval (View.atom a X) T = C.mass T := by
-  rw [← Layout.view_atom, h.vval_view, h.atom]
 
 end Rules
 

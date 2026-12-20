@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Line
@@ -136,13 +137,6 @@ theorem coeff_one_line (x : X) : (line x v p).coeff 1 = (d v • p) x := by
 theorem d_mul : d v • (p * q) = (d v • p) * q + p * (d v • q) := by
   simp only [d_eq_directional, directional_mul]
 
-/-- Polynomial dependence on argument and direction. -/
-theorem isPoly_d {x v : Y → X}
-    (hx : ∀ L : X →L[ℝ] ℝ, IsPoly (fun y => L (x y)))
-    (hv : ∀ L : X →L[ℝ] ℝ, IsPoly (fun y => L (v y))) :
-    IsPoly (fun y => (d (v y) • p) (x y)) := by
-  simpa only [coeff_one_line] using p.isPoly_coeff_line hx hv 1
-
 theorem d_aff (L : Y →L[ℝ] X) (x : X) (v : Y) :
     d v • aff L x p = aff L x (d (L v) • p) := by
   induction p using Poly.induction with
@@ -201,14 +195,6 @@ theorem split_sum {ι : Type*} (s : Finset ι) (l : ι → Poly Y) (r : ι → P
     rw [add_right_comm, h₁, sum_apply]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [smul_apply, mul_comm]
-
-/-- Split rule for evaluation on affine subspaces. -/
-theorem split {l : Poly Y} {r : Poly Z}
-    (h : ∀ y z, p (x + L y + M z) = l y * r z)
-    (A : DiffOp Y) (B : DiffOp Z) (y : Y) (z : Z) :
-    ((push L A * push M B) • p) (x + L y + M z) = (A • l) y * (B • r) z := by
-  simpa only [Finset.sum_singleton] using
-    split_sum (p := p) L M x {()} (fun _ => l) (fun _ => r) (by simpa) A B y z
 
 end Split
 

@@ -49,8 +49,6 @@ lemma μ_injective (l : Lane a) : Function.Injective (μ l) :=
 
 @[simp] lemma ξ_inj : ξ m = ξ n ↔ m = n := by simp [ξ]
 
-lemma ξ_injective : Function.Injective ξ := fun _ _ => ξ_inj.mp
-
 @[simp] lemma ξ_ne_μ (n) (l : Lane a) (j) : ξ n ≠ μ l j := by
   unfold ξ μ; omega
 
@@ -211,9 +209,6 @@ lemma Apart.sup_left (h : b.Apart c) (k : b.Apart d) (l : c.Apart d) :
 lemma Apart.sup_right (h : b.Apart c) (k : b.Apart d) (l : c.Apart d) :
     b.Apart (c ⊔ d) :=
   (l.sup_left h.symm k.symm).symm
-
-@[simp] lemma apart_bot : b.Apart ⊥ ↔ b.Valid := by simp [apart_iff]
-@[simp] lemma bot_apart : Apart ⊥ b ↔ b.Valid := by simp [apart_iff]
 
 lemma split (b : Frame a) : mk b.mark ∅ ⊔ mk ∅ b.slots = b :=
   Frame.ext (by simp) (by simp)

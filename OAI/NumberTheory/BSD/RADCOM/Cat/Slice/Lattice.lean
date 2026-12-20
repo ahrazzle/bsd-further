@@ -142,11 +142,6 @@ theorem push_le_iff (hu : U ≤ s.hi) : s.push U ≤ V ↔ U ≤ s.pull V := by
 theorem push_eq_bot_iff (hu : U ≤ s.hi) : s.push U = ⊥ ↔ U ≤ s.lo := by
   rw [← le_bot_iff, h.push_le_iff hu, pull_bot]
 
-theorem push_le_push_iff (hu : U ≤ s.hi) (hl : s.lo ≤ V) :
-    s.push U ≤ s.push V ↔ U ≤ V := by
-  rw [h.push_le_iff hu, h.pull_push',
-      sup_eq_left.mpr (le_inf hl s.lo_le_hi), le_inf_iff, and_iff_left hu]
-
 theorem rel (z : C.El) : s.Rel (s.i z) (s.p z) :=
   ⟨s.mid.id z, Ob.id_mem _ _, Arr.apply_id h.i.src z, Arr.apply_id h.p.src z⟩
 

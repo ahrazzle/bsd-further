@@ -111,11 +111,6 @@ lemma Ioi_reflect (t) : a.reflect.μ.real (Ioi t) = a.mass - a.μ.real (Ici (-t)
   rw [μ_reflect, Measure.real, Measure.map_apply measurable_neg measurableSet_Ioi, ← Iio_eq]
   simp [Measure.real]
 
-lemma upper_iff_Ioi (t) : a.Upper t ↔ a.μ.real (Ioi t) = 0 := by
-  rw [Upper, ae_iff, measureReal_eq_zero_iff]; simp [Ioi]
-lemma lower_iff_Ici (t) : a.Lower t ↔ a.μ.real (Ici t) = a.mass := by
-  rw [eq_comm, ← sub_eq_zero, ← Iio_eq, measureReal_eq_zero_iff, Lower, ae_iff]; simp [Iio]
-
 lemma Ici_shift (s t) : (a.shift s).μ.real (Ici t) = a.μ.real (Ici (t - s)) := by
   rw [μ_shift, Measure.real, Measure.map_apply (by fun_prop) measurableSet_Ici]
   simp [Measure.real]
@@ -207,23 +202,11 @@ lemma integral_quant_full {f : ℝ → ℝ} (hf : Integrable f a.μ) (h0 : f 0 =
   apply setIntegral_eq_integral_of_forall_compl_eq_zero
   intro r hr; rw [a.quant_of_notMem hr, h0]
 
-lemma integral_quant_eq : (∫ r, a.quant r) = a.moment :=
-  a.integral_quant_full a.integrable rfl
-
 lemma integral_abs_quant_eq : (∫ r, |a.quant r|) = a.dev 0 := by
   rw [a.integral_quant_full a.integrable.abs (by simp)]
   simp [dev]
 
 variable {a b}
-
-lemma Upper.quant (h : a.Upper t) (hr : r ∈ Ioo 0 a.mass) : a.quant r ≤ t := by
-  by_contra! hh
-  have hle := (a.quant_mem hr).2.trans (a.Ici_le_Ioi hh)
-  rw [(a.upper_iff_Ioi _).mp h] at hle
-  exact hr.1.not_ge hle
-lemma Lower.quant (h : a.Lower t) (hr : r ∈ Ioo 0 a.mass) : t ≤ a.quant r := by
-  rw [a.le_quant_iff hr, (a.lower_iff_Ici _).mp h]
-  exact hr.2.le
 
 lemma TailLE.mass (h : a.TailLE b) : a.mass ≤ b.mass :=
   le_of_tendsto_of_tendsto' a.Ici_atBot b.Ici_atBot h
@@ -277,72 +260,10 @@ lemma TailLE.eq (h : a.TailLE b) (hm : a.mass = b.mass)
     (hM : a.moment = b.moment) : a = b :=
   h.callLE.antisymm ((callLE_iff_putLE hm.symm hM.symm).mpr (h.putLE hm))
 
-lemma TailLE.rfl : a.TailLE a := fun _ ↦ le_rfl
-lemma TailLE.trans {c : SLaw} (h : a.TailLE b) (k : b.TailLE c) : a.TailLE c :=
-  fun _ ↦ le_trans (h _) (k _)
 lemma TailLE.antisymm (h : a.TailLE b) (k : b.TailLE a) : a = b :=
   h.callLE.antisymm k.callLE
 
-lemma TailLE.call_sub (h : a.TailLE b) (hst : s ≤ t) :
-    a.call s - a.call t ≤ b.call s - b.call t := by
-  rw [call, call, call, call, ← integral_sub (a.call_int _) (a.call_int _),
-    ← integral_sub (b.call_int _) (b.call_int _)]
-  refine h.integral_nonneg_test ?_ ?_
-    ((a.call_int _).sub (a.call_int _)) ((b.call_int _).sub (b.call_int _))
-  · intro x y hxy; grind
-  · intro x; exact sub_nonneg.mpr (max_le_max (sub_le_sub_left hst x) le_rfl)
-
-lemma tailLE_iff_call_sub : a.TailLE b ↔
-    ∀ s t, s ≤ t → a.call s - a.call t ≤ b.call s - b.call t := by
-  refine ⟨fun h _ _ ↦ h.call_sub, fun h t ↦ ?_⟩
-  apply le_of_tendsto_of_tendsto (a.call_secant_left t) (b.call_secant_left t)
-  filter_upwards [self_mem_nhdsWithin] with s hs
-  exact div_le_div_of_nonneg_right (h _ _ (le_of_lt hs)) (sub_nonneg.mpr (le_of_lt hs))
-
-lemma TailLE.add {c d : SLaw} (h : a.TailLE b) (k : c.TailLE d) :
-    (a + c).TailLE (b + d) := by
-  intro t
-  simp only [μ_add, Measure.real, Measure.add_apply, ENNReal.toReal_add
-    (measure_ne_top _ _) (measure_ne_top _ _)]
-  exact add_le_add (h t) (k t)
-
-lemma TailLE.smul (h : a.TailLE b) (c : ℝ≥0) : (c • a).TailLE (c • b) := by
-  intro t
-  simp only [μ_smul, measureReal_nnreal_smul_apply]
-  exact mul_le_mul_of_nonneg_left (h t) c.coe_nonneg
-
-lemma TailLE.mul_left (h : a.TailLE b) (c : SLaw) : (c * a).TailLE (c * b) := by
-  rw [tailLE_iff_call_sub]
-  intro s t hst
-  rw [call_mul, call_mul, call_mul, call_mul,
-    ← integral_sub (c.call_mul_int ..) (c.call_mul_int ..),
-    ← integral_sub (c.call_mul_int ..) (c.call_mul_int ..)]
-  exact integral_mono ((c.call_mul_int ..).sub (c.call_mul_int ..))
-    ((c.call_mul_int ..).sub (c.call_mul_int ..))
-    (fun _ ↦ h.call_sub (sub_le_sub_right hst _))
-
-lemma TailLE.mul_right (h : a.TailLE b) (c : SLaw) : (a * c).TailLE (b * c) := by
-  rw [mul_comm a, mul_comm b]; exact h.mul_left c
-lemma TailLE.mul {c d : SLaw} (h : a.TailLE b) (k : c.TailLE d) :
-    (a * c).TailLE (b * d) :=
-  (h.mul_right _).trans (k.mul_left _)
-
 variable (a b)
-lemma real_mul {S : Set ℝ} (hS : MeasurableSet S) :
-    (a * b).μ.real S = ∫ x, b.μ.real ((x + ·) ⁻¹' S) ∂a.μ := by
-  classical
-  have hi := (integrable_const (μ := (a * b).μ) (1 : ℝ)).indicator hS
-  have H (x : ℝ) : (∫ y, S.indicator (fun _ ↦ (1 : ℝ)) (x + y) ∂b.μ) =
-      b.μ.real ((x + ·) ⁻¹' S) := by
-    simp only [show ∀ y, S.indicator (fun _ ↦ (1 : ℝ)) (x + y) =
-        ((x + ·) ⁻¹' S).indicator (fun _ ↦ (1 : ℝ)) y by simp [indicator_apply]]
-    rw [integral_indicator_const _ (hS.preimage (by fun_prop)), smul_eq_mul, mul_one]
-  have E := a.integral_mul_iter b hi
-  rw [integral_indicator_const _ hS, smul_eq_mul, mul_one] at E
-  simpa only [H] using E
-
-lemma restrict_add (S) : (a + b).restrict S = a.restrict S + b.restrict S :=
-  ext (Measure.restrict_add ..)
 
 variable {a b}
 

@@ -56,8 +56,6 @@ lemma tendsto_of_call (hm : Tendsto (fun i ↦ (f i).mass) l (𝓝 a.mass))
 
 @[fun_prop] lemma continuous_mass : Continuous mass :=
   continuous_iff_continuousAt.mpr fun _ ↦ tendsto_id.slMass
-@[fun_prop] lemma continuous_moment : Continuous moment :=
-  continuous_iff_continuousAt.mpr fun _ ↦ tendsto_id.slMoment
 
 lemma _root_.Filter.Tendsto.slCall₂ (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
     (hg : Tendsto g l (𝓝 t)) :
@@ -90,22 +88,6 @@ lemma continuous_put (t) : Continuous (fun a : SLaw ↦ a.put t) :=
     {f : X → SLaw} {g : X → ℝ} (hf : Continuous f) (hg : Continuous g) :
     Continuous (fun x ↦ (f x).put (g x)) :=
   continuous_iff_continuousAt.mpr fun x ↦ (hf.tendsto x).slPut₂ (hg.tendsto x)
-
-lemma _root_.Filter.Tendsto.slDev₂ (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
-    (hg : Tendsto g l (𝓝 t)) :
-    Tendsto (fun i ↦ (f i).dev (g i)) l (𝓝 (a.dev t)) := by
-  apply (h.slDev t).congr_dist
-  simp only [Real.dist_eq]
-  refine squeeze_zero (fun _ ↦ abs_nonneg _) (fun i ↦ (f i).dev_lip t (g i)) ?_
-  simpa using h.slMass.mul ((tendsto_const_nhds (x := t)).sub hg).abs
-
-lemma continuous_dev (t) : Continuous (fun a : SLaw ↦ a.dev t) :=
-  continuous_iff_continuousAt.mpr fun _ ↦ tendsto_id.slDev t
-
-@[fun_prop] lemma continuous_dev₂ {X : Type*} [TopologicalSpace X]
-    {f : X → SLaw} {g : X → ℝ} (hf : Continuous f) (hg : Continuous g) :
-    Continuous (fun x ↦ (f x).dev (g x)) :=
-  continuous_iff_continuousAt.mpr fun x ↦ (hf.tendsto x).slDev₂ (hg.tendsto x)
 
 lemma tendsto_of_dense_antitone {g : ι → ℝ → ℝ} {G : ℝ → ℝ} {s : Set ℝ}
     (hg : ∀ i, Antitone (g i)) (hs : Dense s)
@@ -211,12 +193,6 @@ instance : ContinuousSMul ℝ≥0 SLaw where
 lemma _root_.Filter.Tendsto.slShift (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
     (hg : Tendsto g l (𝓝 t)) : Tendsto (fun i ↦ (f i).shift (g i)) l (𝓝 (a.shift t)) :=
   ((continuous_shift continuous_fst continuous_snd).tendsto _).comp (h.prodMk_nhds hg)
-lemma _root_.Filter.Tendsto.slScale (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
-    (hg : Tendsto g l (𝓝 t)) : Tendsto (fun i ↦ (f i).scale (g i)) l (𝓝 (a.scale t)) :=
-  ((continuous_scale continuous_fst continuous_snd).tendsto _).comp (h.prodMk_nhds hg)
-lemma _root_.Filter.Tendsto.slNormalize (h : Tendsto f l (𝓝 a)) (ha : a ≠ 0) :
-    Tendsto (fun i ↦ (f i).normalize) l (𝓝 a.normalize) :=
-  h.slScale (h.slMass.inv₀ (a.mass_pos.mpr ha).ne')
 
 section
 variable {X : Type*} [TopologicalSpace X] {f g : X → SLaw} {u : X → ℝ}
@@ -228,17 +204,6 @@ lemma isClosed_lower (hf : Continuous f) (hu : Continuous u) :
     IsClosed {x | (f x).Lower (u x)} := by
   simp only [lower_iff]; exact isClosed_eq (continuous_put₂ hf hu) continuous_const
 
-lemma isClosed_putLE (hf : Continuous f) (hg : Continuous g) :
-    IsClosed {x | (f x).PutLE (g x)} := by
-  simp only [PutLE, ofPred_forall]
-  exact isClosed_iInter fun t ↦ isClosed_le ((continuous_put t).comp hf)
-    ((continuous_put t).comp hg)
-
-lemma isClosed_tailLE (hf : Continuous f) (hg : Continuous g) :
-    IsClosed {x | (f x).TailLE (g x)} := by
-  simp only [tailLE_iff_call_sub, ofPred_forall]
-  exact isClosed_iInter fun _ ↦ isClosed_iInter fun _ ↦ isClosed_iInter fun _ ↦
-    isClosed_le (by fun_prop) (by fun_prop)
 end
 
 section
@@ -252,9 +217,6 @@ lemma lower_of_tendsto (hf : Tendsto f l (𝓝 a)) (hg : Tendsto u l (𝓝 t))
     (h : ∀ᶠ i in l, (f i).Lower (u i)) : a.Lower t :=
   (isClosed_lower continuous_fst continuous_snd).mem_of_tendsto (hf.prodMk_nhds hg) h
 
-lemma putLE_of_tendsto (hf : Tendsto f l (𝓝 a)) (hg : Tendsto g l (𝓝 b))
-    (h : ∀ᶠ i in l, (f i).PutLE (g i)) : a.PutLE b :=
-  (isClosed_putLE continuous_fst continuous_snd).mem_of_tendsto (hf.prodMk_nhds hg) h
 end
 
 lemma eventually_Ici_lt (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
@@ -280,20 +242,6 @@ lemma eventually_lt_Ioi (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
   exact hi.trans_le ((f i).call_secant hi').2
 
 /-! Restrictions with moving boundary. -/
-
-lemma call_restrict_Ici (a : SLaw) (t s : ℝ) :
-    (a.restrict (Ici t)).call s = a.call (max s t) + a.μ.real (Ici t) * max (t - s) 0 := by
-  rw [call, μ_restrict, ← integral_indicator measurableSet_Ici,
-    call, ← smul_eq_mul, ← integral_indicator_const _ measurableSet_Ici,
-    ← integral_add (a.call_int _) ((integrable_const _).indicator measurableSet_Ici)]
-  congr 1; funext; simp [indicator_apply]; grind
-
-lemma call_restrict_Ioi (a : SLaw) (t s : ℝ) :
-    (a.restrict (Ioi t)).call s = a.call (max s t) + a.μ.real (Ioi t) * max (t - s) 0 := by
-  rw [call, μ_restrict, ← integral_indicator measurableSet_Ioi,
-    call, ← smul_eq_mul, ← integral_indicator_const _ measurableSet_Ioi,
-    ← integral_add (a.call_int _) ((integrable_const _).indicator measurableSet_Ioi)]
-  congr 1; funext; simp [indicator_apply]; grind
 
 lemma call_error (a : SLaw) (s t) :
     |a.call s - a.mass * max (t - s) 0| ≤ a.dev t := by
@@ -324,10 +272,6 @@ lemma tendsto_dirac_scale {m : ℝ} (hm : 0 ≤ m)
     intro i
     rw [dist_comm, Real.dist_eq]
     exact (f i).call_error s t
-
-lemma tendsto_zero (h : Tendsto (fun i ↦ (f i).mass) l (𝓝 0))
-    (hd : Tendsto (fun i ↦ (f i).dev t) l (𝓝 0)) :
-    Tendsto f l (𝓝 0) := by simpa [scale] using tendsto_dirac_scale le_rfl h hd
 
 lemma tendsto_dirac (h : Tendsto (fun i ↦ (f i).mass) l (𝓝 1))
     (hd : Tendsto (fun i ↦ (f i).dev t) l (𝓝 0)) :

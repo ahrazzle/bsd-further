@@ -152,9 +152,5 @@ theorem interior_cone_iff :
     dir x ∈ interior K.cone ↔ x ∈ interior (K : Set (Slope ι)) := by
   simp [interior_cone_iff]
 
-theorem interior_faces {x : Slope ι} :
-    x ∈ interior (K : Set (Slope ι)) ↔ ∀ f ∈ K.faces, f (dir x) < 0 := by
-  rw [← dir_mem_interior_cone, interior_cone_faces]
-
 end Sector
 end OAI.NumberTheory.EllipticRank.Wind

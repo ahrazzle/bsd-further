@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Paid
-public import OAI.NumberTheory.HeckeWeil.T.Core
+public import OAI.NumberTheory.HeckeWeil.T.Core.Shift
 
 /-!
 # Conversions between bits and nats

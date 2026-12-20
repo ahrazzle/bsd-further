@@ -154,39 +154,6 @@ end IsT
 
 variable (D) [L.BundleLaws]
 
-theorem fraction (ha : Z.Bundle A) (hf : f :ₒ A ⟶ X) (e : f.Epi) (hx : Z.Tor X) :
-    L.Fraction (D.blink ha) (fun i => (F i).c.ob X) (D.c.ob X)
-      (fun i => (F i).c.arr f) (D.c.arr f) where
-  host := .of_forall fun i => ⟨(F i).tor hx, (F i).c.arr_on hf, (F i).c.epi_arrT e⟩
-  tor := D.tor hx
-  on := D.c.arr_on hf
-  epi := D.c.epi_arrT e
-  ker := by
-    simpa only [Sheet.Arr.comap_bot, Sheet.Map.cut_kerT] using
-      (D.isB_blink ha).fullCut_comap hf hx bot_le
-
-/-- One choice of torsion link. -/
-def tlink (hx : Z.Tor X) : L.TLink :=
-  ⟨_,_,_,_,_, D.fraction (Strict.roof_src X)
-    ⟨rfl, Strict.roof_tgt X⟩ (Strict.roof_epi X) hx⟩
-
-theorem isT_tlink (hx : Z.Tor X) : D.IsT (D.tlink hx) X where
-  tor := hx
-  src := .of_forall fun _ => rfl
-  tgt := rfl
-  pres := ⟨_, Z.roof X, ⟨rfl, Strict.roof_tgt X⟩, D.isB_blink (Strict.roof_src X),
-    .of_forall fun _ => rfl, rfl⟩
-
-@[simp] theorem src_tlink (hx : Z.Tor X) :
-    (D.tlink hx).src = fun i => (F i).c.ob X := rfl
-
-@[simp] theorem tgt_tlink (hx : Z.Tor X) :
-    (D.tlink hx).tgt = D.c.ob X := rfl
-
-theorem tlink_arr [L.FractionLaws] (hx : Z.Tor X) (hy : Z.Tor Y) (hf : f :ₒ X ⟶ Y) :
-    (D.tlink hx).Arr (D.tlink hy) (fun i => (F i).c.arr f) (D.c.arr f) :=
-  (D.isT_tlink hx).arr (D.isT_tlink hy) hf
-
 variable {v : ∀ i, (W i).Place} {w : V.Place} {z : Z.Place}
 
 theorem places (p : L.Lines v w) (h : ∀ᶠ i in U, (F i).Places z (v i)) :

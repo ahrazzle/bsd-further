@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.PP.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Box
@@ -92,11 +93,6 @@ theorem Valid.id (ha : a.Valid) : a.Hom a (fun x => (a.ob x).id) where
   on _ := ⟨rfl, rfl⟩
   nat _ _ _ := (Arr.comp_id (ha _).src).trans (Arr.id_comp (ha _).tgt).symm
 
-theorem Hom.comp (h : b.Hom c n) (k : a.Hom b m) :
-    a.Hom c (fun x => n x ⊚ m x) where
-  on x := (h.on x).comp (k.on x)
-  nat _ _ _ := by rw [← Arr.comp_assoc, h.nat, Arr.comp_assoc, k.nat, Arr.comp_assoc]
-
 theorem Valid.inl (ha : a.Valid) (hb : b.Valid) :
     a.Hom (a ⊞ b) (fun x => (a.ob x).inl (b.ob x)) where
   on _ := ⟨rfl, rfl⟩
@@ -106,11 +102,6 @@ theorem Valid.inr (ha : a.Valid) (hb : b.Valid) :
     b.Hom (a ⊞ b) (fun x => (a.ob x).inr (b.ob x)) where
   on _ := ⟨rfl, rfl⟩
   nat _ _ _ := by rw [plus_arr, Arr.plus_inr (ha _).src (hb _).src, (ha _).tgt, (hb _).tgt]
-
-theorem Valid.fst (ha : a.Valid) (hb : b.Valid) :
-    (a ⊞ b).Hom a (fun x => (a.ob x).fst (b.ob x)) where
-  on _ := ⟨rfl, rfl⟩
-  nat _ _ _ := by rw [plus_arr, Arr.fst_plus (ha _).tgt (hb _).tgt, (ha _).src, (hb _).src]
 
 theorem Valid.snd (ha : a.Valid) (hb : b.Valid) :
     (a ⊞ b).Hom b (fun x => (a.ob x).snd (b.ob x)) where
@@ -123,19 +114,6 @@ theorem Hom.copair (h : a.Hom c m) (k : b.Hom c n) (ha : a.Valid) (hb : b.Valid)
   nat _ _ _ := by
     rw [Arr.comp_copair, plus_arr, Arr.copair_plus, h.nat, k.nat] <;>
       simp [(ha _).tgt, (hb _).tgt, (h.on _).src, (k.on _).src, (h.on _).tgt, (k.on _).tgt]
-
-theorem Hom.map (h : a.Hom b m) (ha : a.Valid) (hb : b.Valid)
-    (F : C.Map D) [F.Total] :
-    (a.map F).Hom (b.map F) (fun x => F.arr (m x)) where
-  on x := by simp [(h.on x).src, (h.on x).tgt]
-  nat _ _ _ := by
-    rw [map_arr, map_arr, ← F.arr_comp, ← F.arr_comp, h.nat] <;>
-      simp [(h.on _).src, (h.on _).tgt, (ha _).tgt, (hb _).src]
-
-theorem Valid.trans (ha : a.Valid) {F G : C.Map D} [F.Total] (η : F.Trans G) :
-    (a.map F).Hom (a.map G) (fun x => η.app (a.ob x)) where
-  on x := η.on _
-  nat _ _ p := by simpa [(ha _).src, (ha _).tgt] using η.natural' (a.arr p) (by simp) (by simp)
 
 end Rep
 

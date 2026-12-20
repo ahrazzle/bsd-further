@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Mesh
@@ -59,8 +60,6 @@ lemma add (hx : Lining S d x) (hy : Lining S d y) : Lining S d (x+y) := by
   rw [Lining,add_div]; exact Grid.add hx hy
 lemma neg (hx : Lining S d x) : Lining S d (-x) := by
   rw [Lining,neg_div]; exact Grid.neg hx
-lemma sub (hx : Lining S d x) (hy : Lining S d y) : Lining S d (x-y) := by
-  rw [sub_eq_add_neg]; exact hx.add hy.neg
 
 lemma deck (hx : Lining S d x) (g : Deck K) : Lining S d (g x) := by
   simpa [Lining] using Grid.deck hx g

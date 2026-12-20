@@ -420,12 +420,6 @@ theorem Canonical.bound (hL : L.Canonical) (hs : s ∈ L.sects) :
   obtain ⟨_,hg⟩ := hL
   simpa only [size, gauge_eq hg] using hg.tame.bound hs
 
-theorem Canonical.lower {ι : Sort*} (hL : L.Canonical) (s : ι → X.Fn)
-    (hs : ∀ i, s i ∈ L.sects) (hgen : ∀ ⦃R⦄ (x : X R), ∃ i, IsUnit (s i x)) :
-    ∃ N, 0 < N ∧ ∀ ⦃r⦄ (v : Abs r) x, ∃ i, (kCost r N)⁻¹ ≤ L.size v (s i) x := by
-  obtain ⟨_,hg⟩ := hL
-  simpa only [size, gauge_eq hg] using hg.tame.lower s hs hgen
-
 variable [Y.ProperConnected] [Y.ValProper] {f : Y ⟶ X}
 
 theorem Canonical.gauge_pull (hL : L.Canonical) (hf : f.Additive)

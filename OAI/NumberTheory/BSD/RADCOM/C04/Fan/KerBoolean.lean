@@ -85,27 +85,9 @@ theorem sup (hu : KerStable lo hi x u) (hv : KerStable lo hi x v) :
   ⟨⟨hu.mem.1.trans le_sup_left, sup_le hu.mem.2 hv.mem.2⟩,
     fun i => (hu.splits i).join (hv.splits i)⟩
 
-theorem fjoin (hu : KerStable lo hi x u) {s : Finset ι} {f : ι → L}
-    (hs : ∀ i ∈ s, KerStable lo hi x (f i)) :
-    KerStable lo hi x (fjoin u s f) :=
-  fjoin_mem (fun _ _ => sup) hu hs
-
 theorem lower_kerSet (hu : KerStable lo hi x u) (s) :
     kerSet u (fun i => u ⊓ x i) s = u ⊓ kerSet hi x s := by
   simpa only [inf_eq_left.mpr hu.mem.2] using kerSet_lower hi x u s
-
-theorem lower_iff (hu : KerStable lo hi x u) :
-    KerStable lo u (fun i => u ⊓ x i) v ↔ KerStable lo hi x v ∧ v ≤ u := by
-  constructor
-  · intro hv
-    refine ⟨⟨⟨hv.mem.1, hv.mem.2.trans hu.mem.2⟩, fun i => ?_⟩, hv.mem.2⟩
-    have hh := hv.splits i
-    rw [hu.lower_kerSet] at hh
-    exact ((hu.splits i).meet_iff.mp hh).1
-  · rintro ⟨hv,hle⟩
-    refine ⟨⟨hv.mem.1, hle⟩, fun i => ?_⟩
-    rw [hu.lower_kerSet]
-    exact (hu.splits i).meet_iff.mpr ⟨hv.splits i, hle⟩
 
 variable [IsModularLattice L]
 
@@ -113,16 +95,6 @@ theorem inf (hu : KerStable lo hi x u) (hv : KerStable lo hi x v) :
     KerStable lo hi x (u ⊓ v) :=
   ⟨⟨le_inf hu.mem.1 hv.mem.1, inf_le_left.trans hu.mem.2⟩,
     fun i => (hu.splits i).meet (hv.splits i)⟩
-
-theorem fmeet (hu : KerStable lo hi x u) {s : Finset ι} {f : ι → L}
-    (hs : ∀ i ∈ s, KerStable lo hi x (f i)) :
-    KerStable lo hi x (fmeet u s f) :=
-  fmeet_mem (fun _ _ => inf) hu hs
-
-theorem kerSet (hu : KerStable lo hi x u) {s : Set H} {f : H → L}
-    (hs : ∀ i ∈ s, KerStable lo hi x (f i)) :
-    KerStable lo hi x (kerSet u f s) :=
-  kerSet_mem (fun _ _ => inf) hu hs
 
 end KerStable
 
@@ -207,17 +179,6 @@ theorem compl (s) :
   inf := by rw [← kerSet_union, union_compl_self, h.univ]
   sup := by rw [← h.inter, inter_compl_self, kerSet_empty]
 
-theorem splits (hu : KerStable lo hi x u) (s) :
-    SplitsAt (kerSet hi x s) (kerSet hi x sᶜ) u := by
-  apply (h.compl s).splits hu.mem
-  have hlo := (le_inf hu.mem.1 (h.mem_kerSet s).1).trans
-    (le_sup_left (b := u ⊓ kerSet hi x sᶜ))
-  apply h.le_of_atom hu hlo
-  intro i
-  by_cases his : i ∈ s
-  · exact (inf_le_inf le_rfl (kerAtom_le _ _ (notMem_compl_iff.mpr his))).trans le_sup_right
-  · exact (inf_le_inf le_rfl (kerAtom_le _ _ his)).trans le_sup_left
-
 theorem upper_kerSet (hu : KerStable lo hi x u) (s) :
     kerSet hi (fun i => u ⊔ x i) s = u ⊔ kerSet hi x s := by
   induction s, s.toFinite using Finite.induction_on with
@@ -233,46 +194,13 @@ theorem upper (hu : KerStable lo hi x u) :
   univ := by rw [h.upper_kerSet hu, h.univ, sup_eq_left.mpr hu.mem.1]
   sup i := by rw [h.upper_kerSet hu]; exact ((h.pair i).upper (hu.splits i)).sup
 
-theorem stable_upper_iff (hu : KerStable lo hi x u) :
-    KerStable u hi (fun i => u ⊔ x i) v ↔ KerStable lo hi x v ∧ u ≤ v := by
-  constructor
-  · intro hv
-    refine ⟨⟨⟨hu.mem.1.trans hv.mem.1, hv.mem.2⟩, fun i => ?_⟩, hv.mem.1⟩
-    have hh := hv.splits i
-    rw [h.upper_kerSet hu] at hh
-    exact ((hu.splits i).join_iff.mp hh).1
-  · rintro ⟨hv,hle⟩
-    refine ⟨⟨hle, hv.mem.2⟩, fun i => ?_⟩
-    rw [h.upper_kerSet hu]
-    exact (hu.splits i).join_iff.mpr ⟨hv.splits i, hle⟩
-
 end KernelPart
-
-/-- To verify a cylinder formula for all sets one may verify on singletons. -/
-theorem kerSet_preimage {y : H → L} (f : G → H)
-    (he : ∀ j, kerSet hi x (f ⁻¹' {j}) = y j) (s) :
-    kerSet hi x (f ⁻¹' s) = kerSet hi y s := by
-  refine eq_of_forall_le_iff fun u => ?_
-  simp only [le_kerSet_iff, ← he, mem_preimage, mem_singleton_iff]
-  exact ⟨fun ⟨h, k⟩ => ⟨h, fun j hj => ⟨h, fun i e => k i (e ▸ hj)⟩⟩,
-    fun ⟨h, k⟩ => ⟨h, fun i hs => (k _ hs).2 i rfl⟩⟩
 
 section Coarsen
 
 variable [IsModularLattice L] (h : KernelPart lo hi x) {y : H → L} (f : G → H)
   (he : ∀ j, kerSet hi x (f ⁻¹' {j}) = y j)
 include h he
-
-theorem KernelPart.coarsen : KernelPart lo hi y where
-  le := h.le
-  mem j := he j ▸ h.mem_kerSet _
-  univ := by rw [← kerSet_preimage f he, preimage_univ, h.univ]
-  sup j := by rw [← he, ← kerSet_preimage f he, preimage_compl]; exact (h.compl _).sup
-
-theorem KernelPart.coarsen_stable (hu : KerStable lo hi x u) :
-    KerStable lo hi y u where
-  mem := hu.mem
-  splits j := by rw [← he, ← kerSet_preimage f he, preimage_compl]; exact h.splits hu _
 
 end Coarsen
 

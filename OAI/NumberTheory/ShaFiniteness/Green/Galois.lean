@@ -91,32 +91,10 @@ lemma mem_iff_fixed {z : ℂ} :
   obtain ⟨x,rfl⟩ := (e ▸ mem_adjoin_simple_self _ _ : z ∈ (⊥ : IntermediateField K ℂ))
   exact x.property
 
-/-- Invariants; no closure assumption needed. -/
-def invariants (s : Set AutC) : Amb where
-  carrier := {x | ∀ g ∈ s, g x = x}
-  zero_mem' := fun _ _ => map_zero _
-  one_mem' := fun _ _ => map_one _
-  add_mem' hx hy g hg := by rw [map_add, hx g hg, hy g hg]
-  mul_mem' hx hy g hg := by rw [map_mul, hx g hg, hy g hg]
-  inv_mem' _ hx g hg := by rw [map_inv₀, hx g hg]
-  algebraMap_mem' x g _ := by simp
-
-lemma mem_invariants {s : Set AutC} {x} :
-    x ∈ invariants s ↔ ∀ g ∈ s, g x = x := Iff.rfl
-
 variable {L : Amb} {g h : AutC}
-
-lemma fixes_iff_le : Fixes g K ↔ K ≤ invariants {g} := by
-  simp [Fixes, SetLike.le_def, mem_invariants]
-
-lemma fixes_sup : Fixes g (K ⊔ L) ↔ Fixes g K ∧ Fixes g L := by
-  simp [fixes_iff_le]
 
 lemma Fixes.mono (hg : Fixes g L) (e : K ≤ L) : Fixes g K :=
   fun x hx => hg x (e hx)
-
-lemma Fixes.sup (hg : Fixes g K) (hg' : Fixes g L) : Fixes g (K ⊔ L) :=
-  fixes_sup.mpr ⟨hg,hg'⟩
 
 lemma Fixes.one (K : Amb) : Fixes 1 K := fun _ _ => rfl
 
@@ -125,8 +103,5 @@ lemma Fixes.mul (hg : Fixes g K) (hh : Fixes h K) : Fixes (g*h) K :=
 
 lemma Fixes.inv (hg : Fixes g K) : Fixes g⁻¹ K :=
   fun x hx => g.injective ((g.apply_symm_apply x).trans (hg x hx).symm)
-
-lemma map_mem_alg (g : AutC) {x} : g x ∈ alg ↔ x ∈ alg :=
-  map_mem_algebraicClosure_iff g.toRingHom.toRatAlgHom
 
 end OAI.NumberTheory.ShaFiniteness

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.DescPi
@@ -69,15 +70,6 @@ theorem sum_eq_single (i : I) (h : ∀ j, j ≠ i → x j = 0) :
     · rw [Hom.eval_single_of_ne hj,h j hj]
   rw [k,Hom.codiag_single]
 
-@[simp] theorem sum_ite_eq [DecidableEq I] (i : I) (f : I → X.El s) :
-    (∑ₑ j, if j = i then f j else 0) = f i := by
-  rw [sum_eq_single i (by simp +contextual),ite_eq_left rfl]
-
-
-@[simp] theorem sum_ite_eq' [DecidableEq I] (i : I) (f : I → X.El s) :
-    (∑ₑ j, if i = j then f j else 0) = f i := by
-  rw [sum_eq_single i (by intro j h; simp [Ne.symm h]),ite_eq_left rfl]
-
 theorem sum_view {p : I → C.Pin s X.wire} {k : ∀ i, p i ∈ₕ X.num}
     (hp : Legal p := by legal) :
     (∑ₑ i, X.view (p i) (k i)) = X.view (∑ₚ i, p i) (Zone.sum_mem k hp) := by
@@ -96,11 +88,6 @@ theorem sum_view {p : I → C.Pin s X.wire} {k : ∀ i, p i ∈ₕ X.num}
   obtain ⟨p,hp,k,rfl⟩ := lift_view hz
   simp (disch := licit) [sum_view]
 
-
-theorem sum_pair {y : I → Y.El s}
-    (hx : Legal x := by legal) (hy : Legal y := by legal) :
-    (∑ₑ i, (x i).pair (y i)) = (∑ₑ i, x i).pair (∑ₑ i, y i) := by
-  ext <;> simp (disch := licit)
 
 end Obj.El
 

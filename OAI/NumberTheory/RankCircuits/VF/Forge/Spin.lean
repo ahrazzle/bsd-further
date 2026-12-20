@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Convoy
@@ -20,7 +21,6 @@ variable (z : Archive)
 /-- Spectator matrix. -/
 abbrev Band := z.k.mat z.Spect z.Spect
 
-abbrev rate (P : Band z) := NF.price P / z.main.n
 abbrev cost (P : Band z) := NF.ht P / z.main.n
 
 /-- Strand in main vertical. -/

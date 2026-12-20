@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Grid.Index
@@ -86,11 +87,8 @@ instance [CommRing R] : CommRing (I ⟶ᵢ fixed R) where
 namespace Arr
 
 @[simp] theorem zero_apply [Zero R] (i : I) : (0 : I ⟶ᵢ fixed R) i = 0 := by standardize; rfl
-@[simp] theorem one_apply [One R] (i : I) : (1 : I ⟶ᵢ fixed R) i = 1 := by standardize; rfl
 @[simp] theorem add_apply [Add R] (x y : I ⟶ᵢ fixed R) (i : I) :
     (x+y) i = x i + y i := by standardize; rfl
-@[simp] theorem mul_apply [Mul R] (x y : I ⟶ᵢ fixed R) (i : I) :
-    (x*y) i = x i * y i := by standardize; rfl
 @[simp] theorem sub_apply [Sub R] (x y : I ⟶ᵢ fixed R) (i : I) :
     (x-y) i = x i - y i := by standardize; rfl
 @[simp] theorem neg_apply [Neg R] (x : I ⟶ᵢ fixed R) (i : I) :

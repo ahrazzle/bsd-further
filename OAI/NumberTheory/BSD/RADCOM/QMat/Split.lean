@@ -37,22 +37,8 @@ theorem vec_apply [Fintype κ] (A : QMat ι κ) (x : κ → ℝ) (i : ι) :
   rw [vec_def, mul_apply_fintype]
   simp [Quaternion.mul_coe_eq_smul]
 
-theorem vec_single [Finite κ] [DecidableEq κ] (A : QMat ι κ) (i : ι) (j : κ) :
-    A.vec (Pi.single j 1) i () = A i j := by
-  cases nonempty_fintype κ
-  simp [vec_apply, Pi.single_apply]
-
-theorem vec_injective [Finite κ] : Function.Injective (vec (ι := ι) (κ := κ)) := by
-  classical
-  intro A B h
-  exact ext fun i j => by
-    rw [← vec_single A i j, ← vec_single B i j, h]
-
 theorem mul_vec [Finite ν] (A : QMat ι κ) (B : QMat κ ν) (x : ν → ℝ) :
     (A * B).vec x = A * B.vec x := QMat.mul_assoc _ _ _
-
-@[simp] theorem one_vec [Finite ι] (x : ι → ℝ) :
-    (1 : QMat ι ι).vec x = realCol x := one_mul _
 
 theorem ofReal_vec [Finite ι] [Fintype κ] (A : Matrix ι κ ℝ) (x : κ → ℝ) :
     (ofReal A).vec x = realCol (A.mulVec x) := by
@@ -100,9 +86,6 @@ theorem coord_apply (x : QCol ι) (j : ι × Fin 4) :
   rw [split_vec_apply]
   simpa only [coord_apply, qb.repr_apply_apply] using qb.sum_repr (x i ())
 
-theorem split_vec_injective [Finite ι] : Function.Injective (split ι).vec :=
-  Function.LeftInverse.injective coord_split_vec
-
 theorem split_vec_surjective [Finite ι] : Function.Surjective (split ι).vec :=
   Function.RightInverse.surjective split_vec_coord
 
@@ -127,9 +110,5 @@ theorem split_mul_adj [Finite ι] :
     norm_num [Fin.sum_univ_four, ← Quaternion.coe_mul_eq_smul]
     exact (map_ofNat (algebraMap ℝ ℍ) 4).symm
   · simp [h, Ne.symm h]
-
-@[simp] theorem select_vec [Finite ι] [Finite κ] (f : ι → κ) (x : κ → ℝ) :
-    (select f).vec x = realCol (x ∘ f) := by
-  exact ext fun i j => by rw [vec_def, select_mul_apply]; rfl
 
 end OAI.NumberTheory.BSD.RADCOM.QMat

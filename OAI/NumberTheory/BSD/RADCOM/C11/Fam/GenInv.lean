@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Ring.Subring.Basic
@@ -129,18 +130,10 @@ namespace GenInv
 
 theorem mono (h : GenInv s) (hst : s ⊆ t) : GenInv t := fun x => (h x).mono hst
 
-theorem trans (h : GenInv s) (hst : ∀ a ∈ s, FromInv t a) : GenInv t :=
-  fun x => (h x).trans hst
-
 variable [FunLike F R S] [RingHomClass F R S]
 
 theorem comm_map (h : GenInv s) (φ : F) {y : S} (hy : ∀ a ∈ s, Commute (φ a) y) (b : R) :
     Commute (φ b) y := (h b).comm_map _ hy
-
-theorem map (h : GenInv s) (φ : F) (surj : Function.Surjective φ) : GenInv (φ '' s) := by
-  intro b
-  obtain ⟨a,rfl⟩ := surj b
-  exact (h a).map _
 
 end GenInv
 

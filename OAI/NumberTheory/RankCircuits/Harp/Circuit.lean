@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -11,20 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Harp.Pool
 open EC Igneous NSA Growth
 
 variable {E : Env} {I A : Obj.{0}} {g : Scale} {P : Pool E I}
-
-/-- Size criterion for repetitions. -/
-def Short (k : Counts A) := ∀ z, alto.Mod (k z)
-
-theorem Short.onPins {k : Counts I} (h : Short k) : Short (onPins k) :=
-  fun p => by rw [onPins_apply]; exact h _
-
-theorem short_volumes {a : QPack E I A}
-    {w} (hw : Fine E g w) {k : Counts A}
-    (h : P.Combo g a (volumes w a k)) (ge : ∀ z, Literal E (Query.rate (a z))) : Short k := by
-  intro z
-  have := h.mod z
-  rw [volumes_apply] at this
-  trop [(h.valid z).fine,ge z]
 
 theorem Ready.make_circuit [HFinite I] (r : P.Ready g) {u} (h : P.Valid g u) :
     ∃ (a : QPack E I (extraPages I)) (k : Counts (pins I)),

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Norm.Op
 
@@ -34,11 +35,6 @@ lemma mv_kron_tmul (A : Matrix Y X K) (B : Matrix Y' X' K) (T) (T') :
   rw [mv_kron]
   simp_rw [tmul, mv_apply, Finset.sum_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-
-lemma mv_kron_one [DecidableEq X'] (A : Matrix Y X K) (T : X × X' → K) :
-    mv (A ⊗ₖ (1 : Matrix X' X' K)) T = (fun i => mv A (fun x => T (x, i.2)) i.1) := by
-  ext
-  simp [mv_kron]
 
 /-- Sum of scores, on product. -/
 def pairScore {X Y : Type} (s : X → ℝ) (t : Y → ℝ) : X × Y → ℝ :=
@@ -128,39 +124,6 @@ lemma feeOp_kron (A : Matrix Y X K) (B : Matrix Y' X' K) :
 lemma feeOp_kron_one [DecidableEq X'] (A : Matrix Y X K) :
     C.feeOp (A ⊗ₖ (1 : Matrix X' X' K)) ≤ C.feeOp A :=
   (C.feeOp_kron ..).trans (add_le_of_nonpos_right (C.feeOp_one))
-
-lemma exists_norming [C.Full] {T : X → K} (hT : T ≠ 0) :
-    ∃ A : X → K, A ≠ 0 ∧ C.mass A + C.mass T = C.scalar (∑ᶠ x, A x * T x) := by
-  let := Fintype.ofFinite X
-  obtain ⟨x₀, hx₀⟩ := Function.ne_iff.mp hT
-  simp_rw [finsum_eq_sum_of_fintype]
-  by_cases h : C.arch
-  case neg =>
-    obtain ⟨x, _, hx⟩ := Finset.exists_max_image Finset.univ (fun x => C.scalar (T x))
-      ⟨x₀, Finset.mem_univ _⟩
-    have eq : C.scalar (T x) = C.mass T := by
-      refine le_antisymm (C.le_mass ..) ?_
-      rw [mass_eq, C.c_nonarch h, OAI.NumberTheory.ExtendedRiemannHypothesis.soft_zero]
-      exact Finset.sup_le hx
-    refine ⟨Pi.single x 1, fun e => ?_, ?_⟩
-    · simpa using congrFun e x
-    · simp [mass_single, Pi.single_apply, eq]
-  obtain ⟨e, he⟩ := Full.full h
-  let A x := e.symm ((starRingEnd ℂ) (e (T x)))
-  have hab (x) : C.abv (A x) = C.abv (T x) := by simp [← he, A]
-  refine ⟨A, fun h0 => (C.abv.pos hx₀).ne' ?_, ?_⟩
-  · rw [← hab, h0, Pi.zero_apply, map_zero]
-  have hF : C.F A = C.F T := congrArg C.magnitude (funext hab)
-  apply C.uncharge_strictMono.injective
-  rw [C.uncharge_add, C.uncharge_mass, C.uncharge_mass, hF,
-    C.uncharge_scalar, ← he, map_sum]
-  have he' (x) : e (A x * T x) = (C.abv (T x) ^ 2 : ℝ) := by
-    rw [map_mul, show e (A x) = _ from e.apply_symm_apply _,
-      Complex.conj_mul', he, Complex.ofReal_pow]
-  simp_rw [he', ← Complex.ofReal_sum]
-  rw [F, magnitude, ite_eq_left h, finsum_eq_sum_of_fintype,
-    Real.mul_self_sqrt (by positivity), Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-  rfl
 
 end Tariff
 

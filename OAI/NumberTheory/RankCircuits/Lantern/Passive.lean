@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: Exact shelving via binned packet recodings.
 public import OAI.NumberTheory.RankCircuits.Lantern.Node
@@ -63,12 +64,6 @@ theorem Node.d_parallel (h : z.Node p Y) {f : HPerm (Actor z.E)}
     (m : ∀ r, r ∈ p.rows → Parallel r f) :
     Y.d (z.permActor f Y) ≤ z.seed.d (z.permActor f z.seed) :=
   h.d_aut _ fun _ a => z.cost_parallel a m
-
-theorem Node.parallel (h : z.Node p Y) {f : HPerm (Actor z.E)}
-    (m : ∀ r, r ∈ p.rows → Parallel r f)
-    (e : z.permActor f z.seed = z.seed) :
-    z.permActor f Y = Y :=
-  h.aut _ (fun _ a => z.cost_parallel a m) e
 
 /-- Fixed by all row-local note actions. -/
 def Shelves (z : Archive) [z.Ukulele] (r : Row) (Z : z.Z.Pt) : Prop :=

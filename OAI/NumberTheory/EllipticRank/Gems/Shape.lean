@@ -76,15 +76,6 @@ theorem smul_def (r : C → ℤ) (x : Layer c A) : r • x = r c • x := rfl
     get c A (r • x) = r c • get c A x := by
   rw [smul_def, map_zsmul]
 
-/-- Any additive map works within a cell. -/
-def lin {B : Type} [AddCommGroup B] (f : A →+ B) (c : C) :
-    Layer c A →ₗ[C → ℤ] Layer c B where
-  __ := (get c _).symm.toAddMonoidHom.comp (f.comp (get c _).toAddMonoidHom)
-  map_smul' := by
-    intro r x
-    rw [smul_def, RingHom.id_apply, smul_def]
-    exact map_zsmul ((get c _).symm.toAddMonoidHom.comp (f.comp (get c _).toAddMonoidHom)) _ _
-
 end Layer
 
 namespace Shape
@@ -104,10 +95,6 @@ abbrev of (g : Grid) {S : Type} [Finite S] (cell : S → g.C) : Shape g where
   coord := .piCongrRight fun s => Layer.get (cell s) _
   coord_smul r x s := Layer.get_smul r (x s)
 
-theorem of_coord {S : Type} [Finite S] (cell : S → g.C)
-    (x : (of g cell).Sig) (s : S) :
-    (of g cell).coord x s = Layer.get (cell s) g.R (x s) := rfl
-
 abbrev empty (g : Grid) := of g (S := Empty) Empty.elim
 
 instance : Inhabited (Shape g) := ⟨empty g⟩
@@ -124,11 +111,6 @@ abbrev prod (α β : Shape g) : Shape g where
     | inl t => exact α.coord_smul r x.1 t
     | inr t => exact β.coord_smul r x.2 t
 
-theorem prod_coord_inl {α β : Shape g} (x : (α.prod β).Sig) (s : α.slot) :
-    (α.prod β).coord x (.inl s) = α.coord x.1 s := rfl
-theorem prod_coord_inr {α β : Shape g} (x : (α.prod β).Sig) (s : β.slot) :
-    (α.prod β).coord x (.inr s) = β.coord x.2 s := rfl
-
 /-- Shape product; signals are literal tuples. -/
 abbrev pi {ι : Type} [Finite ι] (α : ι → Shape g) : Shape g where
   slot := (i : ι) × (α i).slot
@@ -137,10 +119,6 @@ abbrev pi {ι : Type} [Finite ι] (α : ι → Shape g) : Shape g where
   coord := (AddEquiv.piCongrRight fun i => (α i).coord).trans
     (LinearEquiv.piCurry ℤ (fun _ _ => g.R)).symm.toAddEquiv
   coord_smul r x s := (α s.1).coord_smul r (x s.1) s.2
-
-theorem pi_coord {ι : Type} [Finite ι] (α : ι → Shape g)
-    (x : (pi α).Sig) (s) :
-    (pi α).coord x s = (α s.1).coord (x s.1) s.2 := rfl
 
 /-- Shape volume. -/
 def vol (α : Shape g) : ℝ := ∑ᶠ s, g.mass (α.cell s)
@@ -179,11 +157,6 @@ def iso (e : α.slot ≃ β.slot) (h : ∀ s, β.cell (e s) = α.cell s) : α.Is
     funext s
     obtain ⟨s, rfl⟩ := e.surjective s
     simp [coord_smul, h]
-
-@[simp] theorem coord_iso (e : α.slot ≃ β.slot) (h : ∀ s, β.cell (e s) = α.cell s)
-    (x : α.Sig) (s) :
-    β.coord (iso e h x) s = α.coord x (e.symm s) := by
-  simp [iso]
 
 /-- Small normalized shapes. -/
 structure Code (g : Grid) where

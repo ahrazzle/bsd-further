@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Recipe
@@ -58,14 +59,6 @@ lemma color_sign (i) : color d q i = 1 ∨ color d q i = -1 := by
 
 private lemma ofFinite_rw {ι : Type} [g : Fintype ι] (f : Fintype ι) :
     @Finset.univ ι f = @Finset.univ _ g := by congr!
-
-lemma u_mean_zero :
-    hexpect (HDist.unif lane) (fun i => jitterU i) = 0 := by
-  have t := teethP
-  standardize with t
-  rw [FProb.eval_uniform, ofFinite_rw]
-  rw [Fintype.sum_prod_type_right]
-  simp [t.jitter_sum]
 
 lemma u_color_zero :
     hexpect (HDist.unif lane) (fun i => jitterU i * color d q i) = 0 := by

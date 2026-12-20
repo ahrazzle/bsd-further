@@ -49,10 +49,6 @@ lemma shift (hx : S.On A x) (s : ℝ) : S.On A (shift x s) := Lives.shift hx s
 
 lemma dil (hx : S.On A x) (s : ℝ) : S.On A (dil s x) := Lives.dil hx s
 
-lemma inf (hx : S.On A x) (hy : S.On A y) : S.On A (x ⊓ y) := Lives.inf hx hy
-
-lemma sup (hx : S.On A x) (hy : S.On A y) : S.On A (x ⊔ y) := Lives.sup hx hy
-
 lemma cadd (hx : S.On A x) (hy : S.On A y) : S.On A (cadd x y) := Lives.cadd hx hy
 
 lemma chord (hx : S.On A x) (hy : S.On A y) (t) : S.On A (chord x y t) := Lives.chord hx hy t

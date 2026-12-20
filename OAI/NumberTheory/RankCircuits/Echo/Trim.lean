@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Echo.Shutter
@@ -67,16 +68,6 @@ theorem CanTrim.trim_surj (t : r.CanTrim z w h) : (r.trim z w h).Surjective := b
   apply epi_outer (f := r.panel z)
   rw [t.trim_panel]
   exact ((r.crop w h).panel_surj z).comp (cut_surj t.1.has t.width t.1.width (by trop))
-
-theorem CanTrim.trim_comp (t : r.CanTrim z w h) {w' h'}
-    (t' : (r.crop w h).CanTrim z w' h') :
-    ((r.crop w h).trim z w' h').comp (r.trim z w h) = r.trim z w' h' := by
-  have le : w' ≤ w := t'.2.2.1
-  have t0 : r.CanTrim z w' h' :=
-    ⟨t.1,t'.2.1,le.trans t.2.2.1,t'.2.2.2.1,t'.2.2.2.2.trans t.2.2.2.2⟩
-  apply cancel_epi (r.panel_surj z)
-  rw [t0.trim_panel, Hom.comp_assoc, t.trim_panel, ←Hom.comp_assoc, t'.trim_panel, Hom.comp_assoc,
-    ←z.cut_comp t.1.has t'.width t.width t.1.width (by trop) (by trop)]
 
 theorem CanTrim.trim_shutter (t : r.CanTrim z w h) (f : r.Fits z s) :
     (r.trim z w h).comp (r.shutter z s) = (r.crop w h).shutter z s := by

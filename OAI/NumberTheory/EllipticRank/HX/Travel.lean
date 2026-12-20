@@ -33,8 +33,6 @@ theorem travel_comm (U V : C.Zone A) : U.travel V = V.travel U := add_comm ..
 
 @[simp] theorem travel_self (U : C.Zone A) : U.travel U = 0 := travel_zero.mpr rfl
 
-@[simp] theorem travel_bot (U : C.Zone A) : U.travel ⊥ = U.dim := by simp [travel]
-
 theorem travel_sup (U V : C.Zone A) :
     U.travel V = 2*(U ⊔ V).dim - U.dim - V.dim := by
   rw [travel,leak_eq,leak_eq,sup_comm V]
@@ -45,10 +43,6 @@ theorem travel_inf (U V : C.Zone A) :
   rw [travel,leak,leak,inf_comm V]
   ring
 
-theorem travel_triangle (U V W : C.Zone A) : U.travel W ≤ U.travel V + V.travel W := by
-  unfold travel
-  linarith [leak_triangle U V W, leak_triangle W V U]
-
 theorem travel_sort (U V W Z : C.Zone A) :
     (U ⊓ V).travel (W ⊓ Z) + (U ⊔ V).travel (W ⊔ Z) ≤ U.travel W + V.travel Z := by
   simp only [travel_inf]
@@ -56,11 +50,6 @@ theorem travel_sort (U V W Z : C.Zone A) :
   have d : (U ⊓ W) ⊔ (V ⊓ Z) ≤ (U ⊔ V) ⊓ (W ⊔ Z) :=
     sup_le (inf_le_inf le_sup_left le_sup_left) (inf_le_inf le_sup_right le_sup_right)
   linarith [dim_inf_add_sup U V, dim_inf_add_sup W Z, dim_inf_add_sup (U ⊓ W) (V ⊓ Z), dim_mono d]
-
-theorem travel_prod (U : C.Zone A) (V : C.Zone B) (W : C.Zone A) (Z : C.Zone B) :
-    (U.prod V).travel (W.prod Z) = U.travel W + V.travel Z := by
-  simp only [travel,leak_prod]
-  ring
 
 end Zone
 
@@ -96,10 +85,6 @@ theorem travel_inf (U V : X.Sub) :
     U.travel V = U.dim + V.dim - 2*(U ⊓ V).dim := by
   rw [travel,leak,leak,inf_comm V]
   ring
-
-theorem travel_triangle (U V W : X.Sub) : U.travel W ≤ U.travel V + V.travel W := by
-  unfold travel
-  linarith [leak_triangle U V W, leak_triangle W V U]
 
 @[simp] theorem travel_zone (U V : X.Sub) :
     U.zone.travel V.zone = U.travel V := by rw [Zone.travel,leak_zone,leak_zone]; rfl

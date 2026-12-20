@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Letter
 public import OAI.NumberTheory.BSD.RADCOM.C11.Word.Equiv
@@ -153,9 +154,6 @@ variable {w : Words W U} (J)
 
 theorem ZeroTotal.group (h : w.ZeroTotal) : (w.group J).ZeroTotal :=
   fun p A => h (Function.uncurry p) (A.flatten (.refl _))
-
-theorem Nonpos.group (h : w.Nonpos) : (w.group J).Nonpos :=
-  fun {_ _ _ _} p {A} => h (Function.uncurry p) (A := A.flatten (.refl _))
 
 theorem Scalars.group {K : Type*} [Field K] [C.Linear K]
     (h : w.Scalars K) : (w.group J).Scalars K :=

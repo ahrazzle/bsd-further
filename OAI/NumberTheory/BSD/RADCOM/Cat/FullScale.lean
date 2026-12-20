@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
 
@@ -22,12 +23,5 @@ lemma exists_rk_eq {r : ℝ} (h : 0 ≤ r) : ∃ X : C.Ob, X.rk = r :=
 
 lemma rk_scaler {r : ℝ} (h : 0 ≤ r) : (C.scaler r).rk = r :=
   Classical.epsilon_spec (C.exists_rk_eq h)
-
-/-- Transfer full scale (e.g., along a length preserving functor). -/
-lemma fullScale_of_rk {D : Sheet} [D.Length]
-    (h : ∀ X : C.Ob, ∃ Y : D.Ob, Y.rk = X.rk) : D.FullScale where
-  has_scale _ hr := by
-    obtain ⟨X,e⟩ := C.exists_rk_eq hr
-    exact e ▸ h X
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

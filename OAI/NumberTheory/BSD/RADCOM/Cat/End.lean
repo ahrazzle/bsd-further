@@ -42,12 +42,6 @@ theorem tensor_add : f.tensor (g + g') = f.tensor g + f.tensor g' :=
 theorem add_tensor : (f + f').tensor g = f.tensor g + f'.tensor g :=
   ext (add_mul_arr (f.par f') _)
 
-@[simp] theorem tensor_neg : f.tensor (-g) = -f.tensor g := ext (mul_neg_arr ..)
-@[simp] theorem neg_tensor : (-f).tensor g = -f.tensor g := ext (neg_mul_arr ..)
-
-theorem tensor_sub : f.tensor (g - g') = f.tensor g - f.tensor g' :=
-  ext (mul_sub_arr _ (g.par g'))
-
 section
 variable {ι : Type*}
 
@@ -78,11 +72,6 @@ theorem tensor_mul_tensor (a a' : X.End) (b b' : Y.End) :
     a.tensor b * a'.tensor b' = (a * a').tensor (b * b') :=
   tensor_comp_tensor ..
 
-theorem tensor_commute {a a' : X.End} {b b' : Y.End} (ha : Commute a a') (hb : Commute b b') :
-    Commute (a.tensor b) (a'.tensor b') := by
-  show _ * _ = _ * _
-  rw [tensor_mul_tensor, tensor_mul_tensor, ha.eq, hb.eq]
-
 end Hom
 
 /-- Tensor on right with identity. -/
@@ -104,15 +93,8 @@ def endLeft (X Y : C.Ob) : X.End →+* (Y * X).End where
 section
 variable (X Y)
 
-theorem endRight_apply (a : X.End) : X.endRight Y a = a.tensor 1 := rfl
-theorem endLeft_apply (a : X.End) : X.endLeft Y a = (1 : Y.End).tensor a := rfl
-
 @[simp] theorem arr_endRight (a : X.End) : (X.endRight Y a).arr = a.arr * Y.id := rfl
 @[simp] theorem arr_endLeft (a : X.End) : (X.endLeft Y a).arr = Y.id * a.arr := rfl
-
-theorem endRight_mul_endLeft (a : X.End) (b : Y.End) :
-    X.endRight Y a * Y.endLeft X b = a.tensor b := by
-  rw [endRight_apply, endLeft_apply, Hom.tensor_mul_tensor, mul_one, one_mul]
 
 end
 
@@ -134,10 +116,6 @@ namespace Hom
 
 variable (f : X.Hom X') (g : Y.Hom Y')
 
-omit [C.Tensor] [C.Compatible K] in
-private theorem a_comp (a : K) : (algebraMap K X'.End a).comp f = a • f :=
-  ext (sca_comp a f.on.tgt)
-
 end Hom
 
 def endRightAlg (X Y : C.Ob) (K : Type*) [Field K] [C.Linear K] [C.Compatible K] :
@@ -149,10 +127,5 @@ def endLeftAlg (X Y : C.Ob) (K : Type*) [Field K] [C.Linear K] [C.Compatible K] 
     X.End →ₐ[K] (Y * X).End where
   __ := X.endLeft Y
   commutes' a := Hom.one_tensor_algebraMap a
-
-theorem endRightAlg_apply (X Y : C.Ob) (a : X.End) :
-    X.endRightAlg Y K a = X.endRight Y a := rfl
-theorem endLeftAlg_apply (X Y : C.Ob) (a : X.End) :
-    X.endLeftAlg Y K a = X.endLeft Y a := rfl
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Ob

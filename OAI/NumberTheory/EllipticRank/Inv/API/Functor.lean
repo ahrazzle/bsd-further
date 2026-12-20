@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.API.Pile
@@ -12,17 +13,6 @@ variable {W W' : Type*} {α : W → Type} {β : W' → Type} {ι : Type}
 variable {P : Ports}
 
 namespace Pile
-
-/-- Forget starts/tests. -/
-def bag : Pile α P →+ Multiset W where
-  toFun := Quotient.lift (fun A => A.slots.bag) (fun _ _ h => Block.Same.bag h)
-  map_zero' := SlotList.bag_nil
-  map_add' x y := induction x fun A => induction y fun B => SlotList.bag_prod A.slots B.slots
-
-@[simp] theorem bag_pile (A : Block α P) : bag A.pile = A.slots.bag := rfl
-
-@[simp] theorem bag_out (x : Pile α P) : x.out.slots.bag = bag x := by
-  rw [← bag_pile,pile_out]
 
 end Pile
 
@@ -56,10 +46,6 @@ def map (ρ : Rename α β) : Pile α P →+ Pile β P where
   map_zero' := Block.pile_eq.mpr (Block.map_nil ρ)
   map_add' x y := induction x fun A => induction y fun B =>
     Block.pile_eq.mpr (Block.map_prod ρ A B)
-
-@[simp] theorem bag_map (ρ : Rename α β) (x : Pile α P) :
-    bag (map ρ x) = (bag x).map ρ.slot :=
-  induction x fun A => A.slots.bag_map _
 
 end Pile
 

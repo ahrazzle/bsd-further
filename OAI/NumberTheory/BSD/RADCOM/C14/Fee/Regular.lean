@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Flags
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Generic
@@ -93,14 +94,6 @@ omit [BackAPI] in
 @[wt] theorem mix (hx : W.StepF A x) (hy : W.StepF A y) (t : I) : W.StepF A (x.mix y t) := by
   rw [mix_eq (hx.host.trans hy.host.symm)]
   exact (hx.smul _).add (hy.smul _)
-
-theorem joinF {s : Finset ι} {z : ι → W.G.Back.NFlag} (hs : s.Nonempty)
-    (hz : ∀ i ∈ s, W.StepF A (z i)) :
-    W.StepF A ((W.H A).joinF s z) := by
-  have hu := fun i hi => (hz i hi).host
-  refine ⟨⟨rfl, fun t => ?_⟩, simple_joinF hs hu (fun i hi => (hz i hi).simple)⟩
-  rw [cut_joinF hs hu, ← Finset.sup'_eq_sup hs]
-  exact Finset.sup'_induction hs _ (fun _ x _ y => x.sup y) (fun i hi => (hz i hi).regular t)
 
 theorem act (hx : W.StepF A x) (hf : f :ₒ A.back ⟶ B.back) (i : f.Iso) (b : W.Bundle B) :
     W.StepF B ((W.Harr f).act x) := by

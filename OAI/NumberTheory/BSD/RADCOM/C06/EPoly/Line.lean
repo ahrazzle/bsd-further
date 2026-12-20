@@ -84,20 +84,6 @@ theorem line_lin (L : E →L[ℝ] ℝ) : line x v (lin L) = C (L x) + X * C (L v
 
 open Filter Topology
 
-/-- Polynomial continuation. -/
-theorem ext_nhds {p q : Poly E} {x : E} (h : p =ᶠ[𝓝 x] q) : p = q := by
-  apply Poly.ext
-  intro y
-  have hh : line x (y - x) p = line x (y - x) q := by
-    apply Polynomial.eq_of_infinite_eval_eq
-    apply infinite_of_mem_nhds 0
-    simp only [eval_line]
-    have ht : Tendsto (fun t : ℝ => x + t • (y - x)) (𝓝 0) (𝓝 x) := by
-      have hc : Continuous (fun t : ℝ => x + t • (y - x)) := by fun_prop
-      simpa using hc.tendsto 0
-    exact ht.eventually h
-  simpa using congrArg (eval (1 : ℝ)) hh
-
 /-- Line coefficients are polynomial in both arguments (or any polynomial parameters). -/
 theorem isPoly_coeff_line {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {x v : F → E}

@@ -77,9 +77,6 @@ lemma snap_eq_iff {x : ℝ} (hx : x ∈ Ico 1 (p.val : ℝ)) :
   rw [← le_sub_iff_add_le', ← sub_lt_iff_lt_add', div_le_iff₀ (n_pos_real i),
     lt_div_iff₀ (n_pos_real i)]
 
-lemma snap_r : snap p i m.r = m :=
-  (m.snap_eq_iff m.r_mem).mpr ⟨le_rfl, m.r_lt_nextR⟩
-
 end
 
 variable (i)

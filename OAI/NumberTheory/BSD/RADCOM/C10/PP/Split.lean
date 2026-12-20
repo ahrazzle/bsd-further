@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Desk
@@ -149,23 +150,6 @@ def glue (t : PinSplit P R Q) (u : PinEmb P Q') (v : PinEmb R Q')
   · ext j
     exact t.pin.glue_left _ _ hp j
 
-@[simp] theorem right_glue : t.right.trans (t.glue u v ha hp) = v := by
-  apply PinEmb.ext
-  · simp [ha]
-  · ext j
-    exact t.pin.glue_right _ _ hp j
-
-include t in
-theorem emb_ext {a b : PinEmb Q Q'}
-    (hl : t.left.trans a = t.left.trans b)
-    (hr : t.right.trans a = t.right.trans b) : a = b := by
-  apply PinEmb.ext
-  · simpa using congrArg PinEmb.anc hl
-  · ext j
-    induction j using t.pin.eliminate with
-    | left j => exact congrArg (fun k => k.pin j) hl
-    | right j => exact congrArg (fun k => k.pin j) hr
-
 end PinSplit
 
 variable [Finite J] {P' R' Q' : Pins J}
@@ -182,12 +166,6 @@ namespace PinSplit.Square
 
 variable {t : PinSplit P R Q} {t' : PinSplit P' R' Q'}
   {e : PinEmb P P'} {f : PinEmb Q Q'}
-
-theorem left_anc (p : t.Square t' e f) : e.anc = f.anc := by
-  simpa using congrArg PinEmb.anc p.left_full.symm
-
-theorem right_anc (p : t.Square t' e f) : p.right.anc = f.anc := by
-  simpa using congrArg PinEmb.anc p.right_full.symm
 
 theorem full_pin_right (p : t.Square t' e f) (j) :
     f.pin (t.right.pin j) = t'.right.pin (p.right.pin j) :=
@@ -224,27 +202,8 @@ end PinSplit.Square
 
 namespace PinSplit
 
-/-- Square induced by embeddings of the left and right parts. -/
-def cross (t : PinSplit P R Q) (t' : PinSplit P' R' Q')
-    (u : PinEmb P P') (v : PinEmb R R') (ha : u.anc = v.anc) :
-    PinEmb Q Q' :=
-  t.glue (u.trans t'.left) (v.trans t'.right) (by simp [ha])
-    (fun _ _ => t'.pin.disj _ _)
-
 variable (t : PinSplit P R Q) (t' : PinSplit P' R' Q')
     (u : PinEmb P P') (v : PinEmb R R') (ha : u.anc = v.anc)
-
-@[simp] theorem left_cross :
-    t.left.trans (t.cross t' u v ha) = u.trans t'.left := by
-  rw [cross, left_glue]
-
-@[simp] theorem right_cross :
-    t.right.trans (t.cross t' u v ha) = v.trans t'.right := by
-  rw [cross, right_glue]
-
-def squareCross (hs : Function.Surjective v.pin) :
-    t.Square t' u (t.cross t' u v ha) :=
-  ⟨v, left_cross .., right_cross .., hs⟩
 
 end PinSplit
 

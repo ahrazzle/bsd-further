@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Lab.Reel
 public import OAI.NumberTheory.EllipticRank.XTR.Lab.Wall
@@ -125,9 +126,6 @@ theorem over_of_le (x : X.Whole p) (y : Y.Whole p)
   rw [R.over a b]
   focus_sum; intro i
   trop only [wall_le.mp (h (R.mark i))]
-
-theorem over_comm (X Y : E.Ray) : X.over Y - Y.over X = X.tr - Y.tr := by
-  pilot E; intro w; stage (X w) (Y w); intros; trop
 
 @[trop_trigger over] theorem over_nonneg (X Y : E.Ray) : 0 ≤ X.over Y := by
   pilot E; intro w; stage (X w) (Y w); intros; trop

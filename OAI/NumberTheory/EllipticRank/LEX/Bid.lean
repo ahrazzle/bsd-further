@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Limit
@@ -126,10 +127,6 @@ lemma sum {ι : Type*} {s : Finset ι} {X : ι → Test (E.port v) E.Ω} {x : ι
   | @insert i s n ih =>
     rw [Finset.sum_insert n,Finset.sum_insert n]
     exact (h i (by simp)).add (ih fun _ m => h _ (Finset.mem_insert_of_mem m))
-
-lemma bound (h : τ.Discount v X Y x) (g : τ.Valid v X) (k : τ.Valid v Y) :
-    τ.q v X ≤ τ.q v Y + x :=
-  (k.bid.discount h).bound g
 
 end Discount
 

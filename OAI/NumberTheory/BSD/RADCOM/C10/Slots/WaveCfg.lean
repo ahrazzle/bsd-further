@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Group.Defs
 
@@ -37,20 +38,8 @@ instance : Inhabited (WaveCfg Z U) := ⟨0⟩
   | V u z => V (g u) (f z)
   | H u => H (g u)
 
-@[simp] theorem isV_map (f : Z → Z') (g : U → U') (x) :
-    (map f g x).IsV ↔ x.IsV := by
-  cases x <;> rfl
-
 @[simp] theorem isH_map (f : Z → Z') (g : U → U') (x) :
     (map f g x).IsH ↔ x.IsH := by
-  cases x <;> rfl
-
-@[simp] theorem map_id (x : WaveCfg Z U) : map id id x = x := by
-  cases x <;> rfl
-
-theorem map_map {Z'' U'' : Type*}
-    (f : Z → Z') (g : U → U') (f' : Z' → Z'') (g' : U' → U'') (x) :
-    map f' g' (map f g x) = map (f' ∘ f) (g' ∘ g) x := by
   cases x <;> rfl
 
 end WaveCfg

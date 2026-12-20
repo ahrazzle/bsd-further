@@ -33,12 +33,6 @@ theorem arcFlags_arcFlags (hs : z.Live s) (ht : t ≤ s) (hu : u ≤ t) (X) :
 variable (hs : z.Live s) (ht : t ≤ s)
 include hs ht
 
-theorem over_arcFlags_le (X Y) :
-    (z.arcFlags s t X).over (z.arcFlags s t Y) ≤ X.over Y := by
-  layer i
-  rw [z.cut_arcFlags hs ht, z.cut_arcFlags hs ht]
-  exact Hom.leak_image_le ..
-
 theorem over_arcFlags_eq (X Y) :
     (z.arcFlags s t X).over Y = X.leak (z.res s t) Y := by
   layer i
@@ -65,27 +59,12 @@ theorem pieced_arcFlags (x : (z.rad s).Pieced g X) :
     (z.rad t).Pieced g (z.arcFlags s t X) := by
   intro i; rtrop [x i,z.leak_arcFlags_le hs ht (z.res_rad hs ht i) X X]
 
-theorem scalarSettled_arcFlags (gd : g ≤ z.d) (x : z.ScalarSettled s g X) :
-    z.ScalarSettled t g (z.arcFlags s t X) := by
-  intro i m
-  have hi : z.Cheap (z.scalar i) := by trop
-  rtrop [x i m,z.leak_arcFlags_le hs ht (z.res_ver hs ht hi) X X]
-
 omit hs ht
 
 
 structure ArcPair (s t : Slot) (g : Scale) (X : (z.X s).Flag) (Y : (z.X t).Flag) : Prop where
   res : X.SoftVia g (z.res s t) Y
   widen : Y.SoftVia g (z.widen s t) X
-
-theorem arcPair (hs : z.Live s) (ht : t.RadSub s) (x : (z.rad s).Pieced g X) :
-    z.ArcPair s t g X (z.arcFlags s t X) where
-  res := by
-    apply SoftVia.of_via
-    intro i; rw [z.cut_arcFlags hs ht.le]
-  widen := by
-    rw [SoftVia,z.leak_arcFlags_eq hs ht.le,z.widen_res hs ht]
-    exact x.slice _ _
 
 namespace ArcPair
 
@@ -100,47 +79,13 @@ theorem d₁ (p : z.ArcPair s t g X Y) (hs : z.Live s) (ht : t.RadSub s) :
     apply SoftVia.of_via
     intro i; rw [z.cut_arcFlags hs ht.le]
 
-theorem congr (p : z.ArcPair s t g X Y)
-    (sx : g.Tiny (X.d₁ X').val) (sy : g.Tiny (Y.d₁ Y').val) :
-    z.ArcPair s t g X' Y' :=
-  ⟨p.res.congr sx sy,p.widen.congr sy sx⟩
-
-theorem weaken (p : z.ArcPair s t g X Y) {k : Scale} (e : k ≤ g) :
-    z.ArcPair s t k X Y :=
-  ⟨p.res.weaken e,p.widen.weaken e⟩
-
-theorem zero : z.ArcPair s t g 0 0 :=
-  ⟨.zero,.zero⟩
-
-theorem const (a ma) :
-    z.ArcPair s t g ((z.X s).const a ma) ((z.X t).const a ma) :=
-  ⟨.const _ _, .const _ _⟩
-
 variable (p : z.ArcPair s t g X Y) (q : z.ArcPair s t g X' Y')
 include p
 
 theorem shift (a ma) : z.ArcPair s t g (X.shift a ma) (Y.shift a ma) :=
   ⟨p.res.shift a ma,p.widen.shift a ma⟩
 
-theorem clip (a ma) : z.ArcPair s t g (X.clip a ma) (Y.clip a ma) :=
-  ⟨p.res.clip a ma,p.widen.clip a ma⟩
-
-theorem scale {a ma} (m : g.Mod a) : z.ArcPair s t g (X.scale a ma) (Y.scale a ma) :=
-  ⟨p.res.scale m,p.widen.scale m⟩
-
 include q
-
-theorem seg (a) : z.ArcPair s t g (X.seg X' a) (Y.seg Y' a) :=
-  ⟨p.res.seg q.res a,p.widen.seg q.widen a⟩
-
-theorem inf : z.ArcPair s t g (X ⊓ X') (Y ⊓ Y') :=
-  ⟨p.res.inf q.res,p.widen.inf q.widen⟩
-
-theorem sup : z.ArcPair s t g (X ⊔ X') (Y ⊔ Y') :=
-  ⟨p.res.sup q.res,p.widen.sup q.widen⟩
-
-theorem add : z.ArcPair s t g (X + X') (Y + Y') :=
-  ⟨p.res.plus q.res,p.widen.plus q.widen⟩
 
 end ArcPair
 end Station

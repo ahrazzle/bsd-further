@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Topology.OpenPartialHomeomorph.Constructions
@@ -159,10 +160,6 @@ theorem Pulse.unique [BorelSpace X] [SigmaFinite μ] [μ.IsOpenPosMeasure]
     ← h.image m (inter_subset_right.trans inter_subset_left),
     ← h'.image m (inter_subset_right.trans inter_subset_right)]
   exact congrArg ν (EqOn.image_eq (fun _ hy => (he hy.2.1).symm.trans (hd hy.2.2)))
-
-theorem Pulse.pos (h : Pulse μ ν f x r) : 0 < r := by
-  obtain ⟨_,_,h,hx,rfl,_⟩ := h
-  exact h.pos x hx
 
 theorem Pulse.small (h : Pulse μ ν f x r) {s : Set X} (hs : s ∈ 𝓝 x) :
     ∃ (e : OpenPartialHomeomorph X Y) (j : X → ℝ),

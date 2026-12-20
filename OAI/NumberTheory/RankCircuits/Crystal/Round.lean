@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -33,11 +34,6 @@ variable {R : Type*}
 
 def Suede.mat [Ring R] (W : Suede R) (p : R) :=
   cup p W.a * cup p W.b * cup p W.c * cup 1 W.d
-
-lemma Suede.det [CommRing R] (W : Suede R) (p : R) :
-    (W.mat p).det = p ^ 6 := by
-  simp only [mat, Matrix.det_mul, cup_det]
-  ring
 
 open Matrix
 

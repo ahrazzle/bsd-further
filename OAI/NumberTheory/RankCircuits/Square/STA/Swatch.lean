@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Port
@@ -86,7 +87,6 @@ theorem _root_.OAI.NumberTheory.RankCircuits.Square.Params.Valid.worn {m} (h : z
 
 theorem worn_canon (z : Station) : z.Worn .canon := z.valid_canon.worn
 theorem worn_sep (z : Station) : z.Worn .sep := z.valid_sep.worn
-theorem worn_ratio (z : Station) : z.Worn .ratio := z.valid_ratio.worn
 
 theorem Worn.twist (h : z.Worn M) (p : HPrime) {e} (he : z.d.Mod (z.load e)) :
     z.Worn (M.twist p e) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -60,11 +61,6 @@ lemma mono (hf : PowGrowth f) (h : ∀ᶠ x in atTop, |g x| ≤ |f x|) :
   induction n with
   | zero => simp only [pow_zero]; exact const 1
   | succ n ih => simp only [pow_succ]; exact ih.mul hf
-
-@[fun_prop] lemma div_const (hf : PowGrowth f) (c : ℝ) :
-    PowGrowth (fun x => f x / c) := by
-  simp only [div_eq_mul_inv]
-  exact hf.mul (const _)
 
 lemma decay_linear (hf : PowGrowth f) {b : ℝ} (hb : 0 < b) :
     Tendsto (fun x => f x * exp (-b * x)) atTop (𝓝 0) := by

@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.DES.Caps
-public import OAI.NumberTheory.RankCircuits.Tally
+public import OAI.NumberTheory.RankCircuits.Tally.Tactic
+public import OAI.NumberTheory.RankCircuits.Tally.Finset
 
 @[expose] public section
 

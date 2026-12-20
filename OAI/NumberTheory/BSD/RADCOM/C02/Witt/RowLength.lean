@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Cell
@@ -88,10 +89,6 @@ lemma mem_of_lt {z : Amb p D} (h : ∀ a, Attain p a → a < b → z ∈ r.ker a
 lemma sized (a : ℝ) : Sized (r.ker a) ⊤ :=
   cell_sized.comap _
 
-lemma tight [Module.Finite (Ainf p) (Amb p D)] (ha : Attain p a) :
-    Tight (r.ker a) ⊤ :=
-  (cell_tight ha).comap _
-
 lemma gap (hab : a ≤ b) : len (r.ker b) (r.ker a) ≤ r.k * (b - a) := by
   refine le_trans ?_ (cell_gap p r.k hab)
   refine ((cell_sized.below bot_le).embed (r.readLin b) (r.ker_anti hab) ?_
@@ -113,16 +110,6 @@ lemma sized : Sized l.ker ⊤ := by
     rcases r with ⟨r,a⟩
     rw [ker_cons]
     exact (r.sized a).inf ih
-
-lemma tight [Module.Finite (Ainf p) (Amb p D)] (h : ∀ z ∈ l, Attain p z.2) :
-    Tight l.ker ⊤ := by
-  induction l with
-  | nil => rw [ker_nil]; exact .refl _
-  | cons r l ih =>
-    rcases r with ⟨r,a⟩
-    rw [ker_cons]
-    exact (r.tight (h (r,a) List.mem_cons_self)).inf
-      (ih (fun z hz => h z (List.mem_cons_of_mem _ hz)))
 
 lemma ker_comp (f : E →+ D) :
     (l.comp f).ker = l.ker.comap (ambMap p f) := by
@@ -223,26 +210,5 @@ lemma shift_anti (hab : a ≤ b) : (l.shift b).ker ≤ (l.shift a).ker := by
   exact inf_le_inf (l.plus_anti hab) (uniform_anti _ hab)
 
 end Rows
-
-lemma Sized.inf_bound {M : Type*} [AddCommGroup M] [Module (Ainf p) M]
-    {L U L' U' : Submodule (Ainf p) M} (h : Sized L U) (h' : Sized L' U') :
-    len (L ⊓ L') (U ⊓ U') ≤ len L U + len L' U' := by
-  obtain ⟨hs,hb⟩ := h.inf_mono L'
-  obtain ⟨hs',hb'⟩ := h'.inf_mono U
-  rw [inf_comm L', inf_comm U'] at hs' hb'
-  rw [hs.add hs']
-  exact add_le_add hb hb'
-
-lemma Rows.uniform_gap (rs : List (Row p D)) (hab : a ≤ b) :
-    Witt.len (Rows.uniform rs b).ker (Rows.uniform rs a).ker ≤
-      (rs.map fun r => (r.k : ℝ)).sum * (b - a) := by
-  induction rs with
-  | nil => simp [Rows.uniform, len_self]
-  | cons r rs ih =>
-    rw [Rows.uniform, Rows.uniform, List.map_cons, List.map_cons,
-      Rows.ker_cons, Rows.ker_cons, List.map_cons, List.sum_cons, add_mul]
-    exact (((r.sized b).below (r.ker_anti hab)).inf_bound
-      ((Rows.uniform rs b).sized.below (Rows.uniform_anti rs hab))).trans
-        (add_le_add (r.gap hab) ih)
 
 end OAI.NumberTheory.BSD.RADCOM.Witt

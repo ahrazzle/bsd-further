@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.Kernel
@@ -75,10 +76,6 @@ lemma mixed_sub (d a b c e : ℝ) :
     |mixed S θ d a b - mixed S θ d c e| ≤ mass S d * (2 * (|a-c| + |b-e|)) := by
   rw [mixed, mixed, kernel_sub]
   exact kernel_bound S (fun q => clipCov_sub ..)
-
-lemma mixed_lip {d d' : ℝ} (hd : |d-d'| ≤ 1/2) (a b : ℝ) :
-    |mixed S θ d a b - mixed S θ d' a b| ≤ mass S d' * (|d-d'| * 2) :=
-  kernel_lip S (fun _ => clipCov_le ..) hd
 
 lemma mixed_comm (d a b : ℝ) : mixed S θ d a b = mixed S θ d b a := by
   unfold mixed

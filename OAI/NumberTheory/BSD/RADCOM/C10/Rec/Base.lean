@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Law
@@ -28,8 +29,6 @@ lemma Fits.refl (i : r.Idx) : r.Fits i i (.refl _) :=
 lemma Fits.trans {e e'} (h : r.Fits i j e) (h' : r.Fits j k e') :
     r.Fits i k (e.trans e') :=
   fun t => by rw [e.trans_lift, h', h]
-
-@[refl] lemma Le.refl (i : r.Idx) : r.Le i i := ⟨_, Fits.refl i⟩
 
 lemma Le.trans (h : r.Le i j) (h' : r.Le j k) : r.Le i k :=
   let ⟨_, h⟩ := h

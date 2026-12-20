@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
@@ -24,9 +25,6 @@ variable (a b : L.BLink)
 
 theorem arr_on (f) : a.arr b f :ₒ a.tgt ⟶ b.tgt :=
   V.lift_on ..
-
-@[simp] theorem src_arr (f) : (a.arr b f).src = a.tgt := (a.arr_on b f).src
-@[simp] theorem tgt_arr (f) : (a.arr b f).tgt = b.tgt := (a.arr_on b f).tgt
 
 theorem arr_congr (h : ∀ᶠ i in U, f i = g i) : a.arr b f = a.arr b g :=
   congrArg (V.lift a.tgt b.tgt) (a.g.arr_congr b.g (h.mono fun _ hi => congrArg _ hi))
@@ -131,15 +129,6 @@ theorem add (h : a.Arr b f f') (k : a.Arr b g g') :
     exact (h.eta.add k.eta).congr ((h.host.and k.host).mono fun i ⟨hi,ki⟩ =>
       ((W i).η.arr_addT (hi.par ki)).symm)
 
-theorem sub (h : a.Arr b f f') (k : a.Arr b g g') :
-    a.Arr b (fun i => f i - g i) (f' - g') where
-  host := h.host.mono fun _ hi => ⟨hi.src,hi.tgt⟩
-  on := ⟨h.src,h.tgt⟩
-  eta := by
-    rw [V.η.arr_subT (h.on.par k.on)]
-    exact (h.eta.sub k.eta).congr ((h.host.and k.host).mono fun i ⟨hi,ki⟩ =>
-      ((W i).η.arr_subT (hi.par ki)).symm)
-
 theorem neg (h : a.Arr b f f') : a.Arr b (fun i => -f i) (-f') where
   host := h.host.mono fun _ hi => hi.neg
   on := h.on.neg
@@ -154,9 +143,6 @@ theorem zero (a b : L.BLink) :
     apply (Sheet.Map.UPLink.Arr.zero a.g b.g).congr
     filter_upwards [a.eta_src,b.eta_src] with i ha hb
     rw [ha,hb]
-
-theorem mono (h : a.Arr b f f') (e : ∀ᶠ i in U, (f i).Mono) : f'.Mono :=
-  a.bundle_tgt.mono h.src (h.eta.mono (e.mono fun i hi => (W i).η.mono_arrT hi))
 
 theorem iso [L.BundleLaws] (h : a.Arr b f f') (e : ∀ᶠ i in U, (f i).Iso) : f'.Iso := by
   refine a.bundle_tgt.iso h.on (h.eta.iso (e.mono fun i hi => (W i).η.iso_arrT hi)) ?_
@@ -191,26 +177,6 @@ theorem snd (a b : L.BLink) :
   eta := by
     simp only [Sheet.Map.arr_sndT, g_plus, a.eta_tgt, b.eta_tgt]
     apply (Sheet.Map.UPLink.Arr.snd a.g b.g).congr
-    filter_upwards [a.eta_src,b.eta_src] with i ha hb
-    rw [ha,hb]
-
-theorem inl (a b : L.BLink) :
-    a.Arr (a.plus b) (fun i => (a.src i).inl (b.src i)) (a.tgt.inl b.tgt) where
-  host := .of_forall fun _ => ⟨rfl,rfl⟩
-  on := ⟨rfl,rfl⟩
-  eta := by
-    simp only [Sheet.Map.arr_inlT, g_plus, a.eta_tgt, b.eta_tgt]
-    apply (Sheet.Map.UPLink.Arr.inl a.g b.g).congr
-    filter_upwards [a.eta_src,b.eta_src] with i ha hb
-    rw [ha,hb]
-
-theorem inr (a b : L.BLink) :
-    b.Arr (a.plus b) (fun i => (a.src i).inr (b.src i)) (a.tgt.inr b.tgt) where
-  host := .of_forall fun _ => ⟨rfl,rfl⟩
-  on := ⟨rfl,rfl⟩
-  eta := by
-    simp only [Sheet.Map.arr_inrT, g_plus, a.eta_tgt, b.eta_tgt]
-    apply (Sheet.Map.UPLink.Arr.inr a.g b.g).congr
     filter_upwards [a.eta_src,b.eta_src] with i ha hb
     rw [ha,hb]
 
@@ -265,10 +231,6 @@ def cmp (a b : L.BLink) : V.C.Arr :=
 
 theorem cmp_on (a b : L.BLink) : a.cmp b :ₒ a.tgt ⟶ b.tgt := a.arr_on b _
 
-@[simp] theorem src_cmp (a b : L.BLink) : (a.cmp b).src = a.tgt := (a.cmp_on b).src
-@[simp] theorem tgt_cmp (a b : L.BLink) : (a.cmp b).tgt = b.tgt := (a.cmp_on b).tgt
-@[simp] theorem cmp_self (a : L.BLink) : a.cmp a = a.tgt.id := (Arr.id a).eq
-
 /-- Same bundle link up to ae changes. -/
 structure Same (a b : L.BLink) : Prop where
   src : ∀ᶠ i in U, a.src i = b.src i
@@ -280,27 +242,9 @@ namespace Same
 theorem refl (a : L.BLink) : a.Same a :=
   ⟨.of_forall fun _ => rfl, rfl, rfl⟩
 
-theorem symm (h : a.Same b) : b.Same a :=
-  ⟨h.src.mono fun _ hi => hi.symm, h.tgt.symm, h.g.symm⟩
-
-theorem trans (h : a.Same b) (k : b.Same c) : a.Same c :=
-  ⟨(h.src.and k.src).mono fun _ ⟨hi,ki⟩ => hi.trans ki, h.tgt.trans k.tgt, h.g.trans k.g⟩
-
-theorem plus (h : a.Same c) (k : b.Same d) : (a.plus b).Same (c.plus d) :=
-  ⟨(h.src.and k.src).mono fun _ ⟨hi,ki⟩ => congrArg₂ _ hi ki,
-   congrArg₂ _ h.tgt k.tgt, h.g.plus k.g⟩
-
-theorem mul (h : a.Same c) (k : b.Same d) : (a * b).Same (c * d) :=
-  ⟨(h.src.and k.src).mono fun _ ⟨hi,ki⟩ => congrArg₂ _ hi ki,
-   congrArg₂ _ h.tgt k.tgt, h.g.mul k.g⟩
-
 theorem arr (h : a.Same c) (k : b.Same d) : a.arr b = c.arr d := by
   unfold BLink.arr
   rw [h.tgt,k.tgt,h.g.arr k.g]
-
-theorem cmp (h : a.Same b) : a.cmp b = a.tgt.id := by
-  rw [BLink.cmp, (refl a).arr h.symm]
-  exact cmp_self a
 
 end Same
 
@@ -347,26 +291,7 @@ theorem transport_cmp [V.Strict] :
     V.transport a.tgt (a.g.cmp b.g) = b.tgt :=
   (isom_cmp h).transport_eq
 
-theorem cmp_cmp (k : ∀ᶠ i in U, b.src i = c.src i) :
-    b.cmp c ⊚ a.cmp b = a.cmp c := by
-  refine ((arr_cmp k).comp (arr_cmp h)).eq_of
-    (arr_cmp ((h.and k).mono fun _ ⟨hi,ki⟩ => hi.trans ki)) ?_
-  filter_upwards [h] with i hi
-  simp [hi]
-
-theorem inv_cmp : (a.cmp b).inv = b.cmp a := by
-  apply (iso_cmp h).epi.cancel (by simp) (by simp)
-  rw [(iso_cmp h).inv_comp, cmp_cmp h (h.mono fun _ hi => hi.symm), cmp_self, src_cmp]
-
 end
-
-theorem Arr.cmp (h : a.Arr b f f') (k : c.Arr d f g') :
-    g' ⊚ a.cmp c = b.cmp d ⊚ f' := by
-  have e := h.host.and k.host
-  have s := e.mono fun _ ⟨hi,ki⟩ => hi.src.symm.trans ki.src
-  have t := e.mono fun _ ⟨hi,ki⟩ => hi.tgt.symm.trans ki.tgt
-  exact (k.comp (arr_cmp s)).eq_of ((arr_cmp t).comp h)
-    (h.host.mono fun _ hi => by rw [Sheet.Arr.comp_id hi.src, Sheet.Arr.id_comp hi.tgt])
 
 end BLink
 

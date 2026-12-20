@@ -99,12 +99,6 @@ theorem Spec.barRed_leak (s : a.Spec b p f f') (l : 0 ≤ h) (u : h ≤ G.res t.
   (Sub.leak_mono_left (s.barRed_maps h (le_refl (f.image U))) _).trans
     ((b.barDye_homothetic s.mem l u).leak (f.image U) V)
 
-theorem Spec.barDy_leak (s : a.Spec b p f f') (l : 0 ≤ h) (u : h ≤ G.res t.bar) (F L) :
-    (a.barDy p h F).leak (f'.bar h) (b.barDy p h L) ≤ h * F.leak f L := by
-  layer x
-  rw [a.cut_barDy _ _ s.mem, b.cut_barDy _ _ s.mem]
-  exact s.barRed_leak l u ..
-
 omit [w.IsFree] in
 theorem Spec.barDy_move {u : X ≃ₕ Y} {v : X' p ≃ₕ Y' p}
     (s : a.Spec b p u.hom v.hom) (h : G.R) (F) :

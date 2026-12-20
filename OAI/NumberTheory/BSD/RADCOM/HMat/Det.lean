@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Defs
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Defs
@@ -49,9 +50,6 @@ theorem isUnit_iff_isFullCol : IsUnit A ↔ A.IsFullCol := by
     exact IsUnit.isUnit_iff_mulLeft_bijective.mpr
       ⟨hi, LinearMap.injective_iff_surjective.mp hi⟩
 
-theorem IsFullCol.isUnit (h : A.IsFullCol) : IsUnit A :=
-  isUnit_iff_isFullCol.mpr h
-
 @[simp] theorem isUnit_adj : IsUnit A.adj ↔ IsUnit A := by
   constructor
   · intro h
@@ -60,9 +58,6 @@ theorem IsFullCol.isUnit (h : A.IsFullCol) : IsUnit A :=
 
 theorem isUnit_iff_isFullRow : IsUnit A ↔ A.IsFullRow := by
   rw [← isUnit_adj, isUnit_iff_isFullCol, isFullCol_adj]
-
-theorem IsFullRow.isUnit (h : A.IsFullRow) : IsUnit A :=
-  isUnit_iff_isFullRow.mpr h
 
 theorem isUnit_of_mul_eq_one (h : A * B = 1) : IsUnit A := by
   rw [isUnit_iff_isFullRow]
@@ -195,7 +190,5 @@ end HMat
 
 /-- Gram determinant of the columns. -/
 def QMat.vol (X : QMat κ ι) : ℝ := X.sq.det
-
-theorem QMat.vol_nonneg (X : QMat κ ι) : 0 ≤ X.vol := X.sq.det_nonneg
 
 end OAI.NumberTheory.BSD.RADCOM

@@ -42,10 +42,6 @@ variable (a b c d θ φ : ℝ)
 
 theorem hv_zero : hv a b 0 = diagE ![a,b] := by simp [hv]
 
-theorem hv_origin : hv 0 0 0 = 1 := by
-  have z : (![0,0] : B → ℝ) = 0 := by ext i; fin_cases i <;> rfl
-  rw [hv_zero, z, diagE_zero]
-
 theorem logdet_hv : (hv a b θ).logdet = a + b := by
   simp [hv, logdet_flat, val_shear, Fin.sum_univ_two]
 

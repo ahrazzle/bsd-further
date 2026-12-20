@@ -87,8 +87,4 @@ lemma Upper.heat {x : G (A ×ₑ B)} {a} (h : Upper x a) (ht : 0 ≤ t) :
     Upper (heat x t) (a + t) := by
   simpa only [Upper, shift_anchor] using h.arrow.heat_right ht
 
-lemma heat_anchor (a : ℝ) (ht : 0 ≤ t) :
-    heat (anch G (A ×ₑ B) a) t = anchor (a + t) ⊗ₑ anchor a := by
-  rw [anch, ← tensor_anchor, heat_tensor _ _ ht, shift_anchor]
-
 end OAI.NumberTheory.HeckeWeil.Ent

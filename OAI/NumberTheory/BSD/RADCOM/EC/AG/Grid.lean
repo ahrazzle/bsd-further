@@ -51,10 +51,6 @@ variable (a : κ → ι) (g : Grid (fun j => R (a j)) S) (x : ∀ i, X (R i))
     V.act ⟨Grid.pre R a g,x⟩ = V.act ⟨g,fun j => x (a j)⟩ := by
   simp [Grid.pre, V.comp, V.proj]
 
-@[simp] lemma Line.act_pre (L : Line X) :
-    L.act ⟨Grid.pre R a g,x⟩ = L.act ⟨g,fun j => x (a j)⟩ :=
-  Units.ext (Matrix.ext_iff.mpr (L.bundle.act_pre a g x) () ())
-
 end reindex
 
 namespace Grid
@@ -180,13 +176,6 @@ end
 
 namespace Space.Sub
 
-/-- Pointwise image. -/
-def image (u : Y ⟶ X) : X.Sub where
-  mem x := ∃ y, u y = x
-  map_mem g _ h := by
-    choose y e using h
-    exact ⟨Y.map g y, (u.natural g y).trans (congrArg _ (funext e))⟩
-
 /-- Equalizer. -/
 def equalizer (u v : X ⟶ Y) : X.Sub where
   mem x := u x = v x
@@ -198,8 +187,6 @@ def equalizer (u v : X ⟶ Y) : X.Sub where
 instance : OrderBot X.Sub where
   bot := ⟨fun _ => False, fun g _ h => h g.arity_nonempty.some⟩
   bot_le _ _ _ := False.elim
-
-@[simp] lemma bot_apply {T} (x : X T) : ¬ (⊥ : X.Sub) x := id
 
 lemma map_mem_of_large (U : X.Sub) (g : Grid R S) (x : ∀ i, X (R i))
     (h : g.Large (fun i => U (x i))) : U (X.map g x) := by
@@ -257,17 +244,8 @@ namespace Bundle
 
 variable (V : Bundle X m)
 
-lemma act_post (g : Grid R S) (f : S →ₐ[A] T) (x : ∀ i, X (R i)) :
-    V.act ⟨f.comp g,x⟩ = V.act (.one f (X.map g x)) * (V.act ⟨g,x⟩).map f :=
-  V.comp (fun _ => g) (.one f) x
-
 @[simp] lemma act_one_id (x : X D) : V.act (.one (.id A D) x) = 1 :=
   V.proj (fun _ : Unit => D) () _
-
-lemma act_one_comp (f : D →ₐ[A] S) (g : S →ₐ[A] T) (x : X D) :
-    V.act (.one (g.comp f) x) =
-      V.act (.one g (X.mapOne f x)) * (V.act (.one f x)).map g :=
-  V.act_post (.one f) g (fun _ => x)
 
 lemma map_sect_one {s : Matrix m Unit X.Fn} (hs : s ∈ V.sects)
     (f : D →ₐ[A] S) (x : X D) :
@@ -280,19 +258,6 @@ end Bundle
 namespace Line
 
 variable (L : Line X)
-
-lemma act_post (g : Grid R S) (f : S →ₐ[A] T) (x : ∀ i, X (R i)) :
-    (L.act ⟨f.comp g,x⟩ : T) =
-      (L.act (.one f (X.map g x)) : T) * f (L.act ⟨g,x⟩) :=
-  L.comp (fun _ => g) (.one f) x
-
-@[simp] lemma act_one_id (x : X D) : L.act (.one (.id A D) x) = 1 :=
-  Units.ext (L.proj (fun _ : Unit => D) () _)
-
-lemma act_one_comp (f : D →ₐ[A] S) (g : S →ₐ[A] T) (x : X D) :
-    (L.act (.one (g.comp f) x) : T) =
-      (L.act (.one g (X.mapOne f x)) : T) * g (L.act (.one f x)) :=
-  L.act_post (.one f) g (fun _ => x)
 
 lemma map_sect_one {s : X.Fn} (hs : s ∈ L.sects) (f : D →ₐ[A] S) (x : X D) :
     s (X.mapOne f x) = (L.act (.one f x) : S) * f (s x) :=
@@ -313,18 +278,6 @@ variable (g : Grid P S) (f : ∀ i, R i →ₐ[A] P i) (x : ∀ i, X (R i))
 lemma Space.map_preOne :
     X.map (g.preOne f) x = X.map g (fun i => X.mapOne (f i) (x i)) := by
   simp [Grid.preOne, map_post]
-
-lemma Bundle.act_preOne (V : Bundle X m) :
-    V.act ⟨g.preOne f,x⟩ =
-      V.act ⟨g,fun i => X.mapOne (f i) (x i)⟩ *
-        g.mat (fun i => V.act (.one (f i) (x i))) := by
-  simp [Grid.preOne, V.comp, act_post, map_post, V.proj]
-
-lemma Line.act_preOne (L : Line X) :
-    (L.act ⟨g.preOne f,x⟩ : S) =
-      (L.act ⟨g,fun i => X.mapOne (f i) (x i)⟩ : S) *
-        g (fun i => L.act (.one (f i) (x i))) := by
-  simp [Grid.preOne, L.comp, act_post, map_post, L.proj]
 
 end unary
 

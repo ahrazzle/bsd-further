@@ -438,12 +438,6 @@ namespace Supplied
 
 variable {p q : ℝ} {y : Obj K S}
 
-lemma mono (h : Supplied x U p) (g : U ⊆ V) (l : p ≤ q) :
-    Supplied x V q :=
-  let ⟨r,e,J,f,n,b,t,j,z⟩ := h
-  ⟨r,e,J,f,n,b.trans l,t,j,fun i =>
-    let ⟨y,a,r⟩ := z i; ⟨y,g a,r⟩⟩
-
 lemma of_mem (h : x ∈ U) : Supplied x U 0 := by
   obtain ⟨r,rfl⟩ := x.exists_rep
   exact ⟨r,rfl,Unit,inferInstance,inferInstance,(bits_subsingleton _).le,

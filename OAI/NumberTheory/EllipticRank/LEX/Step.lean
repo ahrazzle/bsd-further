@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Gain
@@ -42,8 +43,6 @@ variable (τ : E.Trace) (A B : Exact E.Ω)
 @[simp] lemma rows_step :
     (τ.step A B).rows = ⟨A,τ.charge A B⟩ :: τ.rows := rfl
 
-lemma far_step : (τ.step A B).far = fast (τ.n+1) := rfl
-
 @[simp] lemma bonus_none : τ.bonus A B none = 0 := rfl
 
 lemma earned_step (v) :
@@ -71,11 +70,6 @@ lemma bill_step (c v T s κ) :
     map_add,add_assoc,
     show (τ.step A B).origin (Clock.cons s κ) = τ.origin κ from rfl]
   ring
-
-lemma extends_step : τ.Extends (τ.step A B) :=
-  .of_prolog Clock.rest (fun _ h => fast.succ.mpr (.of_forall fun _ => h))
-    (fun _ => rfl) (fun _ _ => by rw [prolog_step]; exact Test.fst_le)
-    (Finset.Subset.refl _)
 
 end
 
@@ -143,10 +137,6 @@ lemma may_after {C} (h : ∀ᶠ s in atTop, C ≤ A.dil s) :
   .prefetch _ (.of_forall fun _ => fast.succ.mpr (h.mono fun _ k => .of_forall fun _ => by
     rw [add_zero,prolog_step]; exact k.trans Test.snd_le))
 
-lemma public_zero {F : Type} {f : E.Ω → F} (h : tap f ≤ A) :
-    (τ.step A B).May (tap f) 0 :=
-  may_after ((eventually_ge_atTop 0).mono fun _ l => by simpa [tap] using Test.dil_mono _ l h)
-
 /-- Positively frozen reads become public. -/
 lemma Ready.publish (r : τ.Ready A B) {F : Type} {f : E.Ω → F} {d : ℝ}
     (h : tap f d ≤ A) (pos : 0 < d) :
@@ -159,11 +149,6 @@ lemma Ready.publish (r : τ.Ready A B) {F : Type} {f : E.Ω → F} {d : ℝ}
   exact (Test.exact_mono ((div_le_iff₀ pos).mp l)).trans (Test.dil_mono _ hs h)
 
 variable {C : Exact E.Ω} {s : Finset E.Root}
-
-lemma Ready.enlarge (r : τ.Ready A B) (h : (start s).Good C) (g : Disjoint τ.roots s) :
-    (τ.enlarge s).Ready A (B+C) := by
-  rw [Ready,← add_assoc]
-  exact Good.enlarge r h g
 
 lemma Good.spectate_gain (r : τ.Good A) (h : (start s).Good C) (g : Disjoint τ.roots s) :
     (τ.enlarge s).gain (A + C.stamp 0) = τ.gain A := by

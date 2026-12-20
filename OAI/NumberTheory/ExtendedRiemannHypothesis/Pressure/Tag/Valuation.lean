@@ -110,29 +110,4 @@ lemma defect_le (ε : ℝ) (hε : 0 < ε) (j : ℕ) :
 
 variable {R K : Type} [CommRing R] [Field K] (D : LocalData R K p)
 
-lemma log_pi (v : AbsoluteValue K ℝ) :
-    Real.log (v D.pi) = Real.log (v p) / ((p : ℝ) - 1) := by
-  have h : 1 < (p : ℝ) := by exact_mod_cast hp.out.one_lt
-  apply (eq_div_iff (sub_pos.mpr h).ne').mpr
-  rw [mul_comm]
-  rw [← Nat.cast_one (R := ℝ), ← Nat.cast_sub hp.out.one_lt.le,
-    ← Real.log_pow, ← map_pow, D.pi_spec, v.map_neg]
-
-lemma log_s (v : AbsoluteValue K ℝ) :
-    Real.log (v D.s) = -Real.log (v p) * (((p : ℝ) - 1) / (p : ℝ) ^ 2) := by
-  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.out.pos
-  have h := congrArg (fun x => Real.log (v x)) D.s_spec
-  simp only [map_pow, Real.log_pow, map_inv₀, Real.log_inv, Nat.cast_sub hp.out.one_lt.le,
-    Nat.cast_one, Nat.cast_pow] at h
-  field_simp
-  linarith only [h]
-
-lemma log_coeff [CharZero K] {v : AbsoluteValue K ℝ} (hv : IsNonarchimedean v) (hv' : v p < 1)
-    (j : ℕ) :
-    Real.log (v (D.coeff j)) = defect p j * Real.log (v p) := by
-  rw [coeff, map_div₀, Real.log_div (v.pos (pow_ne_zero _ D.pi_ne_zero)).ne'
-    (v.pos (Nat.cast_ne_zero.mpr j.factorial_ne_zero)).ne', map_pow,
-    av_natCast hv hv' j.factorial_ne_zero, Real.log_pow, Real.log_pow, log_pi, defect]
-  ring
-
 end OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData

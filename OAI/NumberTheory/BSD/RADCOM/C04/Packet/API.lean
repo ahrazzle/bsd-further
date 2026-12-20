@@ -20,15 +20,6 @@ lemma Core.typed [W.Zonal] [W.RRegular P] {q : PacketRF W P E} (h : q.Core s c) 
 section Agreement
 variable [W.Here] [W.RRegular P] {q q' q'' : PacketRF W P E} {f k : HMat ℕ → (W.R P).Arr}
 
-lemma Agree.refl (q : PacketRF W P E) (s) : q.Agree s q :=
-  ⟨.refl .., by intros; rfl⟩
-
-lemma Agree.symm (h : q.Agree s q') : q'.Agree s q :=
-  ⟨h.wall.symm, fun a v _ _ _ _ => (h.cut a v ..).symm⟩
-
-lemma Agree.trans (h : q.Agree s q') (i : q'.Agree s q'') : q.Agree s q'' :=
-  ⟨h.wall.trans i.wall, fun a v _ _ _ _ => (h.cut a v ..).trans (i.cut a v ..)⟩
-
 lemma Agree.typed (h : q.Agree s q') (t : q.Typed s) : q'.Typed s where
   wall := h.wall.typed (WallDom.axes_closed ..) t.wall
   le a v B w g b := by
@@ -43,21 +34,6 @@ lemma Agree.iso (h : q.Agree s q') (t : q.Typed s) :
   cut_eq a v B w g b := by
     rw [Map.arr_idT, Ob.map_id, ← h.cut a v]
     exact inf_eq_left.mpr (t.le a v ..)
-
-lemma Iso.refl (t : q.Typed s) : q.Iso s q (fun A => (q.X A).id) :=
-  (Agree.refl ..).iso t
-
-lemma Iso.congr (i : q.Iso s q' f)
-    (e : ∀ ⦃A⦄, (WallDom.rat s).Valid A → f A = k A) : q.Iso s q' k where
-  wall := i.wall.congr (WallDom.axes_closed ..) e
-  cut_eq a v B w g b := by rw [← e a, i.cut_eq a v]
-
-lemma Iso.trans (i : q.Iso s q' f) (j : q'.Iso s q'' k) :
-    q.Iso s q'' (fun A => k A ⊚ f A) where
-  wall := i.wall.trans j.wall
-  cut_eq a v B w g b := by
-    rw [Map.arr_compT _ ((i.wall.on a).tgt.trans (j.wall.on a).src.symm),
-      map_comp, i.cut_eq a v, j.cut_eq a v]
 
 lemma Iso.symm (i : q.Iso s q' f) (t : q.Typed s) (t' : q'.Typed s) :
     q'.Iso s q (fun A => (f A).inv) where
@@ -79,20 +55,8 @@ lemma Full.iso (h : q.Full s c K) (t : q'.Typed s) (i : q.Iso s q' f) :
   K_nonneg := h.K_nonneg
   priceBound _ r := (h.price_iso t i r).le.trans (h.priceBound r)
 
-lemma Agree.basic (e : q.Agree s q') (h : q.Basic s c) : q'.Basic s c :=
-  h.iso (e.typed h.typed) (e.iso h.typed)
-
 lemma Agree.full (e : q.Agree s q') (h : q.Full s c K) : q'.Full s c K :=
   h.iso (e.typed h.typed) (e.iso h.typed)
-
-lemma Agree.price (e : q.Agree s q') (h : q.Basic s c) {r : PRTest E} (hr : r.Valid s) :
-    q'.price s r = q.price s r :=
-  h.price_iso (e.typed h.typed) (e.iso h.typed) hr
-
-lemma Agree.markedOn [T.BasicLaws] (e : q.Agree s q') (a : m.Agree (.rat s) G m')
-    (p : (WallDom.rat s).MarkClosed G) (t : q.Typed s) (h : q.MarkedOn s G D m) :
-    q'.MarkedOn s G D m' :=
-  h.iso p t (e.typed t) (e.iso t) (a.typed p e.wall h.laws.typed) (a.intertwine h.laws.typed)
 
 lemma Full.plus (h : q.Full s c K) (h' : q'.Full s c' K) :
     (q.plus q').Full s (c + c') K where
@@ -115,15 +79,6 @@ variable [RFTransport] [U.Coords] [U.RRegular P]
 
 lemma Basic.map (h : q.Basic s c) : (q.map F).Basic s c :=
   (Transport.basic_map_iff F h.typed).mpr h
-
-lemma MarkedOn.map [T.BasicLaws] (h : q.MarkedOn s G D m)
-    (p : (WallDom.rat s).MarkClosed G) (t : q.Typed s) :
-    (q.map F).MarkedOn s G D (m.map (F.rf P)) :=
-  (Transport.mark_map_iff F p t h.laws.typed).mpr h
-
-lemma Iso.map (i : q.Iso s q' f) (t : q.Typed s) (t' : q'.Typed s) :
-    (q.map F).Iso s (q'.map F) (fun A => (F.rf P).arr (f A)) :=
-  (Transport.iso_map_iff F t t' (fun _ a => i.wall.on a)).mpr i
 
 lemma Full.map (h : q.Full s c K) : (q.map F).Full s c K where
   toBasic := h.toBasic.map F

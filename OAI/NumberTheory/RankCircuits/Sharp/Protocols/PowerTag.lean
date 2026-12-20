@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.World
 public import OAI.NumberTheory.RankCircuits.Sharp.Batch
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Carry
+public import OAI.NumberTheory.RankCircuits.DeskTheory.Harvest
+public import OAI.NumberTheory.RankCircuits.WAPI
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Vanish
 
 @[expose] public section

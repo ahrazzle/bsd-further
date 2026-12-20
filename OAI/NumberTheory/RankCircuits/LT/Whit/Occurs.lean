@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Hall
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Sphere
@@ -38,10 +39,6 @@ def Attuned (S : Set Primes) (ω : (Ade K)ˣ →* ℂ) (t : Tones K)
   ∃ f, Singer S ω t f ∧ f ≠ 0 ∧ W.act f = f
 
 variable {S S' : Set Primes} {ω : (Ade K)ˣ →* ℂ} {t t' : Tones K}
-
-lemma Attuned.occurs {W} (h : Attuned S ω t W) : Occurs S ω t := by
-  obtain ⟨f, hf, n, _⟩ := h
-  exact ⟨f, hf, n⟩
 
 lemma Occurs.recut (h : Occurs S ω t) (sub : S' ⊆ S)
     (eq : ∀ p ∈ S', ∀ v, t p v = t' p v) :

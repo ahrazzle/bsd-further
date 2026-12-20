@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.GrSecBasic
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Curve
@@ -28,14 +29,6 @@ open XY
 namespace Detect
 variable (g : gr.Detect ops sel T) (h : gr.Setup sel T)
 include g h
-
-/-- Sharp length per label of actual graded sections. -/
-theorem len_piece (a : Tor2) (hw : IsCoprime (w 0) (w 1)) (hL : IsTwist L d)
-    {S} (hS : Large T w d S) (t) :
-    len (((sel {t}).cols S).arr.map (gr.grSec ops a w L d S)) =
-      ((d + qval (T t) w : ℤ) : ℝ) * len (sel.cut {t}) := by
-  rw [map_piece sel (gr.grSec ops a w L d) t S (h.stable_grSec ops ..)]
-  exact ((Test.mk h g).curve_perfect a hw hL (positive_of_large hS)).len_piece hS t
 
 /-- Surjective evaluation per label. -/
 theorem surj (a : Tor2) (hw : IsCoprime (w 0) (w 1)) (hL : IsTwist L d)

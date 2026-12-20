@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Extrusion
@@ -82,11 +83,6 @@ lemma Good.cone (hf : Good r F) : ∃ C : ℝ, 0 < C ∧
     unfold linear
     linarith [mul_le_mul_of_nonneg_left ha (sub_nonneg.mpr hp'.le)]
   · simp
-
-lemma Good.gain_zero (hf : Good r F) : ∃ ε : ℝ, 0 < ε ∧
-    ∀ k, ‖k‖ ≤ ε → gain r F k = 0 :=
-  let ⟨C,hC,h⟩ := hf.cone
-  ⟨1/C, by positivity, fun k hk => h _ _ (by rw [mul_comm]; exact (le_div_iff₀ hC).mp hk)⟩
 
 namespace Heat
 

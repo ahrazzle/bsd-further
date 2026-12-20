@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.LambertData
@@ -30,10 +31,6 @@ variable {T : Subring (ι → ℂ)} {f g : ι → ℂ → ℂ}
 
 namespace TaylorOver
 
-lemma congr (hf : TaylorOver T f) (e : ∀ i, f i =ᶠ[𝓝 0] g i) : TaylorOver T g where
-  analytic i := (hf.analytic i).congr (e i)
-  mem n := by simp_rw [← taylorSeries_congr (e _)]; exact hf.mem n
-
 lemma C {c : ι → ℂ} (hc : c ∈ T) : TaylorOver T (fun i _ => c i) where
   analytic _ := analyticAt_const
   mem n := by
@@ -43,8 +40,6 @@ lemma C {c : ι → ℂ} (hc : c ∈ T) : TaylorOver T (fun i _ => c i) where
     · exact T.zero_mem
 
 lemma one : TaylorOver T 1 := C T.one_mem
-
-lemma zero : TaylorOver T 0 := C T.zero_mem
 
 lemma nat (n : ℕ) : TaylorOver T (fun _ _ => n) :=
   C (show (fun _ => (n : ℂ)) ∈ T from natCast_mem T n)

@@ -98,13 +98,6 @@ lemma pow (x) (n : ℕ) : v (x ^ n) = n * v x := by
   | zero => simp [hv.one]
   | succ n ih => rw [pow_succ, hv.mul, ih, Nat.cast_succ, add_mul, one_mul]
 
-lemma prod {ι : Type*} (s : Finset ι) (f : ι → A) :
-    v (∏ i ∈ s, f i) = ∑ i ∈ s, v (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [hv.one]
-  | insert i s hi ih => rw [Finset.prod_insert hi, Finset.sum_insert hi, hv.mul, ih]
-
 lemma weaken {S : A → A → Prop} (h : S ≤ R) : IsPrice S v :=
   ⟨fun g => hv.mono (h _ _ g), hv.mul, hv.sup⟩
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.VLShape
@@ -58,11 +59,6 @@ private theorem free_image (m : z.d.Mod (z.fare p i)) (U : X.Sub) :
   rw [← (h.bijective m).1.dim_image U]
   exact h.free _
 
-theorem saturation (m : z.d.Mod (z.fare p i)) (U : X.Sub) :
-    (f i).image (R U) = R ((v (z.powMat p i)).image U) ⊓ (f i).range :=
-  Hom.saturation h.ambient h.ambient (h.free U) (h.free_image m U)
-    (by rtrop) (h.roll_half h.hot m) (h.power m U)
-
 /-- Cocycle form of the VL tiling identity. -/
 theorem cocycle {j : ℕˢ} (m : z.d.Mod (z.fare p i)) (n : z.d.Mod (z.fare p j))
     (U : X.Sub) :
@@ -83,10 +79,6 @@ theorem cocycle_preimage {j : ℕˢ} (m : z.d.Mod (z.fare p i)) (n : z.d.Mod (z.
       (R U).leak (f i).range + (R ((v (z.powMat p i)).preimage U)).leak (f j).range := by
   simpa only [(h.bijective m).2.image_preimage] using
     h.cocycle m n ((v (z.powMat p i)).preimage U)
-
-theorem weaken {θ'} (ge : θ ≤ θ') (bound : θ' ≤ s.t * p.log) :
-    VLModel z s p θ' P v R E f :=
-  { h with toVLShape := h.toVLShape.weaken ge bound }
 
 end VLModel
 end OAI.NumberTheory.RankCircuits.Square

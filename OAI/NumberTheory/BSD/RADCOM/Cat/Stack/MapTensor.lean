@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.MapTotal
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Tensor
@@ -31,10 +32,6 @@ theorem map_tensor [F.Total] :
     (s.tensor t).map F = (s.map F).tensor (t.map F) :=
   F.send_tensor s t (fun _ => F.dom_all _) (fun _ => F.dom_all _)
 
-theorem via_tensor (d : ∀ i, F.Dom (s.part i)) (e : ∀ j, F.Dom (t.part j)) :
-    (s.tensor t).via F = (s.via F).tensor (t.via F) := by
-  rw [s.via_eq_send F d, t.via_eq_send F e, ← F.send_tensor, Stack.via_eq_send]
-
 variable (X : C.Ob)
 
 theorem send_tensorRight (d : ∀ i, F.Dom (s.part i)) (e : F.Dom X) :
@@ -49,10 +46,6 @@ theorem map_tensorRight [F.Total] :
     (s.tensorRight X).map F = (s.map F).tensorRight (F.ob X) :=
   F.send_tensorRight s X (fun _ => F.dom_all _) (F.dom_all _)
 
-theorem via_tensorRight (d : ∀ i, F.Dom (s.part i)) (e : F.Dom X) :
-    (s.tensorRight X).via F = (s.via F).tensorRight (F.ob X) := by
-  rw [s.via_eq_send F d, ← F.send_tensorRight s X d e, Stack.via_eq_send]
-
 theorem send_tensorLeft (d : ∀ i, F.Dom (s.part i)) (e : F.Dom X) :
     (s.tensorLeft X).send F (fun i => F.dom_mul e (d i)) =
       (s.send F d).tensorLeft (F.ob X) := by
@@ -64,10 +57,6 @@ theorem send_tensorLeft (d : ∀ i, F.Dom (s.part i)) (e : F.Dom X) :
 theorem map_tensorLeft [F.Total] :
     (s.tensorLeft X).map F = (s.map F).tensorLeft (F.ob X) :=
   F.send_tensorLeft s X (fun _ => F.dom_all _) (F.dom_all _)
-
-theorem via_tensorLeft (d : ∀ i, F.Dom (s.part i)) (e : F.Dom X) :
-    (s.tensorLeft X).via F = (s.via F).tensorLeft (F.ob X) := by
-  rw [s.via_eq_send F d, ← F.send_tensorLeft s X d e, Stack.via_eq_send]
 
 end Map
 end OAI.NumberTheory.BSD.RADCOM.Sheet

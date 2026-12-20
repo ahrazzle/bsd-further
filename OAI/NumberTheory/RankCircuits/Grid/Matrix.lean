@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Grid.Array
@@ -129,13 +130,9 @@ variable {I J K : Obj} {R : Type*}
   ★ᵢ[I](x.det)
 
 namespace HMatrix
-@[simp] theorem add_apply [Add R] (x y : HMatrix I J R) (i j) :
-    (x+y) i j = x i j + y i j := by standardize; rfl
 @[simp] theorem zero_apply [Zero R] (i : I) (j : J) : (0 : HMatrix I J R) i j = 0 := by
   standardize; rfl
 
-@[simp] theorem neg_apply [Neg R] (x : HMatrix I J R) (i j) :
-    (-x) i j = -x i j := by standardize; rfl
 @[simp] theorem sub_apply [Sub R] (x y : HMatrix I J R) (i j) :
     (x-y) i j = x i j - y i j := by standardize; rfl
 theorem smul_apply [Semiring R] (a : Hy R) (x : HMatrix I J R) (i j) :
@@ -144,8 +141,6 @@ end HMatrix
 
 @[simp] theorem htrans_apply (x : HMatrix I J R) (i j) :
     htrans x j i = x i j := by standardize; rfl
-@[simp] theorem hrow_apply (x : HMatrix I J R) (i j) :
-    hrow x i j = x i j := by standardize; rfl
 @[simp] theorem hcol_apply (x : HMatrix I J R) (i j) :
     hcol x j i = x i j := by standardize; rfl
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Core.Local
 
@@ -21,11 +22,6 @@ variable {E K X Y : Type}
 /-- Bare pricing data. -/
 structure Book (E K : Type) where
   val {X : Type} [Finite X] (L : Layout E X) (T : X → K) : WithBot ℝ
-
-lemma Book.ext {p q : Book E K}
-    (h : ∀ {X : Type} [Finite X] (L : Layout E X) (T : X → K), p.val L T = q.val L T) : p = q := by
-  have : @p.val = @q.val := by funext X _ L T; exact h L T
-  cases p; cases q; congr
 
 /-- Quote in ℝ (dummy zero for bottom). -/
 def Book.real (p : Book E K) [Finite X] (L : Layout E X) (T) := (p.val L T).unbotD 0
@@ -145,8 +141,6 @@ lemma coe_real (L : Layout E X) {T} (hT : T ≠ 0) : ↑(p.real L T) = p.val L T
   cases e : p.val L T with
   | bot => exact (h.val_ne L hT e).elim
   | coe _ => rfl
-
-lemma real_zero (L : Layout E X) : p.real L 0 = 0 := by rw [Book.real, h.val_zero]; rfl
 
 lemma mono_mv {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K}
     (hA : IsLocal L M A) (ha : C.feeOp A ≤ 0) (T) :

@@ -61,10 +61,6 @@ private theorem term_summable (p : ProbabilityMeasure X) : Summable (term · p) 
     summable_geometric_two
 
 omit [BorelSpace X] in
-public theorem energy_nonneg (p : ProbabilityMeasure X) : 0 ≤ energy p :=
-  tsum_nonneg fun n => term_nonneg n p
-
-omit [BorelSpace X] in
 public theorem energy_le_two (p : ProbabilityMeasure X) : energy p ≤ 2 :=
   ((term_summable p).tsum_le_tsum (fun n => term_bound n p) summable_geometric_two).trans
     tsum_geometric_two.le

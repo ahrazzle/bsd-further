@@ -34,11 +34,6 @@ structure Pool (C : Config.Costs S K) (v : FinEmb K p) where
     ∃ f : I → ℝ, (∀ i, (eng i).cost c 0 = f i) ∧
       Mean.Bounded f ∧ C.cost (.fin ⟨p,v⟩) c = E.avg f
 
-lemma pool (a : Agree C v) : Nonempty (Pool C v) := by
-  let : Infinite (Row S (Cp p)) := ⟨fun _ => rows_infinite S (Cp p) (toFinite _)⟩
-  obtain ⟨I,eng,E,h⟩ := a (Row S (Cp p))
-  exact ⟨⟨I,eng,E,h⟩⟩
-
 omit [NumberField K] in
 lemma intV (v : FinEmb K p) : Integral v := finEmb_norm_le_one v
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 
@@ -39,9 +40,6 @@ lemma uncharge_charge {x} (hx : 0 ≤ x) : C.uncharge (C.charge x) = x :=
 lemma charge_le {x} {p} (hx : 0 ≤ x) : C.charge x ≤ p ↔ x ≤ C.uncharge p := by
   rw [← C.charge_le_charge hx (C.uncharge_nonneg _), C.charge_uncharge]
 
-lemma le_charge {x} {p} (hx : 0 ≤ x) : p ≤ C.charge x ↔ C.uncharge p ≤ x := by
-  rw [← C.charge_le_charge (C.uncharge_nonneg _) hx, C.charge_uncharge]
-
 lemma uncharge_strictMono : StrictMono C.uncharge :=
   OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_strictMono.comp (OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_strictMono (inv_pos.mpr C.pos))
 
@@ -51,8 +49,6 @@ lemma uncharge_add (x y) : C.uncharge (x + y) = C.uncharge x * C.uncharge y := b
 @[simp] lemma uncharge_bot : C.uncharge ⊥ = 0 := rfl
 
 @[simp] lemma uncharge_zero : C.uncharge 0 = 1 := by simp [uncharge]
-
-@[simp] lemma uncharge_pos {p} : 0 < C.uncharge p ↔ p ≠ ⊥ := by simp [uncharge]
 
 lemma uncharge_soft [Fintype X] (f : X → WithBot ℝ) :
     C.uncharge (soft C.lam f) = ∑ x, C.uncharge (f x) :=
@@ -65,11 +61,6 @@ lemma charge_prod (s : Finset X) (f : X → ℝ) :
 lemma scalar_prod (s : Finset X) (f : X → K) :
     C.scalar (∏ x ∈ s, f x) = ∑ x ∈ s, C.scalar (f x) := by
   rw [scalar, map_prod, C.charge_prod]; rfl
-
-lemma charge_pow (x) (n : ℕ) : C.charge (x ^ n) = n • C.charge x := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, C.charge_mul, ih, succ_nsmul]
 
 lemma expBot_c (h : C.arch) (x : WithBot ℝ) :
     expBot (scaleBot C.c⁻¹ x) = C.uncharge x ^ 2 := by
@@ -115,9 +106,6 @@ lemma marks_eq [Fintype X] (s) (T : X → K) :
   congr 1; ext
   rw [C.charge_mul, charge_exp_div, add_comm]; rfl
 
-lemma uncharge_mass (T : X → K) : C.uncharge (C.mass T) = C.F T :=
-  by rw [mass]; exact C.uncharge_charge (C.F_nonneg _)
-
 lemma uncharge_marks (s) (T : X → K) : C.uncharge (C.marks s T) = C.Fs s T :=
   by rw [marks]; exact C.uncharge_charge (C.Fs_nonneg ..)
 
@@ -126,8 +114,6 @@ lemma uncharge_scalar (a) : C.uncharge (C.scalar a) = C.abv a :=
 
 @[simp] lemma marks_zero_score (T : X → K) : C.marks 0 T = C.mass T := by
   simp [marks, mass]
-
-@[simp] lemma marks_zero (s : X → ℝ) : C.marks s 0 = ⊥ := by simp [marks]
 
 @[simp] lemma mass_zero : C.mass (0 : X → K) = ⊥ := by simp [mass]
 
@@ -140,9 +126,6 @@ variable [Finite X]
 @[simp] lemma marks_eq_bot {s} {T : X → K} : C.marks s T = ⊥ ↔ T = 0 := by
   let := Fintype.ofFinite X
   simp [marks_eq, funext_iff]
-
-lemma le_mass (T : X → K) (x) : C.scalar (T x) ≤ C.mass T :=
-  by rw [mass]; exact C.charge_mono (C.abv.nonneg _) (C.le_F T x)
 
 lemma le_marks (s) (T : X → K) (x) : C.scalar (T x) + ↑(s x : ℝ) ≤ C.marks s T := by
   let := Fintype.ofFinite X
@@ -189,14 +172,6 @@ lemma soft_single (w : ℝ) (i : I) {f : I → WithBot ℝ} (h : ∀ j, j ≠ i 
   apply OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_injective
   rw [OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_soft hw, Fintype.sum_eq_single i]
   exact fun j hj => by rw [h j hj]; rfl
-
-lemma soft_push [DecidableEq J] (w : ℝ) (p : I → J) (f : I → WithBot ℝ) :
-    soft w f = soft w (fun j => soft w fun i => if p i = j then f i else ⊥) := by
-  symm
-  rw [soft_comm]
-  refine soft_congr fun i => ?_
-  rw [soft_single _ (p i), ite_eq_left rfl]
-  exact fun j h => ite_eq_right (Ne.symm h)
 
 lemma soft_inj {w : ℝ} (hw : 0 ≤ w) {f : I → WithBot ℝ} {g : J → WithBot ℝ}
     (r : I → J → Prop) (hr : ∀ i, f i ≠ ⊥ → ∃ j, r i j ∧ f i ≤ g j)

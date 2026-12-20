@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.IntU
 public import OAI.NumberTheory.RankCircuits.LT.Base.Approx
@@ -10,30 +11,14 @@ open scoped Classical
 
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : Row}
 
-@[fun_prop] lemma Ade.continuous_getU (r : Row) : Continuous (getU r (K:=K)) :=
-  Units.continuous_map (continuous_get _)
-
 @[fun_prop] lemma Ade.continuous_postU (r : Row) : Continuous (postU r (K:=K)) :=
   Units.continuous_map (continuous_post _)
-
-@[fun_prop] lemma Ade.continuous_mapU (f : K →+* L) : Continuous (mapU f) :=
-  Units.continuous_map (continuous_map _)
-
-@[fun_prop] lemma Place.continuous_readU (v : Place K) : Continuous v.readU :=
-  Units.continuous_map v.continuous_read
 
 @[fun_prop] lemma Place.continuous_postU (v : Place K) : Continuous v.postU :=
   Units.continuous_map v.continuous_post
 
 @[fun_prop] lemma Spot.continuous_readU (v : Spot K r) : Continuous v.readU :=
   Units.continuous_map v.continuous_read
-
-@[fun_prop] lemma Spot.continuous_postU (v : Spot K r) : Continuous v.postU :=
-  Units.continuous_map v.continuous_post
-
-@[fun_prop] lemma Spot.continuous_mapU {v : Spot K r} {w : Spot L r} (f : K →+* L)
-    (h : w.under f = v) : Continuous (mapU f h) :=
-  Units.continuous_map (continuous_map _ _)
 
 @[fun_prop] lemma B.continuous_mapU (r : Row) (f : K →+* L) : Continuous (mapU r f) :=
   Units.continuous_map (continuous_map _ _)
@@ -48,11 +33,6 @@ lemma units_tendsto {M : Type*} [Monoid M] [TopologicalSpace M] {f : ι → Mˣ}
   rfl
 
 namespace B
-
-lemma tendstoU {f : ι → (B K r)ˣ} {x : (B K r)ˣ} :
-    Tendsto f l (𝓝 x) ↔ ∀ v : Spot K r, Tendsto (fun i => v.readU (f i)) l (𝓝 (v.readU x)) := by
-  simp only [units_tendsto, tendsto_spot, forall_and]
-  rfl
 
 lemma mkU (x : ∀ v : Spot K r, v.Fˣ) : ∃ y : (B K r)ˣ, ∀ v, v.readU y = x v := by
   obtain ⟨y,hy⟩ := spot_surjective (fun v => (x v).val)

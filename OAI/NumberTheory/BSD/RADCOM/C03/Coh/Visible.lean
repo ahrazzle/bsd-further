@@ -115,23 +115,6 @@ theorem Integral.visible_comap (h : W.Integral A B f) (y : W.Visible B Y) :
   ((W.integral_inl h.bundle k.bundle).visible_map h).sup
     ((W.integral_inr h.bundle k.bundle).visible_map k)
 
-/-- Actions of visible generic arrows, i.e. arrows with visible graph. -/
-theorem visible_map (on : f :ₒ W.η.ob A ⟶ W.η.ob B)
-    (g : W.Visible (A ⊞ B) f.graph) (x : W.Visible A X) :
-    W.Visible B (f.map X) := by
-  have b : W.Bundle B := (W.bundle_plus.mp g.bundle).2
-  rw [f.map_via_graph,on.src,on.tgt]
-  exact (W.integral_snd x.bundle b).visible_map
-    (g.inf ((W.integral_fst x.bundle b).visible_comap x))
-
-theorem visible_comap (on : f :ₒ W.η.ob A ⟶ W.η.ob B)
-    (g : W.Visible (A ⊞ B) f.graph) (y : W.Visible B Y) :
-    W.Visible A (f.comap Y) := by
-  have a := (W.bundle_plus.mp g.bundle).1
-  rw [f.comap_via_graph,on.src,on.tgt]
-  exact (W.integral_fst a y.bundle).visible_map
-    (g.inf ((W.integral_snd a y.bundle).visible_comap y))
-
 end
 
 /-! ## Rank-topology lemmas under `Metric` -/

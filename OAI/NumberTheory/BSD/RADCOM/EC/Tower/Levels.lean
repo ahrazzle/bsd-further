@@ -34,13 +34,4 @@ export Levels (level_le eventually_level finite_level mul_level level_zero level
 
 variable {T : Tower} [T.Levels] {D : ℕ} {W : HMat ℕ} {s : T.A}
 
-lemma one_level (hD : 0 < D) : (1 : T.A) ∈ T.level D 0 := by
-  rw [T.level_zero hD, Submodule.mem_one]; exact ⟨1,map_one _⟩
-
-lemma pow_level (hD : 0 < D) (h : s ∈ T.level D W) (n : ℕ) :
-    s ^ n ∈ T.level D (n • W) := by
-  induction n with
-  | zero => rw [pow_zero, zero_smul]; exact T.one_level hD
-  | succ n ih => rw [pow_succ, succ_nsmul]; exact T.mul_level ih h
-
 end OAI.NumberTheory.BSD.RADCOM.Tower

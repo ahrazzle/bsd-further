@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.TensorDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Wt
@@ -93,13 +94,6 @@ theorem SubFlat.mul_of_valid (l : SubFlat s t u) (r : SubFlat s' t' u')
   · exact lg.mul_of_valid lk valid vs
   · exact rg.mul_of_valid rk valid vt
 
-theorem Same.mul_of_valid (l : Same s t) (r : Same s' t')
-    (vs : (s*s').Valid) (vt : (t*t').Valid) : Same (s*s') (t*t') := by
-  have h := l.over.mul_of_valid r.over vs vt
-  have k := l.symm.over.mul_of_valid r.symm.over vt vs
-  rw [← Ob.id_mul,← Ob.id_mul] at h k
-  exact h.same (le_antisymm h.hi k.hi)
-
 section
 variable [C.Biexact]
 
@@ -110,19 +104,9 @@ theorem Over.mul (l : Over s t f g) (r : Over s' t' f' g') :
     Over (s*s') (t*t') (f*f') (g*g') :=
   l.mul_of_valid r (by wt) (by wt)
 
-theorem Span.mul (l : Span s t f) (r : Span s' t' f') : Span (s*s') (t*t') (f*f') :=
-  (l.over.mul r.over).span
-
-theorem Valid.over_swap (hs : s.Valid) (ht : t.Valid) :
-    Over (s*t) (t*s) (s.host.swap t.host) (s.obj.swap t.obj) :=
-  hs.over_swap_of_valid ht (by wt) (by wt)
-
 theorem SubFlat.mul (l : SubFlat s t u) (r : SubFlat s' t' u') :
     SubFlat (s*s') (t*t') (u*u') :=
   l.mul_of_valid r (l.fst.mul r.fst) (l.snd.mul r.snd) (l.tot.mul r.tot)
-
-theorem Same.mul (l : Same s t) (r : Same s' t') : Same (s*s') (t*t') :=
-  l.mul_of_valid r (l.src.mul r.src) (l.tgt.mul r.tgt)
 
 theorem Flatten.over_mul (l : Flatten s t u) (r : Flatten s' t' u') {v : C.Slice}
     (vflat : Flatten (s*s') (t*t') v) :
@@ -202,38 +186,10 @@ theorem Valid.pull_whole_mul (hs : s.Valid) (x : X.Flat) (hu : U ≤ s.obj.full)
   rw [X.valid_whole.pull_mul_of_valid (U := X.full) hs (hs.whole_mul x) le_rfl hu, Ob.pull_whole,
       inf_idem,hs.lo_whole_mul,sup_eq_left.mpr (mul_le_mul' le_rfl (s.lo_le_pull _))]
 
-theorem Flatten.mul_whole (h : Flatten s t u) (x : X.Flat) :
-    Flatten (s*X.whole) (t*X.whole) (u*X.whole) := by
-  have w : Flatten X.whole X.whole X.whole := X.valid_whole.flatten_whole
-  apply (h.sub.mul_of_valid w.sub (h.fst.mul_whole x) (h.snd.mul_whole x)
-    (h.tot.mul_whole x)).flat
-  rw [hi_mul,hi_mul,Ob.hi_whole,h.fst.pull_mul_whole x,h.hi]
-  rw [h.mid]; exact h.snd.hi_le
-
-theorem Flatten.whole_mul (h : Flatten s t u) (x : X.Flat) :
-    Flatten (X.whole*s) (X.whole*t) (X.whole*u) := by
-  have w : Flatten X.whole X.whole X.whole := X.valid_whole.flatten_whole
-  apply (w.sub.mul_of_valid h.sub (h.fst.whole_mul x) (h.snd.whole_mul x)
-    (h.tot.whole_mul x)).flat
-  rw [hi_mul,hi_mul,Ob.hi_whole,h.fst.pull_whole_mul x,h.hi]
-  rw [h.mid]; exact h.snd.hi_le
 end
 
 end
 
-
-theorem Valid.over_plusMul_of_valid (hs : s.Valid) (ht : t.Valid) (hu : u.Valid)
-    (a : ((s ⊞ t)*u).Valid) (b : (s*u ⊞ t*u).Valid) :
-    Over ((s ⊞ t)*u) (s*u ⊞ t*u)
-      (Ob.plusMul s.host t.host u.host) (Ob.plusMul s.obj t.obj u.obj) ∧
-    (Ob.plusMul s.host t.host u.host).map ((s ⊞ t)*u).hi = (s*u ⊞ t*u).hi := by
-  have e : Ob.plusMul s.host t.host u.host ⊚ ((s ⊞ t)*u).i =
-      (s*u ⊞ t*u).i ⊚ Ob.plusMul s.mid t.mid u.mid :=
-    Ob.plusMul_nat_on hs.i ht.i hu.i
-  constructor
-  · exact ⟨a,b,by wt,by wt,_,by wt,e,Ob.plusMul_nat_on hs.p ht.p hu.p⟩
-  · rw [hi,← Arr.im_comp,e,Arr.Epi.im_comp (by wt) (by wt)]
-    rfl
 
 theorem Valid.over_mulPlus_of_valid (hs : s.Valid) (ht : t.Valid) (hu : u.Valid)
     (a : (u*(s ⊞ t)).Valid) (b : (u*s ⊞ u*t).Valid) :

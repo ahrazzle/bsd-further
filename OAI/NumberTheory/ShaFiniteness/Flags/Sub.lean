@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Rank
@@ -61,8 +62,6 @@ instance : CompleteLattice (CompleteSublattice L) where
 
 @[simp] lemma Family.mem_inf {x : L} {s t : CompleteSublattice L} :
     x ∈ s ⊓ t ↔ x ∈ s ∧ x ∈ t := Iff.rfl
-
-@[simp] lemma Family.mem_top (x : L) : x ∈ (⊤ : CompleteSublattice L) := mem_univ _
 
 @[ext] lemma Family.ext {s t : CompleteSublattice L} (h : ∀ x, x ∈ s ↔ x ∈ t) : s = t :=
   SetLike.ext h
@@ -159,9 +158,5 @@ instance : RankLat S where
   dist_eq_d1 x y := dist_eq_d1 (x : L) y
   strict := ⟨fun _ _ h => strictMono_len (L := L) h⟩
   complete := S.isClosed.completeSpace_coe
-
-lemma len_eq (x : S) : len x = len (x : L) := rfl
-lemma gap_eq (x y : S) : gap x y = gap (x : L) y := rfl
-lemma total_eq : total S = total L := rfl
 
 end CompleteSublattice

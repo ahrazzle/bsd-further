@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.PriceGeometry.Splice
@@ -138,9 +139,6 @@ private lemma on_branch (j : J) {t s e : ℝ} {q : Knot}
 variable [Fintype S]
 
 def toll (p : QPrice S v na k) := p.width Finset.univ * log 2
-
-lemma toll_nonneg (p : QPrice S v na k) : 0 ≤ toll p :=
-  mul_nonneg (p.width_nonneg _) (log_nonneg (by norm_num))
 
 lemma Controls.split {t s e : ℝ} {j : J}
     (hL : Controls p site cap (shave t F j s L) B)

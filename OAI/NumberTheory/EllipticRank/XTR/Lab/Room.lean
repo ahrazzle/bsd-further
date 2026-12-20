@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Lab.Bits
 public import OAI.NumberTheory.RankCircuits.HPerm
@@ -40,15 +41,6 @@ def pull : (room Ω pos).Cut := ⟨fun w => X (g w), by legal⟩
 @[legal] theorem legal_pull : Legal (pull (Ω := Ω) (pos := pos)) := by unfold pull; legal
 @[labEval] theorem pull_val (w) : X.pull g w = X (g w) := rfl
 
-@[simp] theorem pull_self : X.pull 1 = X := by
-  pilot (room Ω pos); intro w; rw [HPerm.one_apply]
-
-theorem pull_mul (h) : X.pull (g * h) = (X.pull g).pull h := by
-  pilot (room Ω pos); intro w; rw [HPerm.mul_apply]
-
-@[simp] theorem pull_dim : (X.pull g).dim = X.dim :=
-  room_perm g pos (fun w => (X w).dim)
-
 @[simp] theorem pull_leak : (X.pull g).leak (Y.pull g) = X.leak Y :=
   room_perm g pos (fun w => (X w).leak (Y w))
 
@@ -75,9 +67,6 @@ theorem pull_mul (h) : X.pull (g * h) = (X.pull g).pull h := by
 
 @[simp] theorem pull_energy : (X.pull g).energy = X.energy :=
   room_perm g pos (fun w => (X w).pair (X w))
-
-@[simp] theorem pull_tr : (X.pull g).tr = X.tr :=
-  room_perm g pos (fun w => (X w).tr)
 
 end Ray
 

@@ -65,11 +65,5 @@ lemma ren (h : F.PD t) (hf : ∀ i ∈ s, color (f i) = color i) (hb : Set.BijOn
   exact ⟨fun w => w.2.of_ren_of_bijOn w.1 hb,
     fun hu => ⟨hu.width, hu.ren_of_bijOn hf hb⟩⟩
 
-lemma of_eqOn (h : G.PD s) (he : F.EqOn G (pdDom s)) (hs : F.supp = s)
-    (hd : F.dom = pdDom s) : F.PD s := by
-  rw [← hd] at he
-  have hd' : F.dom = G.dom := hd.trans h.dom.symm
-  exact ⟨he.ex_congr h.ex (hs.trans h.supp.symm) hd', he.linear h.linear hd'.subset, hs, hd⟩
-
 end PD
 end OAI.NumberTheory.BSD.RADCOM.Pen

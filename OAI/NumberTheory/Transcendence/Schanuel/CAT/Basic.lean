@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Topology.MetricSpace.Lipschitz
 public import Mathlib.Tactic.LinearCombination
@@ -192,15 +193,6 @@ variable {s u : Set X}
 theorem univ : Geoconvex (Set.univ : Set X) :=
   fun _ _ _ _ _ => Set.mem_univ _
 
-theorem inter (hs : Geoconvex s) (hu : Geoconvex u) : Geoconvex (s ∩ u) :=
-  fun _ ha _ hb t => ⟨hs ha.1 hb.1 t, hu ha.2 hb.2 t⟩
-
-theorem iInter {ι : Sort*} {S : ι → Set X} (h : ∀ i, Geoconvex (S i)) :
-    Geoconvex (⋂ i, S i) := by
-  intro a ha b hb t
-  simp only [Set.mem_iInter] at *
-  exact fun i => h i (ha i) (hb i) t
-
 theorem closure (hs : Geoconvex s) : Geoconvex (closure s) := by
   intro a ha b hb t
   refine map_mem_closure₂ (f := fun x y => chord x y t) ?_ ha hb (fun _ hx _ hy => hs hx hy t)
@@ -214,14 +206,6 @@ theorem of_range {Z : Type*} [MetricSpace Z] {f : Z → X}
     obtain ⟨c, hc⟩ := h (Set.mem_range_self a) (Set.mem_range_self b) t
     refine ⟨c, fun z => ?_⟩
     simpa only [← hc, hf.dist_eq] using cn (f a) (f b) t (f z)
-
-theorem space (hs : Geoconvex s) : Space s :=
-  of_range (by simpa) isometry_subtype_coe
-
-theorem range_iso {f : Y → X} (hf : Isometry f) :
-    Geoconvex (Set.range f) := by
-  rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩ t
-  exact ⟨_, map_chord hf a b t⟩
 
 theorem closedBall (x : X) (r : ℝ) : Geoconvex (Metric.closedBall x r) := by
   intro a ha b hb t
@@ -250,32 +234,12 @@ theorem fixed {f : X → X} (hf : LipschitzWith 1 f) :
 
 end Geoconvex
 
-theorem val_chord {s : Set X} [Space s] (a b : s) (t : I) :
-    ((chord a b t : s) : X) = chord (a : X) b t :=
-  map_chord isometry_subtype_coe a b t
-
 /-- Polarization on two directed chords. -/
 def cross (a b c d : X) : ℝ :=
   (dist a d ^ 2 + dist b c ^ 2 - dist a c ^ 2 - dist b d ^ 2) / 2
 
 omit [Space X] in
-theorem cross_symm (a b c d : X) : cross a b c d = cross c d a b := by
-  simp only [cross]
-  rw [dist_comm a d, dist_comm b c, dist_comm a c, dist_comm b d]
-  ring
-
-omit [Space X] in
 theorem cross_neg (a b c d : X) : cross a b d c = -cross a b c d := by
-  simp only [cross]; ring
-
-omit [Space X] in
-@[simp] theorem cross_self (a b : X) : cross a b a b = dist a b ^ 2 := by
-  simp only [cross, dist_self, dist_comm b a]
-  ring
-
-omit [Space X] in
-theorem cross_add (a b c d m : X) :
-    cross a b c d = cross a b c m + cross a b m d := by
   simp only [cross]; ring
 
 theorem cn_joint (a b c d : X) (t : I) :

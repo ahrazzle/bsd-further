@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.External
@@ -61,7 +62,6 @@ def roll (x : C.Pin s A) (t : G.R) : C.Pin s A := Rolls.run x t
 variable (x y : C.Pin s A)
 
 theorem roll_nonpos (h : t ≤ 0) : x.roll t = x := Rolls.run_nonpos _ _ h
-@[simp] theorem roll_zero : x.roll 0 = x := x.roll_nonpos le_rfl
 
 theorem roll_roll (ht : 0 ≤ t) (hu : 0 ≤ u) :
     (x.roll t).roll u = x.roll (t+u) := Rolls.run_run _ _ _ ht hu
@@ -116,11 +116,6 @@ theorem roll_le_self (U : C.Zone A) (t : G.R) : U.roll t ≤ U := by
   obtain ⟨_,h,rfl⟩ := mem_roll.mp hx
   exact U.roll_mem t h
 
-theorem roll_mono (h : U ≤ V) (t : G.R) : U.roll t ≤ V.roll t := by
-  intro s x hx
-  obtain ⟨_,h',rfl⟩ := mem_roll.mp hx
-  exact V.roll_mem_roll t (h h')
-
 end Zone
 
 namespace Obj.El
@@ -144,8 +139,6 @@ variable (x y : X.El s)
 theorem roll_nonpos (h : t ≤ 0) : x.roll t = x := by
   induction x using El.ind; simp [Pin.roll_nonpos _ h]
 
-@[simp] theorem roll_zero : x.roll 0 = x := x.roll_nonpos le_rfl
-
 theorem roll_roll (ht : 0 ≤ t) (hu : 0 ≤ u) :
     (x.roll t).roll u = x.roll (t+u) := by
   induction x using El.ind; simp [Pin.roll_roll _ ht hu]
@@ -153,18 +146,8 @@ theorem roll_roll (ht : 0 ≤ t) (hu : 0 ≤ u) :
 variable (t)
 @[simp] theorem add_roll : (x+y).roll t = x.roll t + y.roll t := by
   induction x using El.ind; induction y using El.ind; simp
-@[simp] theorem zero_roll : (0 : X.El s).roll t = 0 := by
-  simpa using add_roll (x := (0 : X.El s)) (y := 0) t
 @[simp] theorem neg_roll : (-x).roll t = -(x.roll t) := by induction x using El.ind; simp
 @[simp] theorem sub_roll : (x-y).roll t = x.roll t - y.roll t := by simp [sub_eq_add_neg]
-
-theorem roll_comm (u : G.R) : (x.roll t).roll u = (x.roll u).roll t := by
-  rcases le_total t 0 with h|h
-  · simp [roll_nonpos _ h]
-  rcases le_total u 0 with k|k
-  · simp [roll_nonpos _ k]
-  rw [roll_roll _ h k,roll_roll _ k h,add_comm]
-
 
 end Obj.El
 

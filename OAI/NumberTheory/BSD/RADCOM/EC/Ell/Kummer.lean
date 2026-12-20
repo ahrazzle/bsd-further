@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Proj
 
@@ -244,9 +245,6 @@ theorem map_injective {f : R →+* S} (hf : Function.Injective f) :
 theorem kum_neg (P : E.Proj R) :
     (-P).kum = ⟨P.kum.x, P.kum.u, -P.kum.v⟩ :=
   Kum.ext P.x_neg P.z_neg_sq P.yz_neg
-
-@[simp] theorem pair_neg (P : E.Proj R) (i) : (-P).kum.pair i = P.kum.pair i := by
-  rw [kum_neg]; cases i <;> rfl
 
 theorem map_neg (f : R →+* S) (P : E.Proj R) : (-P).map f = -(P.map f) := by
   refine (kum_scale_unique (((-P).factor f).isUnit.pow 2)

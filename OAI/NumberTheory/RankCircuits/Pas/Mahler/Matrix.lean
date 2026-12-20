@@ -102,13 +102,6 @@ lemma cardPoly_nat (j i : Fin m) : cardPoly j i = if i = j then 1 else 0 := by
 lemma pasM_mul_diffM (m : ℕ) : pasM m * diffM m = 1 := by
   ext i j; exact cardPoly_nat j i
 
-lemma diffM_mul_pasM (m : ℕ) : diffM m * pasM m = 1 :=
-  _root_.mul_eq_one_comm.mp (pasM_mul_diffM m)
-
-lemma interpM_mul_pasM (z : ι → ℤ) :
-    interpM m z * pasM m = binM m z := by
-  rw [interpM, Matrix.mul_assoc, diffM_mul_pasM, Matrix.mul_one]
-
 section
 variable {R : Type*} [Ring R] {f : ℤ → R}
 
@@ -146,9 +139,5 @@ lemma isMahler_shiftM (m : ℕ) : IsMahler m (shiftM m) := by
   rw [isMahler_matrix]
   intro i j
   exact ((isMahler_cardPoly j).shift i).congr (fun t => by rw [shiftM_apply, add_comm])
-
-lemma IsMahler.icast {f : ℤ → Matrix ι κ ℤ} (h : IsMahler m f) (R : Type*) [Ring R] :
-    IsMahler m (fun x => icast R (f x)) :=
-  h.post _ (fun _ _ => by ext; simp [icast_apply])
 
 end OAI.NumberTheory.RankCircuits.Pas

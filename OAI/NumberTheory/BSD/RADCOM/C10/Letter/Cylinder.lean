@@ -63,15 +63,6 @@ theorem cyl_equiv (e : I ≃ J) (U : r.Tpl I Y) :
       (U.lift (r.geo.P.repeatEmb e.toEmbedding)).map _ (r.Cf.rename e Y).inv := by
   rw [cyl, letter_empty (I := Rest e.toEmbedding), Term.amp_one, Term.map_cast, extract_equiv]
 
-theorem map_rename_cyl (e : I ≃ J) (U : r.Tpl I Y) :
-    (r.cyl e.toEmbedding U).map _ (r.Cf.rename e Y) = U.lift (r.geo.P.repeatEmb e.toEmbedding) := by
-  rwₒ [cyl_equiv, Term.map_map, (iso_rename ..).comp_inv, tgt_rename, Term.map_id]
-
-@[simp] theorem cyl_refl (U : r.Tpl I Y) : r.cyl (.refl I) U = U := by
-  have h := r.map_rename_cyl (.refl I) U
-  rw [rename_refl, Term.map_id] at h
-  exact h
-
 attribute [local wt] Term.eval_le_full
 
 private theorem board_restrict {P : Pins I} {Q : Pins J} (e : PinEmb P Q) (c : Ctx Q) :
@@ -101,13 +92,6 @@ private theorem ext_extract (i : I ↪ J) {U V : r.Tpl J Y}
         ((c.board s).id * r.Cf.extract i Y).map (V.eval c)) :
     U = V := Term.ext fun c =>
   ((show ((c.board s).id * r.Cf.extract i Y).Mono by wt).map_inj (by wt) (by wt)).mp (h c)
-
-theorem cyl_image (i : I ↪ J) {f : s.N.Arr} (hf : f :ₒ Y ⟶ Z) (U : r.Tpl I Y) :
-    r.cyl i (r.image Z f U) = r.image Z f (r.cyl i U) := by
-  apply r.ext_extract i; intro c
-  rwₒ [eval_extract_cyl, image, Term.eval_map, board_restrict, image, Term.eval_map,
-    ← Arr.map_comp, ← id_mul_comp, extract_withCoeff_on r.Cf i hf, id_mul_comp,
-    Arr.map_comp, eval_extract_cyl, ← mul_assoc, map_mul_id]
 
 theorem cyl_extCut (i : I ↪ J) {u : s.N.Cut} (hu : u ≤ (r.Cf.letter I Y).full) :
     r.cyl (Y := Y) i (Term.extCut s _ _ u) = Term.extCut s _ _ (r.Cf.bloat i Y u) := by

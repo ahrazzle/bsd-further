@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Game.Jitter
@@ -50,9 +51,6 @@ lemma beat_diff (hj : 0 < j) (hj' : j ≤ d.N) :
   · have hj1 := d.test hr
     simp only [beat,hr]; split <;> simp <;> omega
   · simp [beat,hj.ne',hr]
-
-lemma beat_main_bound (hj : 0 < j) : |(beat d j : ℝ)| ≤ j+2 := by
-  cases hr : d.rank <;> simp [beat,hj.ne',hr] <;> cash
 
 def micro {n} (i : Fin n × Bool) : ℝ :=
   (beat d j : ℝ) * eSig d q i.2 + d.η * ((i.1.val*2 + 1) / n - 1)

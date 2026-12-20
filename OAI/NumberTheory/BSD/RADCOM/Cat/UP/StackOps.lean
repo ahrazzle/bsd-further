@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Stack
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Mat
@@ -45,10 +46,6 @@ theorem FitsStack.lift (hs : FitsStack U s) (hx : Fits U X) :
     FitsArr U (fun i => (s i).lift (X i) (a i)) :=
   ⟨hx,hs⟩
 
-theorem FitsStack.desc (hs : FitsStack U s) (hx : Fits U X) :
-    FitsArr U (fun i => (s i).desc (X i) (a i)) :=
-  ⟨hs,hx⟩
-
 theorem FitsStack.diag (hs : FitsStack U s) (ht : FitsStack U t) :
     FitsArr U (fun i => (s i).diag (t i) (a i)) :=
   ⟨hs,ht⟩
@@ -83,16 +80,6 @@ theorem arr_upStack_desc (hs : FitsStack U s) (hx : Fits U X)
   simp only [Stack.desc, upStack]
   rw [arr_sumAll hs.total hx (fun j => (h j).mono fun i hi => hi.comp ((s i).pr_on j))]
   simp only [arr_comp (.of_on (hs.part _) hx (h _)) (hs.pr _)]
-
-theorem arr_upStack_diag (hs : FitsStack U s) (ht : FitsStack U t)
-    (h : ∀ j, ∀ᶠ i in (U : Filter _), a i j :ₒ (s i).part j ⟶ (t i).part j) :
-    arr U (fun i => (s i).diag (t i) (a i)) =
-      (upStack hs).diag (upStack ht) (fun j => arr U (fun i => a i j)) := by
-  have ha (j) := FitsArr.of_on (hs.part j) (ht.part j) (h j)
-  simp only [Stack.diag, upStack]
-  rw [arr_sumAll hs.total ht.total (fun j => (h j).mono fun i hi =>
-    ((t i).inc_on j).comp (hi.comp ((s i).pr_on j)))]
-  simp only [arr_comp (ht.inc _) ((ha _).comp (hs.pr _)), arr_comp (ha _) (hs.pr _)]
 
 theorem arr_upStack_mat (hs : FitsStack U s) (hr : FitsStack U r)
     {m : ∀ i, K → J → (C i).Arr}

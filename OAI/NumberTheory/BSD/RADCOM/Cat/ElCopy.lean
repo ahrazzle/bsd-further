@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Wt
@@ -230,9 +231,6 @@ theorem strictAdd (h₀ : r.ob 0 = 0)
   zero := h₀
   fst X Y _ _ := by rw [F_fst, hs, comp_id (by wt)]; rfl
   snd X Y _ _ := by rw [F_snd, hs, comp_id (by wt)]; rfl
-
-theorem F_arr_el {f : C.Arr} (hf : f :ₒ X ⟶ Y) (hx : x ∈ X.full) :
-    r.F.arr f (r.el X x) = r.el Y (f x) := r.arr_el hf hx
 
 theorem F_mem_cut (hu : U ≤ X.full) :
     y ∈ r.F.cut U ↔ ∃ x ∈ U, r.el X x = y := r.mem_cut hu

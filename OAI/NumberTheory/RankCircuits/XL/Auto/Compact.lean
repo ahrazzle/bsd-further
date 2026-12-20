@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Adeles
@@ -40,9 +41,6 @@ def scalar : UnitHat →* KA where
 lemma continuous_scalar : Continuous scalar :=
   continuous_pi fun q => GL2.continuous_scalar.comp (continuous_apply q)
 
-@[simp] lemma det_scalar (u : UnitHat) : det (scalar u) = u ^ 2 :=
-  funext fun _ => GL2.det_scalar _
-
 def diagA : UnitHat →* KA where
   toFun u := fun q => GL2.diagA (u q)
   map_one' := funext fun _ => map_one _
@@ -64,12 +62,6 @@ def diagD : UnitHat →* KA where
 
 @[simp] lemma diagD_apply (u : UnitHat) (q : Primes) :
     diagD u q = GL2.diagD (u q) := rfl
-
-lemma continuous_diagD : Continuous diagD :=
-  continuous_pi fun q => GL2.continuous_diagD.comp (continuous_apply q)
-
-@[simp] lemma det_diagD (u : UnitHat) : det (diagD u) = u :=
-  funext fun _ => GL2.det_diagD _
 
 /-- The equivalent matrix over the profinite integers. -/
 def pack : KA →* GL2 ZHat where

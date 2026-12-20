@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.DivFilter
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Bill
@@ -137,10 +138,6 @@ lemma Pays.subset (hs : Pays a s) (h : ∀ᶠ D in divFilter, t D ⊆ s D) : Pay
   filter_upwards [hs ε hε, h] with D k sub
   obtain ⟨e,he,p,l⟩ := k
   exact ⟨e,he,p,fun x hx => l x (sub hx)⟩
-
-lemma Based.congr (hs : Based g s) (h : s =ᶠ[divFilter] t) : Based g t := hs.subset h.ge
-lemma Low.congr (hs : Low v u s) (h : s =ᶠ[divFilter] t) : Low v u t := hs.subset h.ge
-lemma Pays.congr (hs : Pays a s) (h : s =ᶠ[divFilter] t) : Pays a t := hs.subset h.ge
 
 lemma Based.union (hs : Based g s) (ht : Based g t) : Based g (fun D => s D ∪ t D) := by
   rw [based_iff_via] at *

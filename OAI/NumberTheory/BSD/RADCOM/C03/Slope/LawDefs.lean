@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.MeasureTheory.Group.Convolution
 public import Mathlib.MeasureTheory.Integral.Prod
@@ -93,8 +94,6 @@ instance : TopologicalSpace SLaw :=
 
 /-- Scale mass by a real (negative sends to zero). -/
 def scale (a : SLaw) (c : ℝ) : SLaw := c.toNNReal • a
-/-- Normalize mass to one unless zero. -/
-def normalize (a : SLaw) : SLaw := a.scale a.mass⁻¹
 def restrict (a : SLaw) (s : Set ℝ) : SLaw := ⟨a.μ.restrict s, a.integrable.restrict⟩
 
 def map (a : SLaw) (f : ℝ → ℝ) (hf : Integrable f a.μ) : SLaw :=

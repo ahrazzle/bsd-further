@@ -223,10 +223,6 @@ theorem back_on (f : C.Arr) : f.back :ₒ f.tgt.back ⟶ f.src.back :=
 @[simp] theorem src_back (f : C.Arr) : f.back.src = f.tgt.back := f.back_on.src
 @[simp] theorem tgt_back (f : C.Arr) : f.back.tgt = f.src.back := f.back_on.tgt
 
-theorem back_comp_of_eq {f g : C.Arr} (h : f.tgt = g.src) :
-    (g ⊚ f).back = f.back ⊚ g.back :=
-  (BackAPI.laws C).arr_comp h
-
 theorem back_add_of_par {f g : C.Arr} (h : f.Par g) :
     (f + g).back = f.back + g.back :=
   (BackAPI.laws C).arr_add h

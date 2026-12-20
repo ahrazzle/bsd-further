@@ -122,14 +122,6 @@ section
 
 variable (X : ι → C.Ob) (e : (Σ i : κ, τ i) ≃ ι)
 
-theorem route_groupTen' :
-    Route X univ.toList (univ.toList.flatMap fun i => univ.toList.map fun j => e ⟨i,j⟩)
-      (groupTen' X e) :=
-  route_weave X (perm_groupTen' e) (nodup_toList _)
-
-@[simp, wt] theorem iso_groupTen' : (groupTen' X e).Iso :=
-  (route_groupTen' X e).iso
-
 end
 
 variable (X Y : ι → C.Ob)

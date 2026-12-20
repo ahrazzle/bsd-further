@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Housing.Ops
@@ -77,12 +78,6 @@ theorem mul (b : Scalar S v) : Scalar S (S.mul u v) where
     obtain ⟨i, ai, bi⟩ := Stock.edge_mul h
     exact (a.color ai).trans (b.color bi)
 
-theorem neg : Scalar S (-u) where
-  trit z x := by simpa using a.trit z x
-  row h k := a.row (by simpa using h) (by simpa using k)
-  col h k := a.col (by simpa using h) (by simpa using k)
-  color h := a.color (by simpa using h)
-
 omit a
 theorem zero : Scalar S 0 := by constructor <;> simp
 
@@ -97,10 +92,6 @@ end Scalar
 namespace Gate
 
 theorem zero : Gate S 0 := by constructor <;> simp
-
-theorem neg (g : Gate S G) : Gate S (-G) where
-  trit z x y := by simpa using g.trit z x y
-  tags h := g.tags (by simpa using h)
 
 theorem post (g : Gate S G) (a : Scalar S u) : Gate S (S.post u G) where
   trit z x y := by

@@ -30,10 +30,6 @@ def supp : Finset ℕ := {e.a, e.b}
 @[simp] lemma a_mem : e.a ∈ e.supp := by simp [supp]
 @[simp] lemma b_mem : e.b ∈ e.supp := by simp [supp]
 
-lemma supp_nonempty : e.supp.Nonempty := ⟨_, e.a_mem⟩
-
-@[simp] lemma card_supp : e.supp.card = 2 := by simp [supp, e.ne]
-
 lemma ne_of_disjoint {e f : Edge} (h : Disjoint e.supp f.supp) : e ≠ f := by
   rintro rfl
   exact Finset.disjoint_left.mp h e.a_mem e.a_mem
@@ -44,7 +40,6 @@ def rev : Edge := ⟨e.b, e.a, star e.q, e.ne.symm, by rw [norm_star, e.unit]⟩
 @[simp] lemma rev_a : e.rev.a = e.b := rfl
 @[simp] lemma rev_b : e.rev.b = e.a := rfl
 @[simp] lemma rev_q : e.rev.q = star e.q := rfl
-@[simp] lemma rev_rev : e.rev.rev = e := by ext1 <;> simp
 @[simp] lemma rev_supp : e.rev.supp = e.supp := by ext; simp [supp, or_comm]
 
 /-- `f` is one of the two possible readings of `e`. This allows us not to insist
@@ -57,11 +52,6 @@ lemma reads_rev : e.Reads e.rev := .inr rfl
 variable {e f : Edge}
 
 lemma Reads.supp (h : e.Reads f) : f.supp = e.supp := by rcases h with rfl | rfl <;> simp
-lemma Reads.rev (h : e.Reads f) : e.Reads f.rev := by
-  rcases h with rfl | rfl
-  · exact reads_rev _
-  rw [rev_rev]
-  exact reads_self _
 
 end Edge
 
@@ -131,8 +121,6 @@ lemma subset (hT : Fresh s T) (h : S ⊆ T) : Fresh s S :=
 
 lemma mono (h : Fresh t S) (hst : s ⊆ t) : Fresh s S :=
   ⟨h.batch, h.disjoint.mono_left hst⟩
-
-@[simp] lemma old_empty : Fresh ∅ S ↔ Batch S := ⟨batch, Batch.fresh⟩
 
 @[simp] lemma empty (s) : Fresh s ∅ := ⟨Batch.empty, by simp⟩
 

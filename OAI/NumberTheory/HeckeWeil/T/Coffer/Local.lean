@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Local
@@ -59,11 +60,6 @@ def Fits (t : Till K) (v : X → K) (a : ℝ) : Prop :=
 namespace Fits
 
 variable {t : Till K} {σ : NumberField.InfinitePlace K} {a b : ℝ} {v w : X → K}
-
-theorem zero : Fits t (0 : X → K) a := by
-  cases t with
-  | inl => exact fun x => Small.zero
-  | inr => simp [Fits, sq_nonneg]
 
 theorem neg (h : Fits t v a) : Fits t (-v) a := by
   cases t with

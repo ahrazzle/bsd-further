@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.QPrice.Defs
@@ -18,11 +19,6 @@ variable [Fintype Y] {c d : ℝ} {f : Y → K}
 @[simp] lemma true_iff : ColumnBound v true c f ↔ ∀ y, v (f y) ≤ c := Iff.rfl
 
 @[simp] lemma false_iff : ColumnBound v false c f ↔ ∑ y, v (f y) ≤ c := Iff.rfl
-
-lemma mono (h : ColumnBound v na c f) (hle : c ≤ d) : ColumnBound v na d f := by
-  cases na with
-  | false => exact false_iff.mpr ((false_iff.mp h).trans hle)
-  | true => exact true_iff.mpr fun y => (true_iff.mp h y).trans hle
 
 lemma of_sum (h : ∑ y, v (f y) ≤ c) : ColumnBound v na c f := by
   cases na with
@@ -188,11 +184,6 @@ lemma val_delta_mul [DecidableEq X] (L : Layout S X) (x : X) (c : K) :
     rw [← P.val_const U]
     exact P.val_le_of_push (U.local_const L x) (by simp [eq_comm]))
     (by simpa using P.entry_le_val L (fun y => if y = x then c else 0) x)
-
-lemma val_delta [DecidableEq X] (L : Layout S X) (x : X) :
-    P.val L (fun y => if y = x then 1 else 0) = 0 := by
-  rw [P.val_delta_mul]
-  simp [scaleBot, logBot]
 
 end
 

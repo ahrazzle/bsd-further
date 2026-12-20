@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.EllipticRank.Down.Swell
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Zephyr
-public import OAI.NumberTheory.RankCircuits.NSA.Whisk
+public import OAI.NumberTheory.RankCircuits.NSA.Whisk.Formula
 
 noncomputable section
 

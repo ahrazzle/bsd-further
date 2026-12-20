@@ -33,13 +33,7 @@ variable [RankLat L]
 
 lemma val_of_w_zero (h : t.w = 0) (x) : t.val x = 0 := by rw [val, h, zero_mul]
 
-lemma add_of_w_zero (h : t.w = 0) (D : Deg L ℝ) : t.add D = D := by
-  ext <;> simp [t.val_of_w_zero h]
-
 @[simp] lemma val_zero (x : L) : (0 : Tint L).val x = 0 := val_of_w_zero _ rfl x
-
-@[simp] lemma add_zero_tint (D : Deg L ℝ) : (0 : Tint L).add D = D :=
-  add_of_w_zero _ rfl D
 
 lemma monotone : Monotone t.val := fun _ _ h =>
   mul_le_mul_of_nonneg_left (add_le_add (len_mono (inf_le_inf_right _ h))
@@ -127,10 +121,6 @@ lemma row_assoc (x : Q.Cut (A * B * C)) :
     (Q.row s (B * C)).val (Q.map (S.transport (mul_assoc A B C)) x) =
       (Q.row (Q.row s B) C).val x :=
   Q.tint_iso _ _ (S.transport_iso _) _ rfl (Q.right_mul ..) (Q.right_mul ..)
-
-lemma row_braid (x : Q.Cut (B * A)) :
-    (Q.row s B).val (Q.map (S.braid B A) x) = (Q.col B s).val x :=
-  Q.tint_iso _ _ (S.braid_iso ..) _ rfl (Q.braid_left ..) (Q.braid_left ..)
 
 lemma col_braid (x : Q.Cut (B * A)) :
     (Q.col A t).val (Q.map (S.braid B A) x) = (Q.row t A).val x :=

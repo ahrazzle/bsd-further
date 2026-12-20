@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Mic
@@ -43,8 +44,6 @@ private def restr (h : Safe K) (v : AV F) : AV (stage h) :=
 /-- Agreeing after potential rescaling. -/
 def Twins (K : Span F) (v w : AV F) := cutBall K v = cutBall K w
 
-lemma Twins.symm (h : Twins K v w) : Twins K w v := Eq.symm h
-
 lemma twins_iff :
     Twins K v w ↔ ∀ ⦃x⦄, x ∈ K → (v x ≤ 1 ↔ w x ≤ 1) := by
   unfold Twins cutBall
@@ -80,8 +79,6 @@ lemma Like.twins (e : Like K v w) : Twins K v w :=
   twins_iff.mpr fun _ hx => by rw [e hx]
 
 lemma Like.symm (e : Like K v w) : Like K w v := fun _ hx => (e hx).symm
-lemma Like.trans (e : Like K v w) {u} (h : Like K w u) : Like K v u :=
-  fun _ hx => (e hx).trans (h hx)
 
 private lemma weak {ι : Type*} [Finite ι] {v : ι → AV F}
     (h : ∀ i, (v i).IsNontrivial) (sep : Pairwise (fun i j => ¬(v i).IsEquiv (v j)))
@@ -138,9 +135,6 @@ lemma slide_mul (g h : G) (v : AV F) : slide (g*h) v = slide g (slide h v) :=
 @[simp] lemma slide_slide_inv (g : G) (v : AV F) : slide g (slide g⁻¹ v) = v := by
   rw [← slide_mul, mul_inv_cancel, slide_one]
 
-@[simp] lemma slide_smul (g : G) (v : AV F) (x : F) : slide g v (g • x) = v x := by
-  rw [slide_apply, inv_smul_smul]
-
 lemma slide_inv (g : G) (v : AV F) (x : F) : slide g⁻¹ v x = v (g • x) := by
   rw [slide_apply, inv_inv]
 
@@ -148,10 +142,6 @@ lemma slide_na (g : G) (hv : IsNonarchimedean v) : IsNonarchimedean (slide g v) 
   fun _ _ => by rw [slide_apply,smul_add]; exact hv ..
 
 variable {H : Subgroup G}
-
-lemma Like.slide (e : Like K v w) (stay : Stays H K) {g} (hg : g ∈ H) :
-    Like K (slide g v) (slide g w) :=
-  fun _ hx => e (stay (H.inv_mem hg) hx)
 
 lemma Rolls.slide_finite (h : Rolls H K) (v : AV F) :
     (cutBall K '' ((fun g : G => slide g v) '' H)).Finite := by

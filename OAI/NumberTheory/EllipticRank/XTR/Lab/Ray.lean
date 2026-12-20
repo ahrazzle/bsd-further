@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Lab.Base
 
@@ -35,8 +36,6 @@ instance : LE E.Cut := ⟨fun x y => x.val ≤ y.val⟩
 instance : LT E.Cut := ⟨fun x y => x.val < y.val⟩
 instance : Lattice E.Cut := injective.lattice _ Iff.rfl Iff.rfl (fun _ _ => rfl) (fun _ _ => rfl)
 
-theorem le_def (x y : E.Cut) : x ≤ y ↔ ∀ w, x w ≤ y w := .rfl
-
 @[simp, labEval] theorem sup_val (x y : E.Cut) (w) : (x ⊔ y) w = x w ⊔ y w := rfl
 @[simp, labEval] theorem inf_val (x y : E.Cut) (w) : (x ⊓ y) w = x w ⊓ y w := rfl
 
@@ -71,8 +70,6 @@ instance : Max E.Ray := ⟨fun x y => ⟨fun w => x w ⊔ y w, by legal⟩⟩
 instance : LE E.Ray := ⟨fun x y => x.val ≤ y.val⟩
 instance : LT E.Ray := ⟨fun x y => x.val < y.val⟩
 instance : Lattice E.Ray := injective.lattice _ Iff.rfl Iff.rfl (fun _ _ => rfl) (fun _ _ => rfl)
-
-theorem le_def (x y : E.Ray) : x ≤ y ↔ ∀ w, x w ≤ y w := .rfl
 
 @[simp, labEval] theorem sup_val (x y : E.Ray) (w) : (x ⊔ y) w = x w ⊔ y w := rfl
 @[simp, labEval] theorem inf_val (x y : E.Ray) (w) : (x ⊓ y) w = x w ⊓ y w := rfl
@@ -200,10 +197,6 @@ def leak (x y : E.Cut) := E.mean (fun w => (x w).leak (y w))
   E.stat_mean _
 
 end Cut
-
-example (X : E.Ray) : 0 ≤ X.energy := by
-  pilot E; intro w
-  stage (X w) (X w); intro x; intros; exact mul_self_nonneg x
 
 @[xderive] theorem Cut.pilot_eq (x y : E.Cut) :
     E.Goal (x = y) (fun w => x w = y w) := fun h => Cut.ext (funext h)

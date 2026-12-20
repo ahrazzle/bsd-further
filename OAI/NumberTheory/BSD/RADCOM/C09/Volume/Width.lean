@@ -44,14 +44,6 @@ lemma atOne_sub (i : ι) (x y : ℝ) : atOne i (x-y) = atOne i x - atOne i y := 
 lemma sum_atOne {M : Type} [AddCommMonoid M] [Fintype ι] (k : ι → M) :
     (∑ i, atOne i (k i)) = k := by funext; simp [atOne]
 
-lemma continuous_vaug : Continuous (fun p : (ι → ℝ) × ℝ => vaug p.1 p.2) := by
-  apply continuous_pi
-  rintro (i|u) <;> simp only [vaug_inl, vaug_inr] <;> fun_prop
-
-@[fun_prop] lemma continuous_vaug' {α : Type*} [TopologicalSpace α] {k : α → ι → ℝ} {s : α → ℝ}
-    (h : Continuous k) (hs : Continuous s) :
-    Continuous (fun x => vaug (k x) (s x)) := continuous_vaug.comp (h.prodMk hs)
-
 @[fun_prop] lemma continuous_verase (i : ι) :
     Continuous (fun k : ι → ℝ => verase k i) :=
   continuous_pi fun j => continuous_apply j.val
@@ -219,26 +211,11 @@ def eraseInl (x : ι) (κ : Type) :
 section
 variable {N : Type} [AddMonoid N]
 
-@[simp] lemma vaug_add_atOne_inl (k : ι → N) (t : N) (x : ι) (s : N) :
-    vaug k t + atOne (.inl x) s = vaug (k + atOne x s) t := by
-  funext i; cases i <;> simp [atOne]
-
 @[simp] lemma vaug_add_atOne_inr (k : ι → N) (t s : N) (u : Unit) :
     vaug k t + atOne (.inr u) s = vaug k (t+s) := by
   funext i; cases i <;> simp [atOne]
 
 end
-
-@[simp] lemma vaug_sub_atOne_inl (k : ι → ℝ) (t : ℝ) (x : ι) (s : ℝ) :
-    vaug k t - atOne (.inl x) s = vaug (k - atOne x s) t := by
-  simp only [sub_eq_add_neg, ← atOne_neg, vaug_add_atOne_inl]
-
-@[simp] lemma vaug_sub_atOne_inr (k : ι → ℝ) (t s : ℝ) (u : Unit) :
-    vaug k t - atOne (.inr u) s = vaug k (t-s) := by
-  simp only [sub_eq_add_neg, ← atOne_neg, vaug_add_atOne_inr]
-
-lemma vaug_sub [Sub α] (k l : ι → α) (s t : α) :
-    vaug (k-l) (s-t) = vaug k s - vaug l t := by funext i; cases i <;> rfl
 
 @[simp] lemma Edges.aug_add_single (E : Edges ι M) (p : ι → M) (x : ι) (q : M) (u : Unit) :
     E.aug p + single (.inl x) (.inr u) q = E.aug (p + atOne x q) := by

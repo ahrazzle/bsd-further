@@ -94,12 +94,6 @@ lemma pull_PHi (u : ℝ) :
         (p.map (W.η.slice s).pull) u :=
   (h.sliced.penalize_pull p).pull_hi (h.host.good.closedLaw.penalize (hp.map _)) (-u)
 
-lemma pull_PLo (u : ℝ) :
-    (W.η.slice s).pull ((W.D s.obj).PLo p u) =
-      ((W.D s.host).restrict (· ∈ Icc (W.η.slice s).lo (W.η.slice s).hi)).PLo
-        (p.map (W.η.slice s).pull) u :=
-  (h.sliced.penalize_pull p).pull_lo (h.host.good.closedLaw.penalize (hp.map _)) (-u)
-
 end Coh.Sat
 
 namespace CoreAction
@@ -117,11 +111,6 @@ lemma code_pull_PHi (u : ℝ) :
     Φ.Code A ((W.η.slice s).pull ((W.D s.obj).PHi p u)) := by
   rw [h.sat.pull_PHi hp, h.host]
   exact h.lo.code_PHi_Icc h.hi (Slice.lo_le_hi _) (hp.map (W.η.slice s).pull) hc u
-
-lemma code_pull_PLo (u : ℝ) :
-    Φ.Code A ((W.η.slice s).pull ((W.D s.obj).PLo p u)) := by
-  rw [h.sat.pull_PLo hp, h.host]
-  exact h.lo.code_PLo_Icc h.hi (Slice.lo_le_hi _) (hp.map (W.η.slice s).pull) hc u
 
 end
 
@@ -145,17 +134,6 @@ lemma tr_pull_PHi (u : ℝ) :
     exact (hp.map _).tr Φ A z
   rw [m.sat.pull_PHi hp, m.sat'.pull_PHi hq, m.host, m.host',
     m.lo.tr_PHi_Icc m.hi (Slice.lo_le_hi _) (hp.map (W.η.slice s).pull) hc,
-    m.lower, m.upper, eq]
-
-lemma tr_pull_PLo (u : ℝ) :
-    Φ.tr A ((W.η.slice s).pull ((W.D s.obj).PLo p u)) z =
-      (W.η.slice t).pull ((W.D t.obj).PLo q (z.R * u)) := by
-  have hq : q.Nonneg := by
-    change (q.map (W.η.slice t).pull).Nonneg
-    rw [← eq]
-    exact (hp.map _).tr Φ A z
-  rw [m.sat.pull_PLo hp, m.sat'.pull_PLo hq, m.host, m.host',
-    m.lo.tr_PLo_Icc m.hi (Slice.lo_le_hi _) (hp.map (W.η.slice s).pull) hc,
     m.lower, m.upper, eq]
 
 end

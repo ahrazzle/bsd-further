@@ -237,12 +237,6 @@ def mulLeft (hf : f ∈ V.hom W) (P : Bundle X p) :
   map_add' _ _ := Subtype.ext (Matrix.mul_add ..)
   map_smul' _ _ := Subtype.ext (Matrix.mul_smul ..)
 
-def mulRight (hf : f ∈ V.hom W) (P : Bundle X p) :
-    W.hom P →ₗ[X.Reg] V.hom P where
-  toFun s := ⟨s.val * f, mul_mem s.property hf⟩
-  map_add' _ _ := Subtype.ext (Matrix.add_mul ..)
-  map_smul' _ _ := Subtype.ext (Matrix.smul_mul ..)
-
 variable (V W)
 
 def homPull (u : Y ⟶ X) : V.hom W →ₗ[A] (V.pull u).hom (W.pull u) where
@@ -268,9 +262,6 @@ def Γmap (hf : f ∈ V.hom W) : V.sects →ₗ[A] W.sects :=
 
 @[simp] lemma mulLeft_val (hf : f ∈ V.hom W) (s : P.hom V) :
     (mulLeft hf P s).val = f * s.val := rfl
-
-@[simp] lemma mulRight_val (hf : f ∈ V.hom W) (s : W.hom P) :
-    (mulRight hf P s).val = s.val * f := rfl
 
 @[simp] lemma homPull_val (u : Y ⟶ X) (s : V.hom W) :
     (homPull V W u s).val = s.val.map u.comap := rfl

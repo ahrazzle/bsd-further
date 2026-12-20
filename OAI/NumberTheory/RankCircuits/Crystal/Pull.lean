@@ -31,8 +31,6 @@ theorem pull (h : ∀ {f}, S.At d f → T.At e (f ∘ k)) : S.Pull d k T e :=
 
 theorem Pull.inflate (h : S.Pull d k T e) (he : e ≤ e') : S.Pull d k T e' :=
   let ⟨_,h⟩ := h; ⟨_,fun hf => (h hf).inflate he⟩
-theorem Pull.restrict (h : S.Pull d k T e) (hd : d' ≤ d) : S.Pull d' k T e :=
-  let ⟨_,h⟩ := h; ⟨_,fun hf => h (hf.inflate hd)⟩
 
 theorem Pack.pull {a b} (h : S.Pack d a f)
     (g : ∀ {f}, S.At d f → T.Pack e b (f ∘ k)) :

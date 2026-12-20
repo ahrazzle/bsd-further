@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Norm.Kron
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Push
@@ -25,10 +26,6 @@ variable {A : Matrix Y X K}
 namespace IsLocal
 
 lemma raw (h : IsLocal L M A) : (M.prod L).Pure (fun i => A i.1 i.2) := h
-
-lemma zero (L : Layout E X) (M : Layout E Y) :
-    IsLocal L M (0 : Matrix Y X K) :=
-  (M.prod L).pure_const 0
 
 lemma atom (a : E) (A : Matrix Y X K) :
     IsLocal (Layout.atom a X) (Layout.atom a Y) A :=
@@ -69,15 +66,6 @@ lemma kron (h : IsLocal L M A) {B : Matrix Y' X' K} (h' : IsLocal L' M' B) :
     IsLocal (L.prod L') (M.prod M') (A ⊗ₖ B) :=
   (h.submatrix (M.local_fst M') (L.local_fst L')).raw.mul
     (h'.submatrix (M.local_snd M') (L.local_snd L')).raw
-
-lemma mul [Fintype Y] {B : Matrix Z Y K} (h' : IsLocal M N B) (h : IsLocal L M A) :
-    IsLocal L N (B * A) := by
-  let O := (N.prod L).prod M
-  have h1 : O.Pure (fun i => B i.1.1 i.2) :=
-    h'.raw.pull (M := O) (f := fun i => (i.1.1, i.2)) fun _ _ _ r => ⟨r.1.1, r.2⟩
-  have h2 : O.Pure (fun i => A i.2 i.1.2) :=
-    h.raw.pull (M := O) (f := fun i => (i.2, i.1.2)) fun _ _ _ r => ⟨r.2, r.1.2⟩
-  exact (h1.mul h2).contract
 
 end IsLocal
 

@@ -74,10 +74,6 @@ def Admissible (E : Hand s D) (a : ℝ) (m : Set (Bid s D)) : Prop :=
 lemma Admissible.safe (h : Admissible E a m) {b : Bid s D} (hb : b ∈ m) : E.Safe a b := by
   simpa using h [b] (by simpa)
 
-lemma Admissible.mono {n : Set (Bid s D)} (sub : n ⊆ m)
-    (h : Admissible E a m) : Admissible E a n :=
-  fun l hl => h l (fun b hb => sub (hl b hb))
-
 lemma Admissible.maximize_within (h : Admissible E a m) {R : Set (Bid s D)}
     (sub : m ⊆ R) :
     ∃ n, m ⊆ n ∧ Maximal (fun n => Admissible E a n ∧ n ⊆ R) n := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
 
@@ -108,8 +109,6 @@ lemma comap (h : d.Same e) (f : M → L) : (d.comap f).Same (e.comap f) :=
 lemma map (h : d.Same e) (f : V → W) : (d.map f).Same (e.map f) :=
   ⟨h.iff, fun hx => congrArg f (h.eq hx)⟩
 
-lemma smul [SMul ℝ V] (h : d.Same e) (a : ℝ) : (a • d).Same (a • e) := h.map _
-
 lemma plus [Add V] (h : d.Same e) (f : L → V) : (d.plus f).Same (e.plus f) := by
   rw [plus_eq_add, plus_eq_add]
   exact h.add (.refl _)
@@ -117,13 +116,6 @@ lemma plus [Add V] (h : d.Same e) (f : L → V) : (d.plus f).Same (e.plus f) := 
 lemma interval [Preorder L] [Sub V] (h : d.Same e) {x} (hx : d.Reg x) (y) :
     (d.interval x y).Same (e.interval x y) :=
   ⟨fun _ => h.iff _, fun hz => congrArg₂ (· - ·) (h.eq hz) (h.eq hx)⟩
-
-lemma edeg (h : d.Same e) : d.edeg = e.edeg := by
-  funext x
-  unfold Deg.edeg
-  by_cases hx : d.Reg x
-  · rw [ite_eq_left hx, ite_eq_left ((h.iff _).mp hx), h.eq hx]
-  · rw [ite_eq_right hx, ite_eq_right ((h.iff _).not.mp hx)]
 
 lemma law [Max L] [Min L] [Bot L] [Add V] [Zero V] [LE V]
     (h : d.Same e) (hd : d.Law) : e.Law where
@@ -285,10 +277,6 @@ lemma usc_ofFun {f : L → ℝ} (hf : Continuous f) : (ofFun f).Usc := by
 
 lemma Usc.zero : (0 : Deg L ℝ).Usc := usc_ofFun continuous_const
 
-lemma Usc.sum {ι : Type*} {s : Finset ι} {D : ι → Deg L ℝ}
-    (h : ∀ i ∈ s, (D i).Usc) : (∑ i ∈ s, D i).Usc :=
-  Finset.sum_induction D (·.Usc) (fun _ _ => Usc.add) Usc.zero h
-
 lemma Usc.comap [TopologicalSpace M] (h : d.Usc) {f : M → L} (hf : Continuous f) :
     (d.comap f).Usc :=
   h.preimage ((hf.comp continuous_fst).prodMk continuous_snd)
@@ -440,16 +428,6 @@ lemma Same.full (he : d.Same e) (hd : d.FullOn u) : e.FullOn u where
 lemma Good.full [OrderTop L] (h : d.Good) (ht : d.Reg ⊤) : d.Full where
   toGood := h
   top := ht
-
-lemma FullOn.add (h : d.FullOn u) (k : e.FullOn u) : (d + e).FullOn u where
-  toGood := h.toGood.add k.toGood
-  top := ⟨h.top, k.top⟩
-  le hx := h.le hx.1
-
-lemma FullOn.smul (h : d.FullOn u) {a : ℝ} (ha : 0 < a) : (a • d).FullOn u where
-  toGood := h.toGood.smul ha
-  top := h.top
-  le := h.le
 
 end
 

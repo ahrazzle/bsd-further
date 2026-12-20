@@ -153,12 +153,5 @@ theorem contact_leak {y h} (d : z.Radix r.p r.w y x)
       barLength z h * ((z.ev s x).image U).leak V :=
   f.aperture_leak ha bl_le d.width (by trop) U V
 
-include f in
-theorem plate_leak (U V) :
-    (r.plateCut z U).leak (r.φCut z s V) ≤
-      r.depth z * ((z.ev s r.w).image U).leak V := by
-  have := f.aperture_leak le_rfl (r.depth_le z) f.ok.width (by trop) U V
-  rwa [cut_self f.ok.has f.ok.width,Hom.bar_id,Screen.image_id,f.ok.panelBar_image] at this
-
 end Aperture.Fits
 end OAI.NumberTheory.RankCircuits.Square

@@ -151,11 +151,6 @@ theorem Separates.injective {V : View S X} (h : V.Separates) : Function.Injectiv
   fun x y he => h fun s => (V.rel_layout_encode s x y).mp (congrFun he s)
 
 @[simp]
-theorem comap_encode [Finite X] (V : View S X) :
-    V.layout.view.comap V.encode = V := by
-  ext; simp
-
-@[simp]
 theorem supp_layout (V : View S X) : V.layout.supp = V.supp := by
   ext s
   constructor

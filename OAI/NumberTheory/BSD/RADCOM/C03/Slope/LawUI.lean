@@ -26,18 +26,6 @@ lemma mass (h : UI f l) : ∃ M, ∀ᶠ i in l, (f i).mass ≤ M := h.1
 lemma tails (h : UI f l) {ε : ℝ} (hε : 0 < ε) :
     ∃ t, ∀ᶠ i in l, (f i).call t ≤ ε ∧ (f i).put (-t) ≤ ε := h.2 ε hε
 
-lemma tails_eventually (h : UI f l) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ t in atTop, ∀ᶠ i in l, (f i).call t ≤ ε ∧ (f i).put (-t) ≤ ε := by
-  obtain ⟨s, hs⟩ := h.tails hε
-  filter_upwards [eventually_ge_atTop s] with t ht
-  filter_upwards [hs] with i hi
-  exact ⟨((f i).call_antitone ht).trans hi.1,
-    ((f i).put_monotone (neg_le_neg ht)).trans hi.2⟩
-
-lemma mass_pos (h : UI f l) : ∃ M, 0 < M ∧ ∀ᶠ i in l, (f i).mass ≤ M := by
-  obtain ⟨M,H⟩ := h.mass
-  exact ⟨max 1 M, lt_max_of_lt_left zero_lt_one, H.mono fun _ hi ↦ le_max_of_le_right hi⟩
-
 lemma mk' (hm : ∃ M, ∀ᶠ i in l, (f i).mass ≤ M)
     (hc : ∀ ε : ℝ, 0 < ε → ∃ t, ∀ᶠ i in l, (f i).call t ≤ ε)
     (hp : ∀ ε : ℝ, 0 < ε → ∃ t, ∀ᶠ i in l, (f i).put t ≤ ε) : UI f l := by
@@ -80,9 +68,6 @@ lemma call (h : UI f l) (t) : ∃ M, ∀ᶠ i in l, (f i).call t ≤ M := by
 lemma put (h : UI f l) (t) : ∃ M, ∀ᶠ i in l, (f i).put t ≤ M := by
   obtain ⟨M,hM⟩ := h.dev t
   exact ⟨M,hM.mono fun _ hi ↦ (put_le_dev ..).trans hi⟩
-lemma moment (h : UI f l) : ∃ M, ∀ᶠ i in l, |(f i).moment| ≤ M := by
-  obtain ⟨M,hM⟩ := h.dev 0
-  exact ⟨M,hM.mono fun i hi ↦ le_trans (by simpa using (f i).le_dev 0) hi⟩
 
 lemma comp (h : UI f l) {u : κ → ι} (hu : Tendsto u k l) : UI (fun i ↦ f (u i)) k :=
   ⟨h.mass.imp fun _ ↦ hu.eventually, fun _ hε ↦ (h.tails hε).imp fun _ ↦ hu.eventually⟩
@@ -209,25 +194,6 @@ lemma scale (hf : UI f l) {x : ι → ℝ} {C : ℝ} (h : ∀ᶠ i in l, x i ≤
     · simp [max_eq_left h]
   simpa [SLaw.scale, e, smul_mul_assoc] using H.mul hf
 
-lemma restrict (hf : UI f l) (s : ι → Set ℝ) : UI (fun i ↦ (f i).restrict (s i)) l := by
-  apply hf.of_dom
-  filter_upwards with i
-  constructor
-  · intro t
-    exact setIntegral_le_integral (call_int ..) (.of_forall fun _ ↦ le_max_right ..)
-  · intro t
-    exact setIntegral_le_integral (put_int ..) (.of_forall fun _ ↦ le_max_right ..)
-
-lemma sum {F : κ → ι → SLaw} {s : Finset κ} (h : ∀ j ∈ s, UI (F j) l) :
-    UI (fun i ↦ ∑ j ∈ s, F j i) l := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using const 0 l
-  | @insert j s hj ih =>
-    simp only [Finset.sum_insert hj]
-    exact (h _ (Finset.mem_insert_self ..)).add
-      (ih fun _ hi ↦ h _ (Finset.mem_insert_of_mem hi))
-
 end UI
 
 lemma isCompact_iff {S : Set SLaw} :
@@ -250,97 +216,10 @@ lemma isCompact_supported (M l u : ℝ) :
     · exact fun _ he ↦ ⟨u, eventually_principal.mpr fun a ha ↦ ha.2.2.call.trans_le he.le⟩
     · exact fun _ he ↦ ⟨l, eventually_principal.mpr fun a ha ↦ ha.2.1.put.trans_le he.le⟩
 
-lemma UI.tendsto_of_unique (h : UI f l)
-    (hu : ∀ u : Ultrafilter ι, (u : Filter ι) ≤ l → ∀ b, Tendsto f u (𝓝 b) → b = a) :
-    Tendsto f l (𝓝 a) := by
-  rw [tendsto_iff_ultrafilter]
-  intro u hul
-  obtain ⟨b,hb⟩ := (h.mono hul).ultralimit
-  rwa [← hu u hul b hb]
-
-lemma UI.tendsto_of_call (h : UI f l)
-    (hc : ∀ t, Tendsto (fun i ↦ (f i).call t) l (𝓝 (a.call t))) :
-    Tendsto f l (𝓝 a) :=
-  h.tendsto_of_unique fun _ hu _ hb ↦ call_ext fun t ↦
-    tendsto_nhds_unique (hb.slCall t) ((hc t).mono_left hu)
-
-lemma UI.of_error (h : UI g l)
-    (hc : ∀ t ε, 0 < ε → ∀ᶠ i in l, (f i).call t ≤ (g i).call t + ε)
-    (hp : ∀ t ε, 0 < ε → ∀ᶠ i in l, (f i).put t ≤ (g i).put t + ε) :
-    UI f l := by
-  refine ⟨?_, fun ε he ↦ ?_⟩
-  · obtain ⟨M,hM⟩ := h.call 0
-    obtain ⟨N,hN⟩ := h.put 1
-    refine ⟨M + N + 2, ?_⟩
-    filter_upwards [hM,hN,hc 0 1 zero_lt_one,hp 1 1 zero_lt_one] with i hi hj hc' hp'
-    linarith [(f i).parity 0, (f i).parity 1, (f i).call_nonneg 1, (f i).put_nonneg 0]
-  obtain ⟨t,ht⟩ := h.tails (half_pos he)
-  refine ⟨t, ?_⟩
-  filter_upwards [ht, hc t _ (half_pos he), hp (-t) _ (half_pos he)] with i hi hc' hp'
-  exact ⟨by linarith [hi.1], by linarith [hi.2]⟩
-
 lemma UI.of_bounds {g₁ g₂ : ι → SLaw} (h₁ : UI g₁ l) (h₂ : UI g₂ l)
     (he : ∀ᶠ i in l, (f i).CallLE (g₁ i) ∧ (f i).PutLE (g₂ i)) : UI f l :=
   (h₁.add h₂).of_dom (he.mono fun i hi ↦
     ⟨hi.1.trans (by simp [CallLE, call_nonneg]),
      hi.2.trans (by simp [PutLE, put_nonneg])⟩)
-
-lemma tail_dev_le (a : SLaw) {t : ℝ} :
-    (a.restrict {x | 2 * t ≤ |x|}).dev 0 ≤ 2 * (a.call t + a.put (-t)) := by
-  classical
-  have hS : MeasurableSet {x : ℝ | 2 * t ≤ |x|} := measurableSet_le
-    measurable_const (by fun_prop)
-  rw [dev, μ_restrict, ← integral_indicator hS, call, put,
-    ← integral_add (a.call_int _) (a.put_int _), ← integral_const_mul]
-  refine integral_mono ((a.dev_int 0).indicator hS)
-    (((a.call_int t).add (a.put_int (-t))).const_mul 2) ?_
-  intro x
-  simp only [indicator_apply, sub_zero, mem_ofPred_eq]
-  grind
-
-lemma calls_le_tail_dev (a : SLaw) (ht : 0 ≤ t) :
-    a.call t + a.put (-t) ≤ (a.restrict {x | t ≤ |x|}).dev 0 := by
-  classical
-  have hS : MeasurableSet {x : ℝ | t ≤ |x|} := measurableSet_le measurable_const (by fun_prop)
-  rw [dev, μ_restrict, ← integral_indicator hS, call, put, ← integral_add (a.call_int _) (a.put_int _)]
-  refine integral_mono ((a.call_int t).add (a.put_int (-t))) ((a.dev_int 0).indicator hS) ?_
-  intro x
-  simp only [indicator_apply, sub_zero, mem_ofPred_eq]
-  grind
-
-lemma UI.tail_dev (h : UI f l) {ε : ℝ} (he : 0 < ε) :
-    ∃ t : ℝ, 0 < t ∧ ∀ᶠ i in l, ((f i).restrict {x | t ≤ |x|}).dev 0 ≤ ε := by
-  obtain ⟨t,ht,hcp⟩ := ((eventually_gt_atTop 0).and
-    (h.tails_eventually (show 0 < ε / 4 by positivity))).exists
-  refine ⟨2 * t, by positivity, ?_⟩
-  filter_upwards [hcp] with i hi
-  exact (tail_dev_le _).trans (by linarith [hi.1,hi.2])
-
-lemma UI.of_tail_dev (hm : ∃ M, ∀ᶠ i in l, (f i).mass ≤ M)
-    (h : ∀ ε : ℝ, 0 < ε → ∃ t : ℝ, 0 < t ∧
-      ∀ᶠ i in l, ((f i).restrict {x | t ≤ |x|}).dev 0 ≤ ε) : UI f l := by
-  refine ⟨hm, fun ε he ↦ ?_⟩
-  obtain ⟨t,ht,hdev⟩ := h ε he
-  refine ⟨t, ?_⟩
-  filter_upwards [hdev] with i hi
-  have hh := ((f i).calls_le_tail_dev ht.le).trans hi
-  exact ⟨(le_add_of_nonneg_right (put_nonneg ..)).trans hh,
-    (le_add_of_nonneg_left (call_nonneg ..)).trans hh⟩
-
-lemma UI.dilate (hf : UI f l) {x : ι → ℝ} {C : ℝ} (h : ∀ᶠ i in l, |x i| ≤ C) :
-    UI (fun i ↦ (f i).dilate (x i)) l := by
-  apply UI.of_ultra
-  intro u hu
-  obtain ⟨r,-,hr⟩ := (isCompact_Icc (a := -C) (b := C)).ultrafilter_le_nhds (u.map x)
-    (le_principal_iff.mpr (show ∀ᶠ i in (u : Filter ι), x i ∈ Icc (-C) C from
-      (h.filter_mono hu).mono (fun _ hi ↦ abs_le.mp hi)))
-  exact UI.of_tendsto ((hf.mono hu).tendsto.slDilate (show Tendsto x u (𝓝 r) from hr))
-
-lemma UI.normalize (hf : UI f l) {c : ℝ} (hc : 0 < c)
-    (h : ∀ᶠ i in l, c ≤ (f i).mass) : UI (fun i ↦ (f i).normalize) l :=
-  hf.scale (h.mono (fun _ hi ↦ inv_anti₀ hc hi))
-
-lemma UI.reflect (hf : UI f l) : UI (fun i ↦ (f i).reflect) l :=
-  hf.continuous continuous_reflect
 
 end OAI.NumberTheory.BSD.RADCOM.SLaw

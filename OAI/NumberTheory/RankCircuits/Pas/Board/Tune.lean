@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Board.Core
@@ -27,8 +28,6 @@ lemma neg (h : Ready x z) : Ready x (-z) := ⟨h.vol, h.loads.neg, h.free.neg⟩
 
 lemma add (h : Ready x z) (k : Ready x w) : Ready x (z+w) :=
   ⟨h.vol,h.loads.add k.loads,h.free.add k.free⟩
-
-lemma zero (hm : Vol m) (x : HP S (HFin m)) : Ready x 0 := ⟨hm,.zero,.zero x⟩
 
 lemma const (hm : Vol m) (x : HP S (HFin m)) {t : ℤˢ}
     (ht : (t : ℝˢ) ≼ₐ[pasFuel] Igneous.pencilWidth) : Ready x (iconst S t) :=
@@ -71,15 +70,6 @@ lemma wheel_eq :
       (d (drive • hpNode x))⁻¹ * b.shift x (-z) * d (drive • hpNode x) := rfl
 
 lemma move_eq : b.move d x z = d (drive • z) * b.wheel d x z := rfl
-
-/-- Crossing trick to leave only one interpolation matrix acting on
-dial-images, not on synthetic images. Thus suitable for relative rebate. -/
-lemma move_shift :
-    d (drive • hpNode x) * (d (drive • z))⁻¹ * b.move d x z =
-      b.shift x (-z) * d (drive • hpNode x) := by
-  rw [move_eq,wheel_eq]
-  simp [mul_assoc]
-
 
 open HX.Obj.Iso
 

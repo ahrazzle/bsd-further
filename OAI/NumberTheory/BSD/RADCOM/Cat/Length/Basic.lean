@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Box
@@ -195,14 +196,6 @@ theorem Ob.rk_quot [C.Coker] (hu : U ≤ X.full) :
 theorem Ob.len_map_proj [C.Coker] (hu : U ≤ X.full) (hv : V ≤ X.full) :
     len ((X.proj U).map V) = gap V U :=
   (Length.charge C).map_proj hu hv
-
-theorem Ob.rk_cell_gap [C.Ab] (U : C.Cut) (hv : V ≤ X.full) :
-    Ob.rk (X.cell U V) = gap V U :=
-  (Length.charge C).cell_gap U hv
-
-theorem Ob.rk_cell [C.Ab] (h : U ≤ V) (hv : V ≤ X.full) :
-    Ob.rk (X.cell U V) = len V - len U :=
-  (Length.charge C).obj_cell h hv
 
 theorem Cut.len_sup_le (U V : C.Cut) : len (U ⊔ V) ≤ len U + len V := by
   rw [← len_val]

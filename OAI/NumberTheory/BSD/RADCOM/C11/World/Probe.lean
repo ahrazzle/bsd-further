@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Word
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Defs
@@ -138,10 +139,6 @@ def letterSubst (β : Beta) : β.Subst (Unit × Fin 2) (Fin 2) :=
   unfold letterSubst
   rw [Subst.act_ofLinear]
   rfl
-
-/-- Letter chart at phase one. (The other phases are redundant by compatibility.) -/
-def letter : Chart W.columnShell (β.Form (Fin 2)) :=
-  (w.phase (I := Unit) 1).unword.map (letterSubst β).pull
 
 end Plane
 end OAI.NumberTheory.BSD.RADCOM.C11

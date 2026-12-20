@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Algebra.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Defs
@@ -164,10 +165,6 @@ theorem sca_mul (X : C.Ob) (a b : K) : X.sca (a*b) = X.sca a ⊚ X.sca b :=
 @[simp] theorem sca_neg (X : C.Ob) (a : K) : X.sca (-a) = -X.sca a := by
   rw [← scalar_app, map_neg, Center.neg_app, scalar_app]
 
-theorem sca_sub (X : C.Ob) (a b : K) : X.sca (a-b) = X.sca a - X.sca b := by
-  rw [sub_eq_add_neg, sca_add, sca_neg]
-  rfl
-
 theorem sca_mem {U : C.Cut} (hu : U ≤ X.full) (a : K) {x : C.El} (hx : x ∈ U) :
     X.sca a x ∈ U :=
   (C.scalar K a).app_mem hu hx
@@ -219,9 +216,6 @@ theorem add_smul (a b : K) (f : C.Arr) : (a+b) • f = a • f + b • f := by
 @[simp] theorem neg_smul (a : K) (f : C.Arr) : (-a) • f = -(a • f) := by
   rw [← sca_comp _ rfl, Ob.sca_neg, neg_comp, sca_comp a rfl]
 
-@[simp] theorem smul_neg (a : K) (f : C.Arr) : a • (-f) = -(a • f) := by
-  rw [← sca_comp _ (tgt_neg f), comp_neg, sca_comp a rfl]
-
 theorem sub_smul (a b : K) (f : C.Arr) : (a-b) • f = a • f - b • f := by
   rw [sub_eq_add_neg, add_smul, neg_smul]
   rfl
@@ -236,11 +230,6 @@ theorem smul_add (a : K) (f g : C.Arr) : a • (f + g) = a • f + a • g := by
   have h : (f.tgt.sca a ⊚ (f.tgt.id ⊚ g)) = f.tgt.id ⊚ (a • g) := by
     rw [comp_smul, sca_comp a (by simp)]
   exact congr_apply h (f.src.id x)
-
-theorem smul_sub (a : K) (f g : C.Arr) : a • (f - g) = a • f - a • g := by
-  change a • (f + -g) = _
-  rw [smul_add, smul_neg]
-  rfl
 
 end Arr
 

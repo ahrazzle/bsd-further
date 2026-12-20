@@ -18,8 +18,6 @@ open Sheet Arr Ob
 variable {W : Coh} (v : W.Place) (s t : ℝ)
 variable {A B : W.C.Ob} {f g : W.C.Arr} {U V : W.C.Cut}
 
-@[simp] theorem shift_one : v.shift t 1 = v.line t := mul_one _
-
 @[simp] theorem shift_line : v.shift s (v.line t) = v.line (s+t) :=
   (v.add ..).symm
 
@@ -68,12 +66,6 @@ theorem shiftArr_add (f) :
 @[simp, wt] theorem shiftArr_shift_neg (f) :
     v.shiftArr t (v.shiftArr (-t) f) = f := by
   rw [← shiftArr_add, add_neg_cancel, shiftArr_zero]
-
-theorem shiftArr_injective : Function.Injective (v.shiftArr t) :=
-  Function.LeftInverse.injective (v.shiftArr_neg_shift t)
-
-@[simp] theorem shiftArr_inj : v.shiftArr t f = v.shiftArr t g ↔ f = g :=
-  (v.shiftArr_injective _).eq_iff
 
 theorem shiftArr_mul (f g : W.C.Arr) :
     v.shiftArr t (f * g) = v.shiftArr t f * g :=
@@ -145,10 +137,6 @@ theorem shiftCut_full (A : W.C.Ob) :
 theorem shiftArr_add_arr (e : f.Par g) :
     v.shiftArr t (f + g) = v.shiftArr t f + v.shiftArr t g :=
   mul_add_arr _ e
-
-@[simp] theorem shiftArr_neg (f) :
-    v.shiftArr t (-f) = -v.shiftArr t f :=
-  mul_neg_arr ..
 
 theorem shiftArr_comp (e : f.tgt = g.src) :
     v.shiftArr t (g ⊚ f) = v.shiftArr t g ⊚ v.shiftArr t f :=

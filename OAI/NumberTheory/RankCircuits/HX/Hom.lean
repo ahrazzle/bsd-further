@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Graph
@@ -33,9 +34,6 @@ theorem graph_injective : Function.Injective (@graph G kx C X Y) := by
   intro ⟨r,_⟩ ⟨t,_⟩ h
   change r = t at h
   subst t; rfl
-
-@[simp] theorem graph_inj {f g : X ⟶ₕ Y} : f.graph = g.graph ↔ f = g :=
-  graph_injective.eq_iff
 
 instance : Law (X ⟶ₕ Y) C.zoneSpace := Law.pull graph
 

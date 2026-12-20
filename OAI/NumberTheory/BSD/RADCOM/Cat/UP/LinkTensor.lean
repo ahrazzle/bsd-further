@@ -47,13 +47,6 @@ variable [D.Tensor]
 section
 variable [F.Sym]
 
-theorem commute_of_apart (l m : F.UPLink)
-    (s : ∀ i, (l.src i).Apart (m.src i)) (t : l.tgt.Apart m.tgt) : Commute l m := by
-  apply ext_link
-  · exact funext fun i => (s i).eq
-  · rw [toLink_mul, toLink_mul]
-    exact Link.commute_of_apart _ _ (ob_apart l.fits m.fits (.of_forall s)) t
-
 variable [D.Rectangle] [F.PP]
 
 theorem Cut.one : (1 : F.UPLink).Cut (fun _ => 1) 1 := by
@@ -85,20 +78,5 @@ def tag (l : F.UPLink) (r : ℝ) : F.UPLink where
 
 @[simp, wt] theorem tgt_tag (l : F.UPLink) (r : ℝ) :
     (l.tag r).tgt = l.tgt.tag r := rfl
-
-@[simp] theorem toLink_tag (l : F.UPLink) (r : ℝ) :
-    (l.tag r).toLink = l.toLink.tag r :=
-  Link.ext (by simp [UP.ob_tag l.fits]) rfl
-
-theorem Arr.enter (l : F.UPLink) (r : ℝ) :
-    l.Arr (l.tag r) (fun i => (l.src i).enter r) (l.tgt.enter r) := by
-  refine arr_of _ _ (.of_forall fun _ => Ob.enter_on ..) ?_
-  rw [UP.arr_enter l.fits, toLink_tag]
-  exact Link.arr_enter ..
-
-theorem eq_tag {r : ℝ} (h : m.src = fun i => (l.src i).tag r)
-    (e : l.Arr m (fun i => (l.src i).enter r) (l.tgt.enter r)) :
-    m = l.tag r :=
-  eq_of_epi h e (Arr.enter ..) (by wt)
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink

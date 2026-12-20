@@ -262,9 +262,6 @@ theorem ent_inj {f : c.Ω → A} (h : Function.Injective f) :
 
 @[simp] theorem ent_id : c.ent id = ∑ i, F.e (c.desk i) := c.ent_inj Function.injective_id
 
-theorem ent_le (f : c.Ω → A) : c.ent f ≤ ∑ i, F.e (c.desk i) :=
-  (c.ent_comp_le f id).trans (c.ent_id.le)
-
 theorem Q_pair (f : c.Ω → A) (g : c.Ω → B) (d) :
     c.Q v s (.exact d (fun x ↦ (f x, g x))) =
       c.Q v s (.exact d f + .exact d g) := by
@@ -312,7 +309,5 @@ end Ctx
 theorem Packet.ent {F : Flow} [Laws F] {A} (p : Packet F A) :
     (Ctx.single p.desk).ent p.signal = F.e p.desk :=
   (Ctx.single p.desk).ent_comp_eq p.inj id
-
-theorem e_nonneg (F : Flow) [Laws F] (d : F.Desk) : 0 ≤ F.e d := (Ctx.single d).ent_nonneg id
 
 end OAI.NumberTheory.RankCircuits.Flow

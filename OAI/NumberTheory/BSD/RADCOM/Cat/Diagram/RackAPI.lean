@@ -142,19 +142,6 @@ theorem iso_iff (f : R.cat.Arr) : f.Iso ↔ ∀ i, ((R.pt i).arr f).Iso := by
   unfold Iso
   rw [R.mono_iff, R.epi_iff, forall_and]
 
-theorem exact_iff {f g : R.cat.Arr} (m : f.tgt = g.src) :
-    Exact f g ↔ ∀ i, Exact ((R.pt i).arr f) ((R.pt i).arr g) := by
-  refine ⟨fun h i => (R.pt i).exact_arr h (by wt) (by wt) (by wt), fun h => ⟨m, ?_⟩⟩
-  refine R.ext_cut f.im_le_full (by wt) (fun i => ?_)
-  rwₒ [Map.cut_im, Map.cut_ker, (h i).eq]
-
-theorem shortExact_iff {f g : R.cat.Arr} (m : f.tgt = g.src) :
-    ShortExact f g ↔ ∀ i, ShortExact ((R.pt i).arr f) ((R.pt i).arr g) :=
-  ⟨fun h i => (R.pt i).shortExact_arr h (by wt) (by wt) (by wt), fun h =>
-    ⟨(R.exact_iff m).mpr (fun i => (h i).toExact),
-     (R.mono_iff _).mpr (fun i => (h i).mono),
-     (R.epi_iff _).mpr (fun i => (h i).epi)⟩⟩
-
 theorem exists_cut {S : N.V → C.Cut} (hs : (R.table X).IsCut S)
     (hp : P ((R.table X).sub S)) : ∃ U, U ≤ X.full ∧ R.slice U = S := by
   have h := hs.isHom_incl (R.valid X)
@@ -164,16 +151,6 @@ theorem exists_cut {S : N.V → C.Cut} (hs : (R.table X).IsCut S)
   refine ⟨f.im, by wt, ?_⟩
   funext i
   rwₒ [slice_apply, Map.cut_im, hf', Table.incl_apply, im_incl (hs.le i)]
-
-theorem exists_cut_quot {S : N.V → C.Cut} (hs : (R.table X).IsCut S)
-    (hp : P ((R.table X).quot S)) : ∃ U, U ≤ X.full ∧ R.slice U = S := by
-  have h := hs.isHom_proj (R.valid X)
-  obtain ⟨Y, hy⟩ := R.exists_ob hp
-  rw [← hy] at h
-  obtain ⟨f, hf, hf'⟩ := R.full h
-  refine ⟨f.ker, by wt, ?_⟩
-  funext i
-  rwₒ [slice_apply, Map.cut_ker, hf', Table.proj_apply, ker_proj (hs.le i)]
 
 theorem eq_id {f : R.cat.Arr} (h : ∀ i, (R.pt i).arr f = ((R.pt i).ob X).id)
     (hx : f.src = X ∨ f.tgt = X) : f = X.id := by

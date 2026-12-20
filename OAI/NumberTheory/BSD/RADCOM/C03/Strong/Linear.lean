@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LinearPull
+public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Linear
+public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Comp
 
 /-! Linearity and composition of strong maps. -/
@@ -20,9 +22,5 @@ instance [F.Linear K] [P.Linear K] : (F.comp P).Linear K := by
 theorem linear_comp_iff_left [P.Linear K] :
     (F.comp P).Linear K ↔ F.Linear K :=
   F.toMap.linear_comp_iff_left P.toMap
-
-theorem linear_comp_iff_right [F.Linear K] :
-    (F.comp P).Linear K ↔ P.Linear K :=
-  F.toMap.linear_comp_iff_right P.toMap
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Strong

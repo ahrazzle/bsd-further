@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Structural.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Wt
@@ -39,12 +40,6 @@ variable (X Y Z : C.Ob)
 @[simp, wt] theorem src_plusSwap : (X.plusSwap Y).src = X ⊞ Y := rfl
 @[simp, wt] theorem tgt_plusSwap : (X.plusSwap Y).tgt = Y ⊞ X := rfl
 
-@[simp] theorem fst_plusSwap : Y.fst X ⊚ X.plusSwap Y = X.snd Y :=
-  fst_comp_pair rfl rfl
-
-@[simp] theorem snd_plusSwap : Y.snd X ⊚ X.plusSwap Y = X.fst Y :=
-  snd_comp_pair rfl rfl rfl
-
 @[simp] theorem plusSwap_zip (x y : C.El) :
     X.plusSwap Y (X.zip Y x y) = Y.zip X y x := by
   simp [plusSwap, pair_apply]
@@ -65,17 +60,10 @@ variable (X Y Z : C.Ob)
 @[simp, wt] theorem iso_plusSwap : (X.plusSwap Y).Iso :=
   ⟨mono_of_left_inv (X.plusSwap_plusSwap Y), epi_of_right_inv (Y.plusSwap_plusSwap X)⟩
 
-@[simp] theorem inv_plusSwap : (X.plusSwap Y).inv = Y.plusSwap X :=
-  (X.iso_plusSwap Y).inv_eq_of_right rfl (Y.plusSwap_plusSwap X)
-
 @[simp] theorem map_plusSwap_box (U V : C.Cut) :
     (X.plusSwap Y).map (X.box Y U V) = Y.box X V U := by
   simp only [box, map_sup, ← map_comp, plusSwap_inl, plusSwap_inr]
   exact sup_comm ..
-
-@[simp] theorem comap_plusSwap_box (U V : C.Cut) :
-    (X.plusSwap Y).comap (Y.box X V U) = X.box Y U V := by
-  rw [← (iso_plusSwap ..).map_inv, inv_plusSwap, map_plusSwap_box]
 
 @[simp, wt] theorem src_plusAssoc : (X.plusAssoc Y Z).src = (X ⊞ Y) ⊞ Z := rfl
 @[simp, wt] theorem tgt_plusAssoc : (X.plusAssoc Y Z).tgt = X ⊞ Y ⊞ Z := rfl
@@ -118,13 +106,6 @@ variable (X Y Z : C.Ob)
     obtain ⟨y,hy,z,hz,rfl⟩ := mem_box_iff_exists.mp hb
     exact ⟨_, zip_mem_box_of_mem _ _ (zip_mem_box_of_mem _ _ hx hy) hz, plusAssoc_zip ..⟩
 
-@[simp] theorem comap_plusAssoc_box (U V W : C.Cut) :
-    (X.plusAssoc Y Z).comap (X.box (Y ⊞ Z) U (Y.box Z V W)) =
-      (X ⊞ Y).box Z (X.box Y U V) W := by
-  rw [← map_plusAssoc_box, comap_map_of_le]
-  · rw [(iso_plusAssoc ..).mono.ker]; exact bot_le
-  · exact box_le_full ..
-
 end Ob
 
 namespace Arr.On
@@ -150,23 +131,6 @@ theorem plusSwap_pair (hf : f :ₒ Z ⟶ X) (hg : g :ₒ Z ⟶ Y) :
     X.plusSwap Y ⊚ f.pair g = g.pair f := by
   refine Arr.ext (by wt) (by wt) (fun z => ?_)
   rw [comp_apply, hf.pair_apply hg, plusSwap_zip, hg.pair_apply hf]
-
-theorem plusAssoc_pair (hf : f :ₒ X' ⟶ X) (hg : g :ₒ X' ⟶ Y) (hh : h :ₒ X' ⟶ Z) :
-    X.plusAssoc Y Z ⊚ (f.pair g).pair h = f.pair (g.pair h) := by
-  refine Arr.ext (by wt) (by wt) (fun w => ?_)
-  rw [comp_apply, (hf.pair hg).pair_apply hh, hf.pair_apply hg, plusAssoc_zip,
-    hf.pair_apply (hg.pair hh), hg.pair_apply hh]
-
-theorem copair_plusSwap (hf : f :ₒ X ⟶ Z) (hg : g :ₒ Y ⟶ Z) :
-    f.copair g ⊚ Y.plusSwap X = g.copair f := by
-  refine Arr.ext_zip (by wt) (hg.copair hf) (fun y _ x _ => ?_)
-  rwₒ [comp_apply, plusSwap_zip, copair_zip, copair_zip, add_comm]
-
-theorem copair_plusAssoc (hf : f :ₒ X ⟶ X') (hg : g :ₒ Y ⟶ X') (hh : h :ₒ Z ⟶ X') :
-    f.copair (g.copair h) ⊚ X.plusAssoc Y Z = (f.copair g).copair h := by
-  refine Arr.ext_zip (by wt) ((hf.copair hg).copair hh) (fun a ha z _ => ?_)
-  obtain ⟨x,-,y,-,rfl⟩ := exists_zip ha
-  rwₒ [comp_apply, plusAssoc_zip, copair_zip, copair_zip, copair_zip, copair_zip, add_assoc]
 
 theorem map_plusSwap_graph (hf : f :ₒ X ⟶ Y) (hi : f.Iso) :
     (X.plusSwap Y).map f.graph = f.inv.graph := by

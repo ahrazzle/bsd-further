@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Grid.Real
 public import OAI.NumberTheory.RankCircuits.NSA.Scale
@@ -84,11 +85,6 @@ theorem HardNear.refl (g : HGL I ℝ) : HardNear G g g := by
 
 theorem HardNear.symm (h : HardNear G g k) : HardNear G k g := by
   unfold HardNear; rw [← neg_sub, hfrob_neg]; exact h
-
-theorem HardNear.trans {l : HGL I ℝ} (h : HardNear G g k) (h' : HardNear G k l) :
-    HardNear G g l := by
-  unfold HardNear
-  rw [← sub_add_sub_cancel _ (hm k) _]; trop
 
 theorem HardNear.mul {g' k' : HGL I ℝ} (h : HardNear G g k) (h' : HardNear G g' k')
     (hg' : Mild G g') (hk : Mild G k) :

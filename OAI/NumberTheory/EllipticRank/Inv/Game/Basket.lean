@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Book
@@ -46,9 +47,6 @@ def Job.tx : B.Job fast → B.Tx
   | .split _ m => ⟨_,m⟩
 
 def Sale.tx (s : B.Sale) : B.Tx := ⟨_,s.mem⟩
-
-@[implicit_reducible] def Job.fork : B.Job true → P.C.Fork
-  | .split f _ => f
 
 abbrev Job.trade (j : B.Job fast) := j.tx.val
 abbrev Sale.trade (s : B.Sale) := s.tx.val

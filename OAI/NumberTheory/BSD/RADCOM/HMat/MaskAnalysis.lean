@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Mask
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
@@ -32,24 +33,6 @@ theorem norm_colsOn_le : ‖A.colsOn t‖ ≤ ‖A‖ := by
   rw [← norm_adj, adj_colsOn, ← norm_adj A]
   exact norm_rowsOn_le ..
 
-/-- rowsOn as a continuous linear map. -/
-def rowsOnL : QMat ι κ →L[ℝ] QMat ι κ :=
-  (rowsOnLinear s).mkContinuous 1 fun A => by simpa using norm_rowsOn_le s A
-
-@[simp] theorem rowsOnL_apply : rowsOnL s A = A.rowsOn s := rfl
-
-@[fun_prop] theorem continuous_rowsOn : Continuous (fun A : QMat ι κ => A.rowsOn s) :=
-  (rowsOnL s).continuous
-
-/-- colsOn as a continuous linear map. -/
-def colsOnL : QMat ι κ →L[ℝ] QMat ι κ :=
-  (colsOnLinear t).mkContinuous 1 fun A => by simpa using norm_colsOn_le t A
-
-@[simp] theorem colsOnL_apply : colsOnL t A = A.colsOn t := rfl
-
-@[fun_prop] theorem continuous_colsOn : Continuous (fun A : QMat ι κ => A.colsOn t) :=
-  (colsOnL t).continuous
-
 end QMat
 
 namespace HMat
@@ -68,9 +51,6 @@ def onSetL : HMat ι →L[ℝ] HMat ι :=
   (onSetLinear s).mkContinuous 1 fun A => by simpa using norm_onSet_le s A
 
 @[simp] theorem onSetL_apply : onSetL s A = A.onSet s := rfl
-
-@[fun_prop] theorem continuous_onSet : Continuous (fun A : HMat ι => A.onSet s) :=
-  (onSetL s).continuous
 
 end HMat
 

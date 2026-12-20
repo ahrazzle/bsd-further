@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Basic
@@ -86,8 +87,6 @@ lemma apply_def : p P = ⟪p.site, P⟫ + p.b := rfl
   simp only [apply_def, neg_site, neg_b, inner_neg_left]
   ring
 
-@[simp] lemma sub_apply : (p - q) P = p P - q P := by simp [sub_eq_add_neg]
-
 @[simp] lemma smul_apply : (r • p) P = r * p P := by
   simp [apply_def, real_inner_smul_left, mul_add]
 
@@ -116,15 +115,6 @@ def bLinear : Pair V →ₗ[ℝ] ℝ where
 @[simp] lemma bLinear_apply : bLinear p = p.b := rfl
 
 variable {ι : Type*}
-
-@[simp] lemma sum_apply (s : Finset ι) (p : ι → Pair V) (P : V) :
-    (∑ i ∈ s, p i) P = ∑ i ∈ s, p i P := map_sum (evalLinear P) p s
-
-@[simp] lemma sum_site (s : Finset ι) (p : ι → Pair V) :
-    (∑ i ∈ s, p i).site = ∑ i ∈ s, (p i).site := map_sum siteLinear p s
-
-@[simp] lemma sum_b (s : Finset ι) (p : ι → Pair V) :
-    (∑ i ∈ s, p i).b = ∑ i ∈ s, (p i).b := map_sum bLinear p s
 
 lemma lipschitz : LipschitzWith ‖p.site‖₊ p := by
   apply LipschitzWith.of_dist_le_mul

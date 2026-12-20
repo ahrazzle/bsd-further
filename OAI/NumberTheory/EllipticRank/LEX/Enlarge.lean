@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Start
@@ -25,10 +26,6 @@ structure Extends (τ σ : E.Trace) : Prop where
   preserves {v X Y x} : τ.Discount v X Y x → σ.Discount v X Y x
 
 variable {τ σ : E.Trace}
-
-lemma Extends.refl : τ.Extends τ := ⟨fun _ m => m,id⟩
-lemma Extends.trans {ρ} (h : τ.Extends σ) (j : σ.Extends ρ) : τ.Extends ρ :=
-  ⟨h.sub.trans j.sub, fun l => j.preserves (h.preserves l)⟩
 
 lemma Knows.persist {A B} (h : τ.Knows A B) (e : τ.Extends σ) : σ.Knows A B where
   based l := h.based (Set.Subset.trans e.sub l)
@@ -106,10 +103,6 @@ end
 
 lemma ext (r : τ.roots = σ.roots) (l : τ.rows = σ.rows)
     (e : τ.earned = σ.earned) : τ = σ := by cases τ; cases σ; congr
-
-lemma enlarge_eq (r : s ⊆ τ.roots) : τ.enlarge s = τ := by
-  classical
-  exact ext (by rw [roots_enlarge,Finset.union_eq_left.mpr r]) rfl rfl
 
 lemma enlarge_union [DecidableEq E.Root] (τ : E.Trace) (s t) :
     τ.enlarge (s ∪ t) = (τ.enlarge s).enlarge t :=

@@ -31,11 +31,6 @@ section
 variable (h : l.Slices m s t)
 include h
 
-theorem src_host : ∀ᶠ i in (U : Filter ι), l.src i = (s i).host := by
-  obtain ⟨_, a, _⟩ := h.mid
-  filter_upwards [a.host, h.src] with i ai vi
-  exact ai.tgt.symm.trans vi.i.tgt
-
 theorem src_obj : ∀ᶠ i in (U : Filter ι), m.src i = (s i).obj := by
   obtain ⟨_, _, a⟩ := h.mid
   filter_upwards [a.host, h.src] with i ai vi
@@ -64,10 +59,6 @@ theorem congr (e : ∀ᶠ i in (U : Filter ι), s i = s' i) : l.Slices m s' t :=
   exact ⟨(e.and h.src).mono fun _ he => he.1 ▸ he.2, h.tgt,
     r, a.congr (e.mono fun _ hi => congrArg _ hi), b.congr (e.mono fun _ hi => congrArg _ hi)⟩
 
-theorem links (e : l.Same n) (d : m.Same p) : n.Slices p s t := by
-  obtain ⟨r, a, b⟩ := h.mid
-  exact ⟨h.src, h.tgt, r, a.same (.refl _) e, b.same (.refl _) d⟩
-
 variable [F.PP]
 
 theorem pull (q : m.Cut A u) : l.Cut (fun i => (s i).pull (A i)) (t.pull u) := by
@@ -77,11 +68,6 @@ theorem pull (q : m.Cut A u) : l.Cut (fun i => (s i).pull (A i)) (t.pull u) := b
 theorem push (q : l.Cut A u) : m.Cut (fun i => (s i).push (A i)) (t.push u) := by
   obtain ⟨_, a, b⟩ := h.mid
   exact b.map (a.comap q)
-
-theorem cut_push (A) : m.cut (fun i => (s i).push (A i)) = t.push (l.cut A) := by
-  obtain ⟨_, a, b⟩ := h.mid
-  unfold Slice.push
-  rw [b.cut_map, a.cut_comap]
 
 theorem lo : l.Cut (fun i => (s i).lo) t.lo :=
   h.pull (.bot _)
@@ -153,27 +139,6 @@ theorem span (hf : l.Arr n f a)
 
 end
 
-theorem same (h : l.Slices m s t) (k : l.Slices m s' t')
-    (e : ∀ᶠ i in (U : Filter ι), (s i).Same (s' i)) :
-    t.Same t' := by
-  have a := h.over k (.id_of l h.src_host) (.id_of m h.src_obj)
-    (e.mono fun _ ei => ei.over)
-  have b := k.over h (.id_of l k.src_host) (.id_of m k.src_obj)
-    (e.mono fun _ ei => ei.symm.over)
-  exact a.same (le_antisymm a.hi b.hi)
-
-theorem unique (h : l.Slices m s t) (k : l.Slices m s t') : t.Same t' :=
-  h.same k (h.src.mono fun _ hi => hi.same)
-
-theorem obj_unique_of (h : l.Slices m s t) (k : l.Slices n s' t)
-    (e : ∀ᶠ i in (U : Filter ι), (s i).Same (s' i)) : m.Same n := by
-  have v := (h.act k (.id_of l h.src_host) (e.mono fun _ ei => ei.over)).2
-  rw [h.tgt_host, h.tgt.over_id.act, ← h.tgt_obj] at v
-  exact .of_id (v.congr (h.src_obj.mono fun _ hi => congrArg _ hi.symm))
-
-theorem obj_unique (h : l.Slices m s t) (k : l.Slices n s t) : m.Same n :=
-  h.obj_unique_of k (h.src.mono fun _ hi => hi.same)
-
 theorem same_tgt (h : l.Slices m s t) (e : t.Same t') : l.Slices m s t' := by
   obtain ⟨r, _, tr, a, b⟩ := h.middle
   obtain ⟨f, hf, hi, he⟩ := e.symm.exists_preMid
@@ -190,11 +155,6 @@ theorem post_obj {y : D.Ob} (h : l.Slices m s t) (ha : a :ₒ m.tgt ⟶ y) (j : 
     l.Slices (m.post ha j) s (t.postObj a) := by
   obtain ⟨r, f, g⟩ := h.mid
   exact ⟨h.src, h.tgt.postObj (ha.src.trans h.tgt_obj) j.epi, r, f, g.post ha j⟩
-
-theorem post_host {y : D.Ob} (h : l.Slices m s t) (ha : a :ₒ l.tgt ⟶ y) (j : a.Iso) :
-    (l.post ha j).Slices m s (t.postHost a) := by
-  obtain ⟨r, f, g⟩ := h.mid
-  exact ⟨h.src, h.tgt.postHost (ha.src.trans h.tgt_host) j.mono, r, f.post ha j, g⟩
 
 section
 variable (h : l.Slices m s t) (k : m.Slices n s' t') (q : l.Slices n s'' t'')
@@ -272,21 +232,5 @@ theorem exists_slices_of (l : F.UPLink)
   have q := o.comp_id (p.inv_id j rfl)
   rw [j.comp_inv] at q
   exact q.same hi'
-
-theorem Slices.of_flatten (h : l.Slices m s t) (k : m.Slices n s' t')
-    (e : ∀ᶠ i in (U : Filter ι), (s i).Flatten (s' i) (s'' i))
-    (w : t.Flatten t' t'') :
-    l.Slices n s'' t'' := by
-  obtain ⟨v, q⟩ := l.exists_slices n (e.mono fun _ ei => ei.tot)
-    ((h.src_host.and e).mono fun _ hi => hi.1.trans hi.2.host.symm)
-    ((k.src_obj.and e).mono fun _ hi => hi.1.trans hi.2.obj.symm)
-  exact q.same_tgt ((h.flatten k q e).same w)
-
-theorem Slices.thenDo [∀ i, (C i).Reg] [D.Reg]
-    (h : l.Slices m s t) (k : m.Slices n s' t') :
-    l.Slices n (fun i => (s i).thenDo (s' i)) (t.thenDo t') := by
-  refine h.of_flatten k ?_ (h.tgt.flatten k.tgt (h.tgt_obj.symm.trans k.tgt_host))
-  filter_upwards [h.src, k.src, h.src_obj, k.src_host] with i a b c d
-  exact a.flatten b (c.symm.trans d)
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink

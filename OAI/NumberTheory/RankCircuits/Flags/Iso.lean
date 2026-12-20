@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality (Rich). -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Gates
@@ -12,15 +13,6 @@ variable {g : Scale} {A : Arena g} {V : A.Obj}
 
 namespace Pt
 variable (X Y Z : V.Pt)
-
-/-- Embeddings preserving distances preserve affine segments, by this uniqueness. -/
-theorem eq_seg {t : g.R} (p : 0 ≤ t) (q : t ≤ 1)
-    (x : X.d Z ≤ t * X.d Y) (y : Y.d Z ≤ (1-t) * X.d Y) : Z = X.seg Y t := by
-  have u := pow_le_pow_left₀ (d_nonneg ..) x 2
-  have v := pow_le_pow_left₀ (d_nonneg ..) y 2
-  symm
-  rw [← d_eq_zero]
-  cash [d_seg_sq X Y Z p q]
 
 theorem d_sq_join :
     X.d (X ⊔ Y) ^ 2 + Y.d (X ⊔ Y) ^ 2 = X.d Y ^ 2 := by
@@ -272,7 +264,6 @@ include i in
 theorem mass : W.mass = V.mass := i.embeds.mass
 
 theorem map_add : i (X + Y) = i X + i Y := i.embeds.add ..
-theorem map_smul (a : g.R) : i (a • X) = a • i X := i.embeds.smul ..
 theorem map_shift (a : g.R) : i (X.shift a) = (i X).shift a := i.embeds.shift ..
 theorem map_seg (a : g.R) : i (X.seg Y a) = (i X).seg (i Y) a := i.embeds.seg ..
 theorem map_sup : i (X ⊔ Y) = i X ⊔ i Y := i.embeds.sup ..
@@ -280,7 +271,6 @@ theorem map_inf : i (X ⊓ Y) = i X ⊓ i Y := i.embeds.inf ..
 theorem map_clip (a : g.R) : i (X.clip a) = (i X).clip a := i.embeds.clip ..
 
 @[simp] theorem map_zero : i 0 = 0 := i.embeds.zero
-@[simp] theorem map_const (a : g.R) : i (V.const a) = W.const a := i.embeds.const _
 @[simp] theorem le_iff : i X ≤ i Y ↔ X ≤ Y := i.embeds.le_iff ..
 @[simp] theorem box (a : g.R) : (i X).box a ↔ X.box a := i.embeds.box ..
 @[simp] theorem tr : (i X).tr = X.tr := i.embeds.tr _

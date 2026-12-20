@@ -141,16 +141,6 @@ lemma LexCut.rawLexCut (h : F.LexCut X) (hg : Grid F.supp F.dom) : F.RawLexCut X
     obtain ⟨s,t,hp⟩ := T.exists_pencil hd
     exact ⟨1,s,t,one_pos,hp,fun _ hu => h.detect hu (hg.step hu hi zero_le_one) hd hp⟩
 
-lemma FlatCut.rawFlatCut (h : F.FlatCut X) (hg : Grid F.supp F.dom) : F.RawFlatCut X where
-  toStable := h.toStable
-  axes {i} hi := by
-    let d := (1 : ℚ) • HMat.diagId {i}
-    have hd : d.Step := (HMat.Step.axis i).rat_smul zero_le_one
-    obtain ⟨s,t,hp⟩ := T.exists_pencil hd
-    refine ⟨1,s,t,one_pos,hp,fun _ hu => ?_⟩
-    have hv := hg.step hu hi zero_le_one
-    exact ⟨h.detect hu hv hd hp, h.generate hu hv (hg.step hv hi zero_le_one) hd hp⟩
-
 variable [Laws] [C.Reg]
 
 lemma RawLexCut.sub (h : F.RawLexCut X) (hf : F.RawLex) : (F.sub X).RawLex :=
@@ -236,18 +226,6 @@ lemma RawFlatCut.closeCut (h : (F.over D).RawFlatCut X) (hf : F.Lex)
     (F.over (hull F.supp D)).FlatCut (F.closeCut D X) :=
   (extend_aux hf hD hg h.toRawLexCut).2 h
 
-lemma RawLex.rawLexCut_iff (hf : F.RawLex) (hx : F.Stable X) :
-    F.RawLexCut X ↔ (F.sub X).RawLex := by
-  refine ⟨fun h => h.sub hf, fun h => { hx with axes := ?_ }⟩
-  intro i hi
-  obtain ⟨q,s,t,hq,hp,he⟩ := h.exists_lex hi
-  refine ⟨q,s,t,hq,hp,fun _ hu => ?_⟩
-  have hv := hf.step hu hi hq.le
-  have hw := hf.step hv hi hq.le
-  exact (hx.sub_lexAt_iff hu hv hw hp
-    (hf.lexAt hu hv hw (hf.on_step hu hv) ((HMat.Step.axis i).rat_smul hq.le) hp)).mp
-    (he _ hu)
-
 lemma RawLex.rawFlatCut_iff (hf : F.RawLex) (hx : F.Stable X) :
     F.RawFlatCut X ↔ (F.sub X).RawEx := by
   refine ⟨fun h => h.sub hf, fun h => { hx with axes := ?_ }⟩
@@ -260,42 +238,6 @@ lemma RawLex.rawFlatCut_iff (hf : F.RawLex) (hx : F.Stable X) :
       (hf.lexAt hu hv hw (hf.on_step hu hv) ((HMat.Step.axis i).rat_smul hq.le) hp)).mp
       (he _ hu).lexAt,
     (hx.sub_epi_iff hv hw hp).mp (he _ hu).epi⟩
-
-private lemma extend_fill_aux (hf : F.RawLex) (hx : F.RawLexCut X) :
-    let Y := F.fill.closeCut F.dom X
-    Set.EqOn Y X F.dom ∧ F.fill.LexCut Y ∧ (F.RawFlatCut X → F.up.FlatCut Y) := by
-  have hd : F.dom ⊆ F.fill.dom := hf.subset_all
-  let G := F.fill.over F.dom
-  have e : G.EqOn F G.dom := ⟨hf.fill_eqOn.obj, hf.fill_eqOn.map⟩
-  have hg : G.RawLex := e.rawLex_congr hf rfl rfl
-  have h : G.Stable X := hx.toStable.change (fun _ hu => hu) e.symm
-  have es : (G.sub X).EqOn (F.sub X) (G.sub X).dom := e.sub (fun _ _ => rfl)
-  have hl := (hg.rawLexCut_iff h).mpr (es.rawLex_congr (hx.sub hf) rfl rfl)
-  obtain ⟨hl',hf'⟩ := extend_aux hf.fill_lex hd hf.toGrid hl
-  exact ⟨fun _ => Stable.closeCut_apply h hf.fill_lex.toAct hd, hl',
-    fun hx' => hf' ((hg.rawFlatCut_iff h).mpr (es.rawEx_congr (hx'.sub hf) rfl rfl))⟩
-
-lemma RawLexCut.closeCut_eq (h : F.RawLexCut X) (hf : F.RawLex) :
-    Set.EqOn (F.fill.closeCut F.dom X) X F.dom :=
-  (extend_fill_aux hf h).1
-
-lemma RawLexCut.closeCut_fill (h : F.RawLexCut X) (hf : F.RawLex) :
-    F.fill.LexCut (F.fill.closeCut F.dom X) :=
-  (extend_fill_aux hf h).2.1
-
-lemma RawFlatCut.closeCut_up (h : F.RawFlatCut X) (hf : F.RawLex) :
-    F.up.FlatCut (F.up.closeCut F.dom X) :=
-  (extend_fill_aux hf h.toRawLexCut).2.2 h
-
-/-- The raw pencil test suffices on a grid. -/
-lemma RawLexCut.lexCut (h : F.RawLexCut X) (hf : F.RawLex) :
-    F.LexCut X :=
-  ((h.closeCut_fill hf).change hf.subset_all hf.fill_eqOn).congr (h.closeCut_eq hf)
-
-/-- The raw pencil test suffices on a grid. -/
-lemma RawFlatCut.flatCut (h : F.RawFlatCut X) (hf : F.RawLex) :
-    F.FlatCut X :=
-  ((h.closeCut_up hf).change hf.subset_up hf.up_eqOn).congr (h.toRawLexCut.closeCut_eq hf)
 
 /-- For a lex cut, flatness on the hull of a grid can be tested
 on the grid. -/

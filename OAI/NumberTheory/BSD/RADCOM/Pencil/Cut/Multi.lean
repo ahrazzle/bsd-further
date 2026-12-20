@@ -80,12 +80,6 @@ lemma sum_ker_le_univ [Fintype ι] (hu : u ∈ F.dom) (hl : ℓ.Local (F.obj u).
 
 open Filter
 
-lemma summable_ker (hu : u ∈ F.dom) (hl : ℓ.Local (F.obj u).full)
-    (hp : Pairwise (fun i j => T.Pencil d (s i) (s j))) :
-    Summable (fun i => ℓ (F.map u (u+d) (s i)).ker) :=
-  summable_of_sum_le (fun _ => ℓ.nonneg (hl.of_le (by wt)))
-    (fun _ => hf.sum_ker_le hon hd hu hl (fun _ _ _ _ hij => hp hij))
-
 end Separated
 end OAI.NumberTheory.BSD.RADCOM.Pen
 

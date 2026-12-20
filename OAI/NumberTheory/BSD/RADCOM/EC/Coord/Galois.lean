@@ -32,11 +32,6 @@ lemma castExtend_smul (σ : A →+* A) (e : X.base σ = Y)
     castExtend σ e (k • s) = σ k • castExtend σ e s := by
   cases e; rfl
 
-lemma castExtend_comp (σ τ : A →+* A) (e : X.base (σ.comp τ) = Z)
-    (d : X.base τ = Y) (c : Y.base σ = Z) (s : X.Fn) :
-    castExtend (σ.comp τ) e s = castExtend σ c (castExtend τ d s) := by
-  cases d; cases c; rfl
-
 end Space
 
 namespace Line
@@ -84,16 +79,6 @@ lemma twist_algebraMap (k : KB) :
 
 @[simp] lemma twist_one : X.twist 1 s = s := rfl
 
-lemma twist_mul :
-    X.twist (σ * τ) s = X.twist σ (X.twist τ s) :=
-  castExtend_comp σ.toRingHom τ.toRingHom _ _ _ _
-
-@[simp] lemma twist_inv_twist : X.twist σ⁻¹ (X.twist σ s) = s := by
-  rw [← twist_mul, inv_mul_cancel, twist_one]
-
-@[simp] lemma twist_twist_inv : X.twist σ (X.twist σ⁻¹ s) = s := by
-  rw [← twist_mul, mul_inv_cancel, twist_one]
-
 end Space
 
 namespace Line
@@ -117,9 +102,6 @@ lemma twist_mul : twist (σ * τ) L = twist σ (twist τ L) :=
 
 @[simp] lemma twist_inv_twist : twist σ⁻¹ (twist σ L) = L := by
   rw [← twist_mul, inv_mul_cancel, twist_one]
-
-@[simp] lemma twist_twist_inv : twist σ (twist σ⁻¹ L) = L := by
-  rw [← twist_mul, mul_inv_cancel, twist_one]
 
 end Line
 
@@ -149,9 +131,6 @@ lemma add (hs : Over F s) (ht : Over F t) : Over F (s + t) :=
 lemma neg (hs : Over F s) : Over F (-s) :=
   fun σ h => by rw [map_neg, hs σ h]
 
-lemma sub (hs : Over F s) (ht : Over F t) : Over F (s - t) :=
-  fun σ h => by rw [map_sub, hs σ h, ht σ h]
-
 lemma mul (hs : Over F s) (ht : Over F t) : Over F (s * t) :=
   fun σ h => by rw [map_mul, hs σ h, ht σ h]
 
@@ -162,9 +141,6 @@ lemma smul (hs : Over F s) {a : KB} (ha : a ∈ F) : Over F (a • s) :=
   fun σ h => by
     have : σ a = a := (F.field.mem_fixingSubgroup_iff σ).mp h a ha
     rw [twist_smul, hs σ h, this]
-
-lemma algebraMap {a : KB} (ha : a ∈ F) : Over F (algebraMap KB X.Fn a) := by
-  simpa only [Algebra.smul_def, mul_one] using (one (X := X)).smul ha
 
 variable {ι : Type*} {u : Finset ι} {f : ι → X.Fn}
 
@@ -199,17 +175,11 @@ lemma zero : Over F (0 : Line X) := fun _ _ => map_zero _
 lemma add (hL : Over F L) (hM : Over F M) : Over F (L + M) :=
   fun σ h => by rw [map_add, hL σ h, hM σ h]
 
-lemma neg (hL : Over F L) : Over F (-L) :=
-  fun σ h => by rw [map_neg, hL σ h]
-
 lemma sub (hL : Over F L) (hM : Over F M) : Over F (L - M) :=
   fun σ h => by rw [map_sub, hL σ h, hM σ h]
 
 lemma nsmul (hL : Over F L) (n : ℕ) : Over F (n • L) :=
   fun σ h => by rw [map_nsmul, hL σ h]
-
-lemma zsmul (hL : Over F L) (n : ℤ) : Over F (n • L) :=
-  fun σ h => by rw [map_zsmul, hL σ h]
 
 lemma sum {ι : Type*} {u : Finset ι} {f : ι → Line X}
     (hf : ∀ i ∈ u, Over F (f i)) : Over F (∑ i ∈ u, f i) :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.HNState
 public import OAI.NumberTheory.HeckeWeil.EN.SystemAPI
@@ -26,10 +27,5 @@ lemma sysResults : S.Results where
   hn_emit := hn_emit S
   good_mono := good_mono S
   aug_split_mono h h' := aug_split_mono S h h'
-
-/-- SysAPI, including GradeAPI. -/
-theorem sysAPI : SysAPI where
-  toGradeAPI := gradeAPI
-  inst := sysResults
 
 end OAI.NumberTheory.HeckeWeil.Ent.ENProof

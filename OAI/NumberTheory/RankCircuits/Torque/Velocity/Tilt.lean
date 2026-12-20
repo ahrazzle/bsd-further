@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Velocity.Labels
@@ -20,7 +21,6 @@ variable {L M : Label → ℝ} (h : LL L)
 
 include h
 
-lemma zero : L (fun _ => 0) = 0 := by simpa using h.scale PL.first 0
 lemma neg (p : PL f) : L (fun z => -f z) = -L f := by simpa using h.scale p (-1)
 lemma sub (p : PL f) (q : PL g) :
     L (fun z => f z - g z) = L f - L g := by
@@ -29,14 +29,6 @@ lemma sub (p : PL f) (q : PL g) :
 lemma sort (p : PL f) (q : PL g) :
     L (fun z => min (f z) (g z)) + L (fun z => max (f z) (g z)) = L f + L g := by
   simp only [← h.add (p.inf q) (p.sup q),min_add_max,h.add p q]
-
-lemma plus (k : LL M) : LL (fun f => L f + M f) where
-  add p q := by rw [h.add p q,k.add p q]; ring
-  scale p a := by rw [h.scale p,k.scale p]; ring
-
-lemma minus (k : LL M) : LL (fun f => L f - M f) where
-  add p q := by rw [h.add p q,k.add p q]; ring
-  scale p a := by rw [h.scale p,k.scale p]; ring
 
 lemma times (a : ℝ) : LL (fun f => a*L f) where
   add p q := by rw [h.add p q]; ring
@@ -47,9 +39,6 @@ lemma congr (e : ∀ {f}, PL f → M f = L f) : LL M where
   scale p a := by rw [e (p.scale _),e p,h.scale p]
 
 end LL
-
-lemma Plane.ll_tr (A : Plane P) : LL (fun f => tr (A.render f)) :=
-  ⟨A.tr_add,A.tr_scale⟩
 
 /-- A support functional. -/
 structure Tilt (b : P → ℝ) : Prop where
@@ -78,13 +67,6 @@ lemma even_bound (p : PL f) :
   rw [show (fun z => (1-1/2)*f z + 1/2*(-f z))=(fun _ => 0) by funext; ring,
     A.render_zero,h.zero] at k
   linear_combination 2*k
-
-lemma eq_linear {L : Label → ℝ} (lin : LL L) (bound : ∀ {f}, PL f → L f ≤ b (A.render f))
-    (p : PL f) : b (A.render f) = L f := by
-  refine le_antisymm ?_ (bound p)
-  have k := bound p.neg
-  rw [lin.neg p] at k
-  linear_combination k + h.even_bound A p
 
 lemma active_of_odd
     (odd : ∀ {f}, PL f → 0 ≤ b (A.render f) + b (A.render (fun z => -f z))) :

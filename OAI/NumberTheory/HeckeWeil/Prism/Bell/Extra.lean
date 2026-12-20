@@ -34,13 +34,6 @@ lemma cash_sum {I : Type*} (s : Finset I) (f : I → ℝ) :
   | empty => simp [cash_zero]
   | insert i s h ih => rw [Finset.sum_insert h, Finset.prod_insert h, cash_add, ih]
 
-lemma cash_cancel (x : Bell P A) (a : ℝ) : x * cash a * cash (-a) = x := by
-  rw [mul_assoc, ← cash_add, add_neg_cancel, cash_zero, mul_one]
-
-lemma pay_le_pay_iff {x y : Bell P A} (a : ℝ) : x * cash a ≤ y * cash a ↔ x ≤ y :=
-  ⟨fun h => by simpa only [cash_cancel] using mul_le_mul_left h (cash (-a)),
-   fun h => mul_le_mul_left h _⟩
-
 /-- `send` as a monoid hom. -/
 def sendHom (f : A →ₐ[K] B) : Bell P A →* Bell P B where
   toFun := send f
@@ -62,13 +55,6 @@ lemma send_cash (f : A →ₐ[K] B) (c : ℝ) :
   rw [cash, cash, send_bell]
   exact eq_congr id Function.surjective_id (fun _ _ _ => Iff.rfl) (fun _ => rfl)
     (fun _ => map_one _)
-
-lemma via_cash (f : Feat (A →ₗ[K] B)) (x : Bell P A) (c : ℝ) :
-    via f (x * cash c) = via f x * cash c := by
-  cases x; rename_i G
-  rw [← bell_shift, via_bell, via_bell, ← bell_shift]
-  exact eq_congr id Function.surjective_id (fun _ _ _ => Iff.rfl)
-    (fun i => (add_assoc (f.s i.1) (G.s i.2) c).symm) (fun _ => rfl)
 
 /-- Agrees with sale for any representative. -/
 def price (x : Bell P K) : EReal := sale P x.rep

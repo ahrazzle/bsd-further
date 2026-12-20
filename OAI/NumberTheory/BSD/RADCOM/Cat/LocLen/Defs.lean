@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Strict
@@ -122,8 +123,6 @@ instance [ℓ.Strict] : MetricSpace ℓ.Dom where
 instance [ℓ.Strict] : SortMetric ℓ.Dom := rankSortMetric _ (fun _ _ => rfl)
 instance [ℓ.Strict] : OrderClosedTopology ℓ.Dom := SortMetric.closed
 
-theorem len_eq (x : ℓ.Dom) : len x = ℓ x.val := rfl
-theorem gap_eq (x y : ℓ.Dom) : OAI.NumberTheory.HeckeWeil.AR.gap x y = ℓ.gap x.val y.val := rfl
 theorem dist_eq (x y : ℓ.Dom) : dist x y = ℓ.d1 x.val y.val := rfl
 @[simp] theorem len_bot : len (⊥ : ℓ.Dom) = 0 := ℓ.zero
 
@@ -148,16 +147,6 @@ instance [ℓ.Strict] (x : ℓ.Dom) [Fact (ℓ.CompleteOn x.val)] : RankLat (Iic
     (Fact.out (p := ℓ.CompleteOn x.val)).complete.completeSpace_coe
   RankLat.of _ Dom.len_bot (fun _ _ => rfl)
 
-theorem CompleteOn.of_le [ℓ.Strict] (h : ℓ.CompleteOn V) (hUV : U ≤ V) : ℓ.CompleteOn U where
-  isLocal := h.isLocal.of_le hUV
-  complete := by
-    intro f hf hf'
-    obtain ⟨x,-,hx⟩ := h.complete f hf
-      (hf'.trans (Filter.principal_mono.mpr (Iic_subset_Iic.mpr hUV)))
-    have := hf.1
-    exact ⟨x, isClosed_Iic.mem_of_tendsto (Filter.tendsto_id'.mpr hx)
-      (Filter.le_principal_iff.mp hf'), hx⟩
-
 end LocLen
 
 namespace Length
@@ -179,7 +168,6 @@ def loc (C : Sheet) [C.Length] : C.LocLen where
 
 instance [C.Ranked] : (loc C).Strict := ⟨fun _ h => strictMono_len h⟩
 
-@[simp] theorem loc_local (U : C.Cut) : (loc C).Local U := trivial
 @[simp] theorem loc_apply (U : C.Cut) : loc C U = len U := rfl
 @[simp] theorem loc_obj (X : C.Ob) : (loc C).obj X = X.rk := rfl
 @[simp] theorem loc_arr (f : C.Arr) : (loc C).arr f = len f := rfl

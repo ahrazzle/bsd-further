@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Dispatch
 
@@ -28,7 +29,6 @@ abbrev Place.postU (v : Place K) := Units.map v.post
 
 namespace Spot
 
-abbrev diagU (v : Spot K r) := Units.map v.diag.toMonoidHom
 abbrev readU (v : Spot K r) := Units.map v.read.toMonoidHom
 abbrev postU (v : Spot K r) := Units.map v.post
 abbrev mapU {v : Spot K r} {w : Spot L r} (f : K →+* L) (h : w.under f = v) :=

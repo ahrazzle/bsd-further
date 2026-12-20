@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Canon
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Defs
@@ -43,10 +44,6 @@ variable {K : Type*} [Field K] [C.Linear K]
 def mtrx (X : C.Ob) (M : Matrix ι κ K) : C.Arr :=
   (X.colsStack κ).mat (X.colsStack ι) fun i j => X.sca (M i j)
 
-/-- Row acting on columns. -/
-def row (X : C.Ob) (f : ι → K) : C.Arr :=
-  (X.colsStack ι).desc X fun i => X.sca (f i)
-
 /-- Column acting from X to columns. -/
 def col (X : C.Ob) (f : ι → K) : C.Arr :=
   (X.colsStack ι).lift X fun i => X.sca (f i)
@@ -66,10 +63,6 @@ a tensor product. -/
 def tensorJoinRight (X Y : C.Ob) (ι : Type*) [Finite ι] : C.Arr :=
   ((X * Y).colsStack ι).lift (X.cols ι * Y)
     fun i => (X.colsStack ι).pr i * Y.id
-
-def tensorJoinLeft (X Y : C.Ob) (κ : Type*) [Finite κ] : C.Arr :=
-  ((X * Y).colsStack κ).lift (X * Y.cols κ)
-    fun i => X.id * (Y.colsStack κ).pr i
 
 /-- Tensor two cuts on columns, realizing the product on `(X * Y).cols (ι × κ)`. -/
 def rowsTensor [C.Rectangle] (X Y : C.Ob) (ι κ : Type*) [Finite ι] [Finite κ]

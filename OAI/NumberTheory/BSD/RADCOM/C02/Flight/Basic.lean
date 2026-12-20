@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.T.Generator
@@ -152,9 +153,6 @@ abbrev finite {X : Type} [Finite X] (L : Layout S X) (w : X → ℝ) (hw : L.IsS
   good _ := ⟨L, rfl⟩
   exhaust x := .of_forall fun _ => ⟨x, rfl⟩
 
-abbrev pure (a : A) : Flight S A :=
-  finite (.subsingle S Unit) (fun _ => 0) (.const _ _) (fun _ => a)
-
 abbrev atom {X : Type} [Finite X] (s : S) (w : X → ℝ) (f : X → A) : Flight S A :=
   finite (.atom s X) w (Layout.isScore_atom s w) f
 
@@ -231,8 +229,6 @@ lemma gene_move (f : Plane → Plane) :
 
 lemma gene_rows (f : T → R) :
     (D.rows f).gene k = (D.gene k).rows f := rfl
-
-lemma gene_bonus (c : ℝ) : (D.bonus c).gene k = (D.gene k).shift c := rfl
 
 lemma gene_tensor [Field K] (E : Flight Plane (T → K)) :
     (D.tensor E).gene k = (D.gene k).prod (E.gene k) := rfl

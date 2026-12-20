@@ -43,11 +43,6 @@ lemma squeezed_view {S : Type} {V : View S X} (hx : V.Separates) :
   · rintro h i e
     rw [show x = y from h e.symm]
 
-omit [Field K] [Finite R] in
-lemma squeezed (g : Gen K R) :
-    g.view.map (fun _ => (0 : Site)) = View.atom 0 g.X :=
-  squeezed_view g.sep
-
 lemma deck_transport (hx : V.Separates) (hy : W.Separates)
     (hu : V.Score u) (hv : W.Score v)
     (A : Matrix Y X K) {T : Matrix R X K} {U : Matrix R Y K}

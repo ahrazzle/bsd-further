@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Whole
 public import OAI.NumberTheory.RankCircuits.SQ.RawPts
@@ -25,7 +26,6 @@ variable (X Y Z W : V.Flag)
 theorem d_triangle : X.d Z ≤ X.d Y + Y.d Z := Pt.d_triangle ..
 theorem d_nonneg : 0 ≤ X.d Y := Pt.d_nonneg ..
 theorem d_comm : X.d Y = Y.d X := Pt.d_comm ..
-@[simp] theorem d_self : X.d X = 0 := Pt.d_self ..
 
 theorem pair_diff_cs :
     X.pair Z + Y.pair W - X.pair W - Y.pair Z ≤ X.d Y * Z.d W := by
@@ -38,14 +38,8 @@ theorem d_scale (a : ℝˢ) (m : G.Mod a) :
     (X.scale a m).d (Y.scale a m) = max (G.res a) 0 * X.d Y := by
   simp only [d,finePt_scale,Pt.d_smul]
 
-theorem d_shift (a : ℝˢ) (m : G.Mod a) :
-    (X.shift a m).d (Y.shift a m) = X.d Y := by
-  simp only [d,finePt_shift,Pt.d_shift_shift]
-
 def mid : V.Flag := (X+Y).scale (1/2)
 @[legal] theorem legal_mid : Legal (@mid G κ C) := by unfold mid; legal
-
-theorem mid_comm : X.mid Y = Y.mid X := by rw [mid,mid,X.plus_comm]
 
 theorem finePt_mid :
     (X.mid Y).finePt = X.finePt.seg Y.finePt (1/2) := by

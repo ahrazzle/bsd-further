@@ -184,8 +184,4 @@ def activate (h : Hist) (f : Fuel) := D.stage f (D.start S h)
 
 @[legal] theorem legal_activate : Legal (@activate A _ E V) := by unfold activate; legal
 
-theorem start_tap {h : Hist} {r t} (o : (h.snoc (.tap r t)).OK) (b : |t| ≤ horizon) :
-    D.start S (h.snoc (.tap r t)) = D.activate S h (.one r t) := by
-  rw [D.start_snoc S o,D.advance_tap _ _ _ b,activate]
-
 end OAI.NumberTheory.RankCircuits.Harp.Instrument

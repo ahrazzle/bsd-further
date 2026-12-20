@@ -41,10 +41,6 @@ lemma safe_girder (h : Kindling δ) (hk : LoadsRaw k) :
 variable (hs : z.main.Live s) (h : Kindling δ)
 include hs h
 
-lemma girder_hom (hk : LoadsRaw k) :
-    (T.girder s δ k).hom = z.main.ver s (T.vertical (T.coarse δ k)) :=
-  T.cold_uniform_hom hs (T.safe_girder h hk)
-
 lemma tuned_girder :
     (z.helm s).Tuned (T.girder s δ) :=
   ⟨(T.rigged hs).fuel,

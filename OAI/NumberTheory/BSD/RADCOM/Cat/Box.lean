@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Graph
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Cancel
@@ -83,28 +84,12 @@ theorem box_full_left (V : C.Cut) : X.box Y X.full V = (X.snd Y).comap V := by
   · exact comap_le_full (X.snd Y) _
   · rfl
 
-theorem box_inf_full_left (U V : C.Cut) :
-    X.box Y (U ⊓ X.full) V = X.box Y U V := by
-  erw [box, box, map_inf_src (X.inl Y)]
-
 theorem map_fst_box (U V : C.Cut) :
     (X.fst Y).map (X.box Y U V) = U ⊓ X.full := by
   simp [box, map_sup, ← map_comp, map_id]
 
-theorem comap_inl_box (U V : C.Cut) :
-    (X.inl Y).comap (X.box Y U V) = U ⊓ X.full := by
-  rw [box_eq, comap_inf, ← comap_comp, ← comap_comp, fst_inl, snd_inl,
-    comap_id, comap_zero_arr, inf_eq_left.mpr inf_le_right] <;> rfl
-
 @[simp] theorem mono_inl : (X.inl Y).Mono := mono_of_left_inv (fst_inl ..)
 @[simp] theorem epi_fst : (X.fst Y).Epi := epi_of_right_inv (fst_inl ..)
-
-@[simp] theorem ker_inl : (X.inl Y).ker = ⊥ := mono_inl X Y
-@[simp] theorem im_fst : (X.fst Y).im = X.full := epi_fst X Y
-
-theorem box_inf_full_right (U V : C.Cut) :
-    X.box Y U (V ⊓ Y.full) = X.box Y U V := by
-  erw [box, box, map_inf_src (X.inr Y)]
 
 theorem map_snd_box (U V : C.Cut) :
     (X.snd Y).map (X.box Y U V) = V ⊓ Y.full := by
@@ -119,7 +104,6 @@ theorem comap_inr_box (U V : C.Cut) :
 @[simp] theorem epi_snd : (X.snd Y).Epi := epi_of_right_inv (snd_inr ..)
 
 @[simp] theorem ker_inr : (X.inr Y).ker = ⊥ := mono_inr X Y
-@[simp] theorem im_snd : (X.snd Y).im = Y.full := epi_snd X Y
 
 theorem im_inl : (X.inl Y).im = X.box Y X.full ⊥ := (box_bot_right ..).symm
 theorem ker_snd : (X.snd Y).ker = X.box Y X.full ⊥ := (box_full_left ..).symm
@@ -151,12 +135,6 @@ variable {X Y}
 theorem le_box_iff {W : C.Cut} (hw : W ≤ (X ⊞ Y).full) :
     W ≤ X.box Y U V ↔ (X.fst Y).map W ≤ U ∧ (X.snd Y).map W ≤ V := by
   rw [box_eq, le_inf_iff, map_le_iff_le_comap, map_le_iff_le_comap] <;> exact hw
-
-theorem box_le_iff {W : C.Cut} (hu : U ≤ X.full) (hv : V ≤ Y.full) :
-    X.box Y U V ≤ W ↔ U ≤ (X.inl Y).comap W ∧ V ≤ (X.inr Y).comap W := by
-  rw [box, sup_le_iff, map_le_iff_le_comap, map_le_iff_le_comap]
-  · exact hv
-  · exact hu
 
 theorem box_le_box_iff {W T : C.Cut} (hu : U ≤ X.full) (hv : V ≤ Y.full) :
     X.box Y U V ≤ X.box Y W T ↔ U ≤ W ∧ V ≤ T := by
@@ -240,9 +218,6 @@ theorem Iso.plus (hf : f.Iso) (hg : g.Iso) : (f ⊞ g).Iso := iso_plus.mpr ⟨hf
 theorem Mono.pair_left (hf : f.Mono) (g : C.Arr) : (f.pair g).Mono :=
   Mono.of_comp (g := f.tgt.fst g.tgt) (by simpa)
 
-theorem Mono.pair_right (hg : g.Mono) (h : f.src = g.src) : (f.pair g).Mono := by
-  rw [Mono, ker_pair h, hg.ker, inf_bot_eq]
-
 theorem Epi.copair_left (hf : f.Epi) (g : C.Arr) : (f.copair g).Epi :=
   Epi.of_comp (f := f.src.inl g.src) (by simpa)
 
@@ -260,32 +235,6 @@ theorem ShortExact.plus (p : ShortExact f a) (q : ShortExact g b) :
   ⟨p.toExact.plus q.toExact, p.mono.plus q.mono, p.epi.plus q.epi⟩
 
 namespace Arr
-
-theorem mono_copair (h : f.tgt = g.tgt) :
-    (f.copair g).Mono ↔ f.Mono ∧ g.Mono ∧ Disjoint f.im g.im := by
-  constructor
-  · intro m
-    have hl : f.im = (f.copair g).map (f.src.inl g.src).im := by
-      rw [← im_comp, copair_inl rfl rfl]
-    have hr : g.im = (f.copair g).map (f.src.inr g.src).im := by
-      rw [← im_comp, copair_inr rfl rfl h]
-    refine ⟨?_, ?_, ?_⟩
-    · simpa using m.comp (mono_inl f.src g.src) rfl
-    · simpa only [copair_inr rfl rfl h] using m.comp (mono_inr f.src g.src) rfl
-    · rw [disjoint_iff, hl, hr, ← m.map_inf, disjoint_iff.mp (disjoint_im_inl_inr ..), map_bot]
-  · rintro ⟨mf, mg, hd⟩
-    apply mono_iff.mpr
-    intro z hz he
-    rw [src_copair] at hz
-    obtain ⟨x, hx, y, hy, rfl⟩ := exists_zip hz
-    rw [copair_zip rfl rfl h] at he
-    have hxy : f x ∈ f.im ⊓ g.im := by
-      refine ⟨f.apply_mem_im x, ?_⟩
-      rw [eq_neg_of_add_eq_zero_left he]
-      exact Cut.neg_mem _ (g.apply_mem_im y)
-    rw [disjoint_iff.mp hd, Cut.mem_bot] at hxy
-    rw [hxy, zero_add] at he
-    rw [mono_iff.mp mf hx hxy, mono_iff.mp mg hy he, zip_zero_zero]
 
 theorem epi_pair (h : f.src = g.src) :
     (f.pair g).Epi ↔ f.Epi ∧ g.Epi ∧ f.ker ⊔ g.ker = f.src.full := by

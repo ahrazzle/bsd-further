@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Inv.Contract
 public import OAI.NumberTheory.EllipticRank.Oracle.Defs
@@ -60,10 +61,6 @@ def spend (t : P.C.Tok) : Oracle.Reader :=
 /-- Quote on primitives. -/
 def fresh (u : Query P.C.Sym P.K) : Oracle.Reader :=
   r.quote (P.C.offer.query u)
-
-/-- Primitive query cost reader. -/
-def ask (v) (d : Block P.C.Sym (P.K.ports v)) : Oracle.Reader :=
-  r.fresh ⟨d.c, v, d.s, d.t⟩
 
 end Reader
 

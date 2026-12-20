@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.ForkMat
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
@@ -64,11 +65,6 @@ def mulRight (s : C.Fork) (X : C.Ob) : C.Fork where
   sum := by rwₒ [← comp_mul_id, ← comp_mul_id, ← add_mul_arr, s.sum, id_mul]
 
 attribute [wt] mulRight_left mulRight_right mulRight_total
-
-theorem box_mul [C.Rectangle]
-    (hu : U ≤ s.left.full) (hv : V ≤ s.right.full) (hw : W ≤ X.full) :
-    s.box U V * W = (s.mulRight X).box (U * W) (V * W) := by
-  rwₒ [box_eq, sup_mul_cut, box_eq, mulRight_i0, mulRight_i1, map_mul_id, map_mul_id]
 
 theorem mat_mul (h : s.Fits t a b c d) (hf : f :ₒ X ⟶ Y) :
     s.mat t a b c d * f =
@@ -153,8 +149,6 @@ theorem twice_eq : X.twice = ((1 : C.Ob).fork 1).mulLeft X := Fork.relabel_eq ..
 
 theorem twice_i0 : X.twice.i0 = X.id * (1 : C.Ob).inl 1 := rfl
 theorem twice_i1 : X.twice.i1 = X.id * (1 : C.Ob).inr 1 := rfl
-theorem twice_p0 : X.twice.p0 = X.id * (1 : C.Ob).fst 1 := rfl
-theorem twice_p1 : X.twice.p1 = X.id * (1 : C.Ob).snd 1 := rfl
 
 variable {X} {Y : C.Ob}
 

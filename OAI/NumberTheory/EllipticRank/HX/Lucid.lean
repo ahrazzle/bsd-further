@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Image
 
@@ -47,9 +48,6 @@ def raw (x : X.El s) : C.Pin s X.wire :=
 @[simp] theorem raw_num (x : X.El s) : x.raw ∈ₕ X.num := by
   induction x using El.ind; assumption
 
-@[simp] theorem view_raw (x : X.El s) : X.view _ x.raw_num = x := by
-  induction x using El.ind; rfl
-
 @[legal] theorem legal_raw : Legal (@raw G kx C s) := by
   legal_intro I X hX l hl x hx
   obtain ⟨p,hp,h,rfl⟩ := plot_el hx
@@ -98,9 +96,6 @@ def subzone (U : C.Zone X.wire) : X.Sub :=
 @[simp] theorem zone_subzone (U) : (X.subzone U).zone = U := rfl
 
 @[simp] theorem dim_subzone (U) : (X.subzone U).dim = U.dim := Sub.dim_zone _
-
-@[simp] theorem mem_subzone (U) (x : X.El s) : x ∈ₕ X.subzone U ↔ x.raw ∈ₕ U :=
-  (El.raw_sub_mem x _).symm
 
 theorem descends (f) : Descends X Y f :=
   ⟨Whole.le Y _, by rw [Lucid.den X,Zone.image_bot]; exact bot_le⟩

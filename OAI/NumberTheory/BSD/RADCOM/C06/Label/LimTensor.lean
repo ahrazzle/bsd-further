@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Lim
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Tensor
@@ -46,14 +47,6 @@ section Pair
 variable [BorelSpace α] [BorelSpace β]
 variable {J : ∀ i, Label (X i).End (α × β)} {K : Label Y.End (α × β)}
 
-omit [BorelSpace β] in
-lemma fst (h : l.Lim J K) : l.Lim (fun i ↦ (J i).fst) K.fst :=
-  h.map_ae measurable_fst (Eventually.of_forall fun _ ↦ continuous_fst.continuousAt)
-
-omit [BorelSpace α] in
-lemma snd (h : l.Lim J K) : l.Lim (fun i ↦ (J i).snd) K.snd :=
-  h.map_ae measurable_snd (Eventually.of_forall fun _ ↦ continuous_snd.continuousAt)
-
 variable [F.PP] [PseudoMetrizableSpace α] [PseudoMetrizableSpace β]
 variable [SecondCountableTopology α] [SecondCountableTopology β]
 
@@ -90,9 +83,6 @@ section Pi
 variable {κ : Type*} {A : κ → Type*} [∀ j, TopologicalSpace (A j)] [∀ j, MeasurableSpace (A j)]
 variable [∀ j, BorelSpace (A j)]
 variable {J : ∀ i, Label (X i).End (∀ j, A j)} {K : Label Y.End (∀ j, A j)}
-
-lemma coord (h : l.Lim J K) (j) : l.Lim (fun i ↦ (J i).coord j) (K.coord j) :=
-  h.map_ae (measurable_pi_apply j) (Eventually.of_forall fun _ ↦ (continuous_apply j).continuousAt)
 
 variable [Countable κ] [∀ j, SecondCountableTopology (A j)] [∀ j, PseudoMetrizableSpace (A j)] [F.PP]
 
@@ -171,17 +161,6 @@ lemma tensorLeft (h : l.Lim L M) (hx' : ∀ᶠ i in U, l'.src i = X' i) (hy' : l
     simp_rw [Label.proj_tensorLeft]
     exact (Arr.id_of l' hx').mul (h.proj ⟨hs.measurableSet, (mul_eq_zero.mp hz).resolve_left
       (ENNReal.ofReal_pos.mpr he).ne'⟩)
-
-lemma tensor [F.PP] [PseudoMetrizableSpace α] [BorelSpace α]
-    [SecondCountableTopology α] [StandardBorelSpace α]
-    [PseudoMetrizableSpace β] [BorelSpace β]
-    [SecondCountableTopology β] [StandardBorelSpace β] [Nonempty β]
-    [∀ i, CompleteSpace (X i * X' i).End] [CompleteSpace (Y * Y').End]
-    {K : ∀ i, Label (X' i).End β} {N : Label Y'.End β}
-    (h : l.Lim L M) (h' : l'.Lim K N) :
-    (l * l').Lim (fun i ↦ (L i).tensor (K i)) (M.tensor N) :=
-  (h.tensorRight h'.src h'.tgt).pair (h'.tensorLeft h.src h.tgt)
-    (Eventually.of_forall fun i ↦ (L i).commutes_cylinders (K i))
 
 end Tensor
 

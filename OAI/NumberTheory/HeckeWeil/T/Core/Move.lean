@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Core.Project
 
@@ -119,18 +120,6 @@ def logLeg (V : View S X) (a : S) : ℝ :=
 def freight (V : View S X) (f g : S → E) : ℝ :=
   ∑ a ∈ V.finite_supp.toFinset, dist (f a) (g a) * logLeg V a
 
-omit [Finite X] in
-lemma freight_continuous (V : View S X) :
-    Continuous (fun fg : (S → E) × (S → E) => freight V fg.1 fg.2) := by
-  unfold freight; fun_prop
-
-omit [Finite X] in
-lemma freight_comm (V : View S X) (f g : S → E) : freight V f g = freight V g f := by
-  unfold freight; exact Finset.sum_congr rfl fun _ _ => by rw [dist_comm]
-
-omit [Finite X] in
-lemma freight_self (V : View S X) (f : S → E) : freight V f f = 0 := by simp [freight]
-
 omit [NormedAddCommGroup E] [Finite X] in
 lemma map_signals (V : View S X) (f : S → E) :
     V.map f = V.finite_supp.toFinset.sup (fun a => View.copy (f a) (Quotient.mk (V.setoid a))) := by
@@ -145,30 +134,6 @@ namespace Rules
 
 variable (h : Rules C p)
 include h
-
-lemma change_map (V : View S X) (f g : S → E) :
-    Change p (V.map f) (V.map g) (freight V f g) := by
-  rw [map_signals V f, map_signals V g]
-  unfold freight logLeg
-  exact Change.finset_sup _ _ _ _ (fun a _ => h.change_copy _ _ _)
-
-lemma vmove (V : View S X) (f g : S → E) (T) :
-    p.vval (V.map g) T ≤ p.vval (V.map f) T + ↑(freight V f g) :=
-  (h.change_map V f g).bound _
-
-lemma map_move (L : Layout S X) (f g : S → E) (T) :
-    p.val (L.map g) T ≤ p.val (L.map f) T + ↑(freight L.view f g) := by
-  rw [← h.vval_view, ← h.vval_view]; exact h.vmove L.view f g T
-
-lemma upper (L : Layout E X) (T) :
-    p.val L T ≤ C.mass T + ↑(freight L.view (fun _ => 0) id) := by
-  have hm := h.map_move L (fun _ => 0) id T
-  have e : L.map (fun _ => 0) = Layout.atom (0 : E) X := by
-    ext a x y
-    exact ⟨fun r e => L.separate (fun _ => r _ e.symm), fun r _ e =>
-      (r e.symm).symm ▸ L.refl ..⟩
-  rw [Layout.map_id, e] at hm
-  exact hm.trans (add_le_add (h.atom_upper ..) le_rfl)
 
 lemma ultra_drop (hc : ¬ C.arch) (V : View E X) : Change p V ⊥ 0 := by
   rw [← V.map_id, map_signals]

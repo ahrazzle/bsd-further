@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.SubEI
+public import OAI.NumberTheory.BSD.RADCOM.C11.World.Plane
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.TestLaw
 
 @[expose] public section

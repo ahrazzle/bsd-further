@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Principal
 
@@ -22,9 +23,6 @@ namespace Fork
   ⟨h.right,h.left,h.cop.symm⟩
 
 lemma clean (h : P.Fork x y) : P.Clean (x*y) := h.left.mul h.right
-
-lemma mul (h : P.Fork x y) (k : P.Fork x z) : P.Fork x (y*z) :=
-  ⟨h.left,h.right.mul k.right, by rw [map_mul]; exact h.cop.mul_right k.cop⟩
 
 lemma powers (h : P.Fork x y) (m n : ℕ) : P.Fork (x^m) (y^n) :=
   ⟨h.left.pow _,h.right.pow _, by rw [map_pow,map_pow]; exact h.cop.pow⟩

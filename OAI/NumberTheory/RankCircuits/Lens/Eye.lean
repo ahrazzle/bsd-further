@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
-public import OAI.NumberTheory.RankCircuits.HX.Finite
+public import OAI.NumberTheory.RankCircuits.HX.Leak
 
 @[expose] public section
 noncomputable section

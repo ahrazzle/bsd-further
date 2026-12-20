@@ -101,9 +101,6 @@ def atom (i : Note E) : Score E :=
 
 @[simp] theorem atBand_zero (a : Audible G b) : atBand (0 : Score E) a = 0 := rfl
 
-theorem atBand_add (a : Audible G b) (s t : Score E) :
-    (s+t).atBand a = s.atBand a + t.atBand a := rfl
-
 variable {I : Obj.{0}} [gS.Small I]
 
 def sum (s : I → Score E) (h : Legal s := by legal) : Score E :=
@@ -114,9 +111,6 @@ def sum (s : I → Score E) (h : Legal s := by legal) : Score E :=
 
 @[legal] theorem legal_sum : Legal (fun (s : I → Score E) h => sum s h) := by
   unfold sum; legal
-
-theorem atBand_sum [G.Small I] (a : Audible G b) (s : I → Score E) (h) :
-    (sum s h).atBand a = Mix.sum (fun i => (s i).atBand a) (by legal) := rfl
 
 end Score
 

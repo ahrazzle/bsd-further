@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Basic.Finite.Sum
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Box
@@ -41,17 +42,10 @@ variable [Unique ι] (X : C.Ob)
 @[simp] theorem unique_inc : (unique ι X).inc = fun _ => X.id := rfl
 @[simp] theorem unique_pr : (unique ι X).pr = fun _ => X.id := rfl
 
-theorem unique_box (U : ι → C.Cut) : (unique ι X).box U = U default ⊓ X.full := by
-  let := Fintype.ofFinite ι
-  simp [box_eq, Finset.univ_unique, map_id]
-
 @[simp] theorem single_total : (single X).total = X := rfl
 @[simp] theorem single_part : (single X).part = fun _ => X := rfl
 @[simp] theorem single_inc : (single X).inc = fun _ => X.id := rfl
 @[simp] theorem single_pr : (single X).pr = fun _ => X.id := rfl
-
-theorem single_box (U : Unit → C.Cut) : (single X).box U = U () ⊓ X.full :=
-  unique_box ..
 
 end
 
@@ -148,28 +142,6 @@ theorem plus_pack (x : ι ⊕ κ → C.El) :
   let := Fintype.ofFinite κ
   rw [pack_eq, Fintype.sum_sum_type, zip, pack_eq, pack_eq, map_sum, map_sum]
   rfl
-
-theorem plus_box (U : ι ⊕ κ → C.Cut) :
-    (s.plus t).box U =
-      s.total.box t.total (s.box fun i => U (.inl i)) (t.box fun j => U (.inr j)) :=
-  eq_of_forall_ge_iff fun W => by
-    rw [box_le_iff, Ob.box, sup_le_iff, map_box_le_iff, map_box_le_iff, Sum.forall]; rfl
-
-theorem plus_lift (X : C.Ob) (f : ι ⊕ κ → C.Arr) :
-    (s.plus t).lift X f =
-      (s.lift X fun i => f (.inl i)).pair (t.lift X fun j => f (.inr j)) :=
-  Arr.ext rfl rfl fun x => by
-    rw [pair_apply (by rfl), lift_apply', plus_pack, lift_apply', lift_apply']
-    rfl
-
-theorem plus_desc (Y : C.Ob) (f : ι ⊕ κ → C.Arr) :
-    (s.plus t).desc Y f =
-      (s.desc Y fun i => f (.inl i)).copair (t.desc Y fun j => f (.inr j)) :=
-  Arr.ext rfl rfl fun x => by
-    let := Fintype.ofFinite ι
-    let := Fintype.ofFinite κ
-    rw [copair_apply (by rfl), desc_apply', Fintype.sum_sum_type, desc_apply', desc_apply']
-    rfl
 
 theorem plus_diag (s' : C.Stack ι) (t' : C.Stack κ) (f : ι ⊕ κ → C.Arr) :
     (s.plus t).diag (s'.plus t') f =

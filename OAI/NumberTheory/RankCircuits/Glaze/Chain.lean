@@ -1,7 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Drop
-public import OAI.NumberTheory.RankCircuits.Flags.BatchPerm
+public import OAI.NumberTheory.RankCircuits.Flags.Batch
+public import OAI.NumberTheory.RankCircuits.Flags.Prox
+public import OAI.NumberTheory.RankCircuits.HPerm
 
 @[expose] public section
 noncomputable section
@@ -36,21 +38,5 @@ def Obj.Drop.flank (d : V.Drop W)
   inf a b := by rw [p.inf,d.inf ((p.fits_iff _).mpr a) ((p.fits_iff _).mpr b),q.inf]
   smul a t := by rw [p.smul,d.smul ((p.fits_iff _).mpr a) t,q.smul]
 variable {I : NSA.Obj.{0}} [HFinite I] [Nonempty I] [h.Small I]
-
-lemma Pt.batch_max_d (x y : (U.batch I).Pt) :
-    ∃ i, x.d y ≤ (x.atIdx i).d (y.atIdx i) := by
-  have l : Legal (fun i => (x.atIdx i).d (y.atIdx i) ^ 2) := by legal
-  obtain ⟨i,m⟩ := l.exists_max
-  refine ⟨i,le_of_sq_le_sq ?_ (d_nonneg ..)⟩
-  rw [batch_d_sq, ← ravg_const (I := I) ((x.atIdx i).d (y.atIdx i) ^ 2)]
-  refine ravg_mono.{0} l ?_ ?_
-  · legal
-  exact m
-
-lemma Pt.batch_tiny_d (_l : g ≤ h) (x y : (U.batch I).Pt)
-    (t : ∀ i, g.Tiny ((x.atIdx i).d (y.atIdx i)).val) :
-    g.Tiny (x.d y).val := by
-  obtain ⟨i,b⟩ := x.batch_max_d y
-  rtrop [t i,x.d_nonneg y]
 
 end OAI.NumberTheory.RankCircuits.Arena

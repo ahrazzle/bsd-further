@@ -36,9 +36,6 @@ omit [W.Strict] in
 omit [W.Strict] in
 theorem bundle (x : W.Forms A) : W.Bundle x.val := x.mem.right
 
-omit [W.Strict] in
-theorem eta (x : W.Forms A) : W.η.ob x.val = W.η.ob A := x.mem.eta.symm
-
 theorem comm (x y : W.Forms A) : W.Comm x.val y.val :=
   x.mem.symm.trans y.mem
 

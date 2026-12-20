@@ -72,8 +72,6 @@ lemma prime_mem_iff (n : ℕ) (hn : n.Prime) :
 lemma under_int : v.asIdeal.under ℤ = Ideal.span {(v.resPrime.val : ℤ)} :=
   (Int.ideal_span_absNorm_eq_self _).symm
 
-abbrev place : Place K := .fin v
-
 /-- Absolute ramification index. -/
 def e : ℕ := v.asIdeal.ramificationIdx ℤ
 
@@ -174,8 +172,6 @@ omit [NumberField K] in
 @[simp] lemma base_fin : (fin z).base = some z.resPrime := rfl
 @[simp] lemma isInf_inf : (inf w).IsInf := rfl
 @[simp] lemma not_isInf_fin : ¬(fin z).IsInf := Option.some_ne_none _
-omit [NumberField K] in
-@[simp] lemma _root_.OAI.NumberTheory.Transcendence.Arith.FinPlace.place_eq : z.place = fin z := rfl
 
 end
 

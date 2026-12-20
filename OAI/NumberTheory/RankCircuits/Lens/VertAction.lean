@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.Stability
@@ -40,24 +41,6 @@ variable {z} {X₂ : z.C.Obj}
 variable {P : RadialView X} {v : z.mat → X ⟶ₕ X} {A : z.mat}
 variable {Q : RadialView X₂} {w : z.mat → X₂ ⟶ₕ X₂}
 
-theorem VertAction.prod (h : VertAction z v) (k : VertAction z w) :
-    VertAction z (fun A => (v A).prod (w A)) where
-  legal := by have hv : Legal v := h.legal; have hw : Legal w := k.legal; legal
-  one := by ext <;> simp [h.one,k.one]
-  zero := by ext <;> simp [h.zero,k.zero]
-  mul a b := by ext <;> simp [h.mul a b,k.mul a b]
-  add a b := by ext <;> simp [h.add a b,k.add a b]
-  full a f := by
-    obtain ⟨i,s⟩ := h.full a f
-    obtain ⟨i',s'⟩ := k.full a f
-    constructor
-    · intro o x y e
-      simp [Obj.El.ext_iff] at e
-      exact Obj.El.ext (i e.1) (i' e.2)
-    · intro o x
-      obtain ⟨y,hy⟩ := s x.fst; obtain ⟨z,hz⟩ := s' x.snd
-      exact ⟨y.pair z, by simp [hy,hz]⟩
-
 theorem VertAction.scalar_comm (h : VertAction z v)
     (a : z.Cheap A) {c} (hc : z.Cheap (z.scalar c)) :
     (v (z.scalar c)).comp (v A) = (v A).comp (v (z.scalar c)) := by
@@ -89,11 +72,6 @@ theorem apply_comm (h : RadialAction z P v) (a : z.Cheap A)
 theorem slice_comm (h : RadialAction z P v) (a : z.Cheap A) (x y : ℝˢ) :
     (P.slice x y).comp (v A) = (v A).comp (P.slice x y) := by
   ext; simp [RadialView.slice,h.apply_comm a]
-
-theorem prod (h : RadialAction z P v) (k : RadialAction z Q w) :
-    RadialAction z (P.prod Q) (fun A => (v A).prod (w A)) where
-  toVertAction := h.toVertAction.prod k.toVertAction
-  comm a x := by ext <;> simp [RadialView.prod,h.apply_comm a,k.apply_comm a]
 
 end RadialAction
 end OAI.NumberTheory.RankCircuits.Square

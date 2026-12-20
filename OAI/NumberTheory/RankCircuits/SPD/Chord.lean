@@ -170,10 +170,6 @@ theorem chord_flat (g : GL n ℝ) (a b : n → ℝ) (t : ℝ) :
 
 /-! ## Formulas -/
 
-theorem chord_diagE (a b : n → ℝ) (t : ℝ) :
-    (diagE a).chord (diagE b) t = diagE ((1-t) • a + t • b) := by
-  simpa using chord_flat 1 a b t
-
 theorem dsq_diagE (a b : n → ℝ) :
     (diagE a).dsq (diagE b) = ∑ i, (b i - a i) ^ 2 := by
   simpa using dsq_flat 1 a b
@@ -251,9 +247,6 @@ theorem dsq_chord (s t : ℝ) :
   congr 1
   ring
 
-theorem dsq_chord_right (t : ℝ) : p.dsq (p.chord q t) = t^2 * p.dsq q := by
-  simpa using p.dsq_chord q 0 t
-
 theorem dsq_pull (h : GL n ℝ) : (p.pull h).dsq (q.pull h) = p.dsq q := by
   obtain ⟨g,a,b,rfl,rfl⟩ := exists_flat p q
   simp only [pull_flat, dsq_flat]
@@ -268,11 +261,6 @@ theorem dsq_inv : p⁻¹.dsq q⁻¹ = p.dsq q := by
 @[expose] def logdet : ℝ := Real.log p.mat.det
 
 theorem exp_logdet : Real.exp p.logdet = p.mat.det := Real.exp_log p.det_pos
-
-@[simp] theorem logdet_one : (1 : SPD n).logdet = 0 := by simp [logdet]
-
-theorem logdet_inv : p⁻¹.logdet = -p.logdet := by
-  simp [logdet, mat_inv, Real.log_inv]
 
 theorem logdet_pull (g : GL n ℝ) :
     (p.pull g).logdet = 2 * Real.log g.val.det + p.logdet := by

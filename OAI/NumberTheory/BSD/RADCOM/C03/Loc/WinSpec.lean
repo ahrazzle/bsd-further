@@ -83,11 +83,6 @@ theorem map_winSpec (p : l ≤ u) (y : v.Dom B Y) {f : W.C.Arr}
   rw [← shiftCut_map]
   exact v.shiftCut_mono u (x.map_spec (sub_nonneg.mpr p) y hf le)
 
-theorem winSpec_shift (p : l ≤ u) (w : W.Place) (t) :
-    v.winSpec l u (w.shift t A) X = w.shiftCut t (v.winSpec l u A X) := by
-  unfold winSpec
-  rw [x.spec_shift (sub_nonneg.mpr p), shiftCut_comm]
-
 theorem winSpec_mul_winSpec (p : l ≤ u) (y : v.Dom B Y)
     {l' u'} (e : u'-l' = u-l) :
     v.winSpec l u A X * v.winSpec l' u' B Y =

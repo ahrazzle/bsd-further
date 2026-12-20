@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -81,8 +82,6 @@ end Unison
 
 namespace Audible
 
-lemma refl (X : V.Flag) : Audible X X := by unfold Audible; rw [Flag.nd_self]; trop
-
 lemma symm (h : Audible X Y) : Audible Y X := by unfold Audible; rwa [Y.nd_comm]
 
 lemma trans (h : Audible X Y) (k : Audible Y Z) : Audible X Z := by
@@ -96,9 +95,6 @@ lemma shift (h : Audible X Y) (a : ℝˢ) (m : G.Mod a := by trop) :
   unfold Audible Flag.nd
   rw [Flag.unitPt_shift,Flag.unitPt_shift, Pt.d_shift_shift]
   exact h
-
-lemma add (h : Audible X Y) (k : Audible Z T) : Audible (X + Z) (Y + T) := by
-  trop [nd_add X Y Z T, Flag.nd_nonneg (X+Z) (Y+T)]
 
 lemma seg (h : Audible X Y) (k : Audible Z T) {p : ℝˢ} (hp : 0 ≤ p ∧ p ≤ 1) :
     Audible (X.seg Z p) (Y.seg T p) := by

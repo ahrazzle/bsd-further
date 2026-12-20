@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Stack
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
@@ -54,10 +55,6 @@ theorem pr (j : J) : m.Arr (l j) (fun i => (s i).pr j) (t.pr j) := by
   rw [hi,ei]
   exact Stack.pr_on ..
 
-theorem unique (k : Stacked l s t n) (e : m.src = n.src) :
-    m = n :=
-  ext_link e (h.up.unique k.up)
-
 end Stacked
 
 section
@@ -106,12 +103,6 @@ theorem stacked_sum (l : J → F.UPLink) :
       (Sheet.stack (fun j => (l j).tgt)) (sum l) :=
   stacked_stack ..
 
-@[simp] theorem toLink_sum (l : J → F.UPLink) :
-    (sum l).toLink = Link.sum (fun j => (l j).toLink) := by
-  have h := (stacked_sum l).up
-  rw [upStack_stack _ (fun j => (l j).fits)] at h
-  exact h.unique (Link.linkedStack_sum (fun j => (l j).toLink))
-
 variable {r : ∀ i, J → (C i).Arr} {d : J → D.Arr}
 variable {x y : D.Ob}
 
@@ -155,10 +146,6 @@ theorem desc_of (src : ∀ᶠ i in (U : Filter _), n.src i = X i) (tgt : n.tgt =
     m.Arr n (fun i => (s i).desc (X i) (r i)) (t.desc x d) :=
   Arr.sumAll_of hs.src hs.tgt src tgt fun j => (h j).comp (hs.pr j)
 
-theorem desc (h : ∀ j, (l j).Arr n (fun i => r i j) (d j)) :
-    m.Arr n (fun i => (s i).desc (n.src i) (r i)) (t.desc n.tgt d) :=
-  hs.desc_of (.of_forall fun _ => rfl) rfl h
-
 theorem diag {l' : J → F.UPLink} {s' : ∀ i, (C i).Stack J} {t' : D.Stack J}
     (hs' : Stacked l' s' t' n)
     (h : ∀ j, (l j).Arr (l' j) (fun i => r i j) (d j)) :
@@ -180,12 +167,6 @@ end Stacked
 variable [F.PP] {W : ∀ i, J → (C i).Cut} {V : J → D.Cut}
 
 omit [Finite J] in
-theorem cut_finset_sup (m : F.UPLink) (u : Finset J) (W : ∀ i, J → (C i).Cut) :
-    m.cut (fun i => u.sup (W i)) = u.sup (fun j => m.cut (fun i => W i j)) := by
-  classical
-  induction u using Finset.induction_on <;> simp [cut_sup, *]
-
-omit [Finite J] in
 theorem Cut.finset_sup {z : Finset J} (h : ∀ j ∈ z, m.Cut (fun i => W i j) (V j)) :
     m.Cut (fun i => z.sup (W i)) (z.sup V) := by
   classical
@@ -194,12 +175,6 @@ theorem Cut.finset_sup {z : Finset J} (h : ∀ j ∈ z, m.Cut (fun i => W i j) (
   | @insert j z _ ih =>
     simp only [Finset.sup_insert]
     exact (h j (Finset.mem_insert_self ..)).sup (ih fun k hk => h k (Finset.mem_insert_of_mem hk))
-
-theorem Stacked.cut_box (hs : Stacked l s t m) (W : ∀ i, J → (C i).Cut) :
-    m.cut (fun i => (s i).box (W i)) = t.box (fun j => (l j).cut (fun i => W i j)) := by
-  let := Fintype.ofFinite J
-  simp only [Stack.box_eq, cut_finset_sup]
-  exact Finset.sup_congr rfl fun j _ => (hs.inc j).cut_map _
 
 theorem Stacked.box (hs : Stacked l s t m) (h : ∀ j, (l j).Cut (fun i => W i j) (V j)) :
     m.Cut (fun i => (s i).box (W i)) (t.box V) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Frame
@@ -141,7 +142,6 @@ theorem res_eq (i) : x.res i = G.res (x.val i) := rfl
 @[simp] theorem val_combine (f h i) : (x.combine y f h).val i = f (x.val i) (y.val i) := rfl
 @[simp] theorem val_rescore (f m b l i) : (x.rescore f m b l).val i = f (x.val i) := rfl
 
-@[simp] theorem res_zero (i) : (F.zero).res i = 0 := Scale.res_zero
 @[simp] theorem res_const (a ma i) : (F.const a ma).res i = (G.res a) := rfl
 @[simp] theorem res_inf (i) : (x.inf y).res i = min (x.res i) (y.res i) :=
   Scale.res_min (x.mod i) (y.mod i)
@@ -157,18 +157,6 @@ theorem res_eq (i) : x.res i = G.res (x.val i) := rfl
 @[simp] theorem res_clamp (a b ma mb i) :
     (x.clamp a b ma mb).res i = min (max (x.res i) (G.res a)) (G.res b) := by
   simp [clamp,Flag.clamp]
-@[simp] theorem res_clip (b mb i) :
-    (x.clip b mb).res i = min (max (x.res i) (-G.res b)) (G.res b) := by
-  simp [clip,Flag.clip,Scale.res_neg]
-
-@[simp] theorem res_seg (t i) : (x.seg y t).res i =
-    (1 - G.res (min (max t 0) 1)) * x.res i + G.res (min (max t 0) 1) * y.res i := by
-  let s := min (max t 0) 1
-  have m : G.Mod s := by unfold s; trop
-  simp only [res_eq,val_seg]
-  rw [Scale.res_add ((G.mod_one.sub m).mul (x.mod i)) (m.mul (y.mod i)),
-    Scale.res_mul (G.mod_one.sub m) (x.mod i),Scale.res_mul m (y.mod i),
-    Scale.res_sub G.mod_one m,Scale.res_one]
 
 variable {x}
 theorem Ordered.rescore (o : x.Ordered) (f m b l) : (x.rescore f m b l).Ordered :=

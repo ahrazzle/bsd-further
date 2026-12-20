@@ -47,10 +47,6 @@ theorem dual :
     fun hx hy => h.sup (dual_mem_Icc hx) (dual_mem_Icc hy),
     fun hx hy => h.inf (dual_mem_Icc hx) (dual_mem_Icc hy)⟩
 
-theorem interval (hx : a ≤ x) (hy : y ≤ b) : LatMapOn x y (f x) (f y) f :=
-  have hs := Icc_subset_Icc hx hy
-  ⟨rfl,rfl,fun hx hy => h.inf (hs hx) (hs hy), fun hx hy => h.sup (hs hx) (hs hy)⟩
-
 theorem fmeet {s : Finset ι} {p : ι → α} (hx : x ∈ Icc a b) (hp : ∀ i ∈ s, p i ∈ Icc a b) :
     f (fmeet x s p) = fmeet (f x) s (fun i => f (p i)) :=
   map_fmeet_of_mem f (fun _ _ => h.inf) (fun _ _ => inf_mem_Icc) hx hp
@@ -100,11 +96,6 @@ theorem sub (hx : x ∈ Icc a b) (hy : y ∈ Icc a b) :
     s (f x) - s (f y) = k * (r x - r y) := by
   rw [← sub_sub_sub_cancel_right _ _ (s c), h.scale hx, h.scale hy, ← mul_sub,
     sub_sub_sub_cancel_right]
-
-theorem interval (hx : a ≤ x) (hy : y ≤ b) :
-    ScaleOn x y r (f x) (f y) s f k :=
-  ⟨h.toLatMapOn.interval hx hy, h.nonneg, fun hz =>
-    h.sub (Icc_subset_Icc hx hy hz) ⟨hx,hz.1.trans (hz.2.trans hy)⟩⟩
 
 theorem dual :
     ScaleOn (toDual b) (toDual a) (fun x => -r (ofDual x))

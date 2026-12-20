@@ -108,9 +108,6 @@ instance : Subsingleton (a.Emb b) where
     · ext i; exact b.shade.injective ((e.shade_eq i).trans (f.shade_eq i).symm)
     · ext j; exact b.paint.injective ((e.paint_eq j).trans (f.paint_eq j).symm)
 
-def Emb.toIso (e : a.Emb b) (ha : Function.Surjective e.anc)
-    (hp : Function.Surjective e.pin) : a.Iso b := ⟨e.toPinEmb, ha, hp⟩
-
 @[simp] theorem Emb.trans_toPinEmb (e : a.Emb b) (f : b.Emb c) :
     (e.trans f).toPinEmb = e.toPinEmb.trans f.toPinEmb := rfl
 
@@ -150,15 +147,6 @@ def symm (e : a.Iso b) : b.Iso a where
   apply e.trans_injective
   beta_reduce
   rw [PinEmb.trans_assoc, symm_trans_toPinEmb, PinEmb.trans_refl, PinEmb.refl_trans]
-
-theorem ext_pinEmb {e f : a.Iso b} (h : e.toPinEmb = f.toPinEmb) : e = f :=
-  Iso.ext (congrArg PinEmb.anc h) (congrArg PinEmb.pin h)
-
-@[simp] theorem symm_trans (e : a.Iso b) : e.symm.trans e = refl _ :=
-  ext_pinEmb e.symm_trans_toPinEmb
-
-@[simp] theorem trans_symm (e : a.Iso b) : e.trans e.symm = refl _ :=
-  ext_pinEmb e.trans_symm_toPinEmb
 
 end Iso
 
@@ -210,10 +198,6 @@ def recolor (a : Ctx P) (u : a.I ↪ ℕ) (v : a.P.J ↪ ℕ) : Ctx P :=
 
 def reIso (a : Ctx P) (u : a.I ↪ ℕ) (v : a.P.J ↪ ℕ) : a.Iso (a.recolor u v) :=
   ⟨a.toDesk.reIso u v, rfl⟩
-
-@[simp] theorem recolor_weighs (a : Ctx P) (u : a.I ↪ ℕ) (v : a.P.J ↪ ℕ) (X : HMat I) :
-    (a.recolor u v).Weighs X ↔ a.Weighs X :=
-  ⟨fun h => ⟨h.pos,h.free,h.covariance⟩, fun h => ⟨h.pos,h.free,h.covariance⟩⟩
 
 theorem exists_iso_colors_uses (a : Ctx P) (α : P.J ↪ ℕ) (S : Finset ℕ) :
     ∃ b : Ctx P, Nonempty (a.Iso b) ∧ b.colors = α ∧ b.Uses S := by

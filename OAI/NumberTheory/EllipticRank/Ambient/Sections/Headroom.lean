@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Panel
 
@@ -65,9 +66,6 @@ variable {c d : z.StageDoor} {x y : c.Ω → p.Line}
 
 lemma Blend.mono (h : p.Blend c u x) (e : u ≤ w) : p.Blend c w x :=
   ⟨fun a => (h.range a).mono e,h.timbre⟩
-
-lemma Blend.neg (h : p.Blend c u x) : p.Blend c u (-x) :=
-  ⟨fun a => (h.range a).neg,fun j => (h.timbre j).neg⟩
 
 lemma Blend.add (hx : p.Blend c u x) (hy : p.Blend c w y) :
     p.Blend c (max u w + 1) (x + y) :=

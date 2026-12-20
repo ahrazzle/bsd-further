@@ -73,11 +73,6 @@ theorem shows_hi : g.Shows C y e.hi := by
 
 variable [Nonempty C]
 
-omit [s.Law] [s.CostLimit] in
-theorem valid : e.Valid (g.host C y).full := by
-  obtain ⟨_, hv, rfl⟩ := h
-  exact g.valid_ends y (hv.le g.laws)
-
 variable [Nonempty D]
 local notation "σ" => g.slope a y e
 

@@ -54,9 +54,6 @@ def restrict (R : LR B) (f : A →+* B) : LR A where
 
 @[simp] lemma restrict_id (R : LR A) : R.restrict (.id A) = R := rfl
 
-lemma restrict_comp (R : LR C) (g : B →+* C) (f : A →+* B) :
-    R.restrict (g.comp f) = (R.restrict g).restrict f := rfl
-
 end LR
 
 /-- A map from a grid of tests to one. -/
@@ -181,9 +178,6 @@ def base (X : Space A) (φ : A →+* B) : Space B :=
 
 @[simp] lemma base_id (X : Space A) : X.base (.id A) = X := rfl
 
-lemma base_base (X : Space A) (φ : A →+* B) (ψ : B →+* C) :
-    (X.base φ).base ψ = X.base (ψ.comp φ) := rfl
-
 def Hom.base (f : X ⟶ Y) (φ : A →+* B) : X.base φ ⟶ Y.base φ :=
   ⟨fun {R} => @Hom.app _ _ X Y f (R.restrict φ), fun g => f.natural (g.restrict φ)⟩
 
@@ -291,7 +285,6 @@ instance : SemilatticeInf X.Sub where
 
 @[simp] lemma inf_apply (U V : X.Sub) {R} (x : X R) :
     (U ⊓ V : X.Sub) x ↔ U x ∧ V x := Iff.rfl
-@[simp] lemma top_apply {R} (x : X R) : (⊤ : X.Sub) x := trivial
 
 def space (U : X.Sub) : Space A where
   pts R := {x : X R // U x}

@@ -24,9 +24,6 @@ def byLeft (A : D.Ob) (_ : ∀ X, (F.ob X).Flat) : C.Map D :=
 
 variable (A : D.Ob) (h : ∀ X, (F.ob X).Flat)
 
-theorem dom_byLeft (X) : (F.byLeft A h).Dom X ↔ F.Dom X :=
-  ⟨fun d => d.left, fun d => ⟨d, by wt⟩⟩
-
 theorem ob_byLeft (X) : (F.byLeft A h).ob X = A * F.ob X := Eq.refl _
 theorem arr_byLeft (f) : (F.byLeft A h).arr f = A.id * F.arr f := Eq.refl _
 
@@ -44,11 +41,5 @@ instance : (F.byLeft A h).PP := by
   have := F.exactOn_byLeft A h
   have := (F.byLeft A h).midExact_of_exactOn
   exact regPP _
-
-theorem cut_byLeft [D.Rectangle] (U) :
-    (F.byLeft A h).cut U = A.full * F.cut U := by
-  induction U using Cut.induction_sup with
-  | sup _ _ i j => rw [cut_sup, cut_sup, i, j, Cut.mul_sup_cut]
-  | single X U u => rwₒ [← Ob.im_incl u, cut_im, cut_im, arr_byLeft, Arr.im_mul, Ob.im_id]
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Sub
 
@@ -131,9 +132,5 @@ end Canonical
 @[instance_reducible]
 def canonicalPP [F.MidExact] [F.ClosedSub] : F.PP :=
   (Canonical.data F).pp
-
-theorem cut_eq_im [F.PP] {X : C.Ob} {U} (d : F.Dom X) (e : F.Dom (X.sub U))
-    (u : U ≤ X.full) :
-    F.cut U = (F.arr (X.incl U)).im := by rwₒ [← cut_im, im_incl]
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map

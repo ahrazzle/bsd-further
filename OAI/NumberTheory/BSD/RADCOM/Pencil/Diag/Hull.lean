@@ -80,10 +80,6 @@ lemma const (P : Prop) : PDOpen s (fun _ => P) where
   upper _ h _ _ := h
   scale _ h := Eventually.of_forall fun _ => h
 
-lemma and (hp : PDOpen s p) (hq : PDOpen s q) : PDOpen s (fun A => p A ∧ q A) where
-  upper ha h hb hl := ⟨hp.upper ha h.1 hb hl, hq.upper ha h.2 hb hl⟩
-  scale ha h := (hp.scale ha h.1).and (hq.scale ha h.2)
-
 lemma forall_mem {ι : Type*} {I : Set ι} {P : ι → HMat ℕ → Prop}
     (hI : I.Finite) (hp : ∀ i ∈ I, PDOpen s (P i)) :
     PDOpen s (fun A => ∀ i ∈ I, P i A) where

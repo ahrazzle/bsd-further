@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Call
@@ -62,9 +63,6 @@ lemma call_of_le {x y : X} (h : x ≤ y) {s : ℝ} (hs : 0 ≤ s) :
 
 /-- Doubled area in one direction. -/
 def callCost (x y : X) : ℝ := 2 * ∫ t in Ioi 0, call x y t
-
-lemma callCost_nonneg (x y : X) : 0 ≤ callCost x y :=
-  mul_nonneg (by norm_num) (integral_nonneg (call_nonneg _ _))
 
 lemma callCost_ext {x y z w : X} (h : ∀ s, 0 ≤ s → call x y s = call z w s) :
     callCost x y = callCost z w :=

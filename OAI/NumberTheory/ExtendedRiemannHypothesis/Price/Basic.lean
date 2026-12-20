@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Defs
@@ -90,13 +91,6 @@ lemma val_equiv {L : Layout S X} {M : Layout S Y} {T : X → K} {U : Y → K} (e
   le_antisymm (P.val_le_of_pull he h)
     (P.val_le_of_pull he.symm fun y => by rw [h, e.apply_symm_apply])
 
-lemma val_comap (L : Layout S X) (T) (e : Y ≃ X) :
-    P.val (L.comap e) (T ∘ e) = P.val L T :=
-  P.val_equiv e (L.local_comap e) (fun _ => rfl)
-
-lemma real_comap (L : Layout S X) (T) (e : Y ≃ X) :
-    P.real (L.comap e) (T ∘ e) = P.real L T := by rw [real, val_comap]; rfl
-
 lemma val_le_of_res (P : FlexPrice S (trivAV K)) {L : Layout S X} {M : Layout S Y}
     {T : X → K} {U : Y → K} (h : L.Res T M U) :
     P.val M U ≤ P.val L T := by
@@ -161,12 +155,6 @@ lemma entry_le_val (L : Layout S X) (T : X → K) (x : X) :
   have : Nonempty X := ⟨x⟩
   rw [← P.val_const L]
   exact P.val_pull_le T (L.local_const L x)
-
-lemma val_pure_le_zero {L : Layout S X} {T : X → K}
-    (hT : L.Pure T) (hi : ∀ x, v (T x) ≤ 1) :
-    P.val L T ≤ 0 := by
-  rw [← P.val_one (.subsingle S Unit)]
-  exact P.val_le_of_pull_mul (L.local_const _ ()) hT hi (by simp)
 
 /-- Equality in the entry bound for simple tensors, at any maximizing entry. -/
 lemma val_pure {L : Layout S X} {T : X → K} (hT : L.Pure T)

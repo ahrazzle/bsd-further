@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkOps
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
@@ -135,9 +136,6 @@ theorem Cut.mono (h : l.Cut A u) (k : l.Cut B v)
 theorem Cut.bot (l : F.UPLink) : l.Cut (fun _ => ⊥) ⊥ :=
   l.cut_of (.of_forall fun _ => bot_le) (by rw [UP.cut_bot, Link.cut_bot])
 
-@[simp] theorem cut_bot (l : F.UPLink) : l.cut (fun _ => ⊥) = ⊥ :=
-  (Cut.bot l).eq
-
 theorem Cut.full (l : F.UPLink) : l.Cut (fun i => (l.src i).full) l.tgt.full :=
   l.cut_of (.of_forall fun _ => le_rfl) (by
     rw [UP.cut_full l.fits]
@@ -213,13 +211,6 @@ theorem Cut.box (h : l.Cut A u) (k : m.Cut B v) :
   · rw [toLink_plus, UP.cut_box l.fits m.fits h.fits k.fits,
       Link.cut_box _ _ _ _ (src_toLink _).symm (src_toLink _).symm, h.transport, k.transport,
       tgt_toLink, tgt_toLink]
-
-theorem cut_box (l m : F.UPLink) (A B : ∀ i, (C i).Cut) :
-    (l.plus m).cut (fun i => (l.src i).box (m.src i) (A i) (B i)) =
-      l.tgt.box m.tgt (l.cut A) (m.cut B) := by
-  have h := (l.cut_restrict A).box (m.cut_restrict B)
-  simp only [Ob.box_inf_full_left, Ob.box_inf_full_right] at h
-  exact h.eq
 
 theorem Arr.graph (p : l.Arr m f a) :
     (l.plus m).Cut (fun i => (f i).graph) a.graph := by

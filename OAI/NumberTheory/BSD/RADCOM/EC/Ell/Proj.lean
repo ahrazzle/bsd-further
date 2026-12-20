@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Defs
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
@@ -251,9 +252,6 @@ theorem map_z (f : R →+* S) (P : E.Proj R) :
 @[simp] theorem map_id (P : E.Proj S) : P.map (RingHom.id S) = P :=
   (P.map_eq' _ rfl).1
 
-@[simp] theorem factor_id (P : E.Proj S) : P.factor (RingHom.id S) = 1 :=
-  Units.ext (P.map_eq' _ rfl).2
-
 theorem map_comp_spec [IsLocalRing T] (f : R →+* S) (g : S →+* T) (P : E.Proj R) :
     P.map (g.comp f) = (P.map f).map g ∧
       (P.factor (g.comp f) : T) = ↑((P.map f).factor g) * g (P.factor f) := by
@@ -285,10 +283,6 @@ private theorem raw_map_zero [IsLocalRing R] (f : R →+* S) :
 @[simp] theorem map_zero [IsLocalRing R] (f : R →+* S) :
     map f (0 : E.Proj R) = 0 :=
   (map_eq' _ _ (raw_map_zero f)).1
-
-@[simp] theorem factor_zero [IsLocalRing R] (f : R →+* S) :
-    factor f (0 : E.Proj R) = 1 :=
-  Units.ext (map_eq' _ _ (raw_map_zero f)).2
 
 def affine (x y : R) (h : E.On x y) : E.Proj R :=
   ⟨⟨x,y,1⟩, by simpa [On] using h, .inl rfl⟩
@@ -322,10 +316,6 @@ private theorem raw_map_affine (f : R →+* S) (x y : R) (h : E.On x y) :
 @[simp] theorem map_affine (f : R →+* S) (x y : R) (h : E.On x y) :
     (affine x y h).map f = affine (f x) (f y) (on_map f x y h) :=
   (map_eq' _ _ (raw_map_affine f x y h)).1
-
-@[simp] theorem factor_affine (f : R →+* S) (x y : R) (h : E.On x y) :
-    (affine x y h).factor f = 1 :=
-  Units.ext (map_eq' _ _ (raw_map_affine f x y h)).2
 
 variable {F : Type} [Field F]
 
