@@ -700,7 +700,7 @@ def main():
     changed = 0
     for n, s in new_src.items():
         if n in removed or s == mods[n].src: continue
-        if mods[n].path in in_base and not s.startswith(NOTICE): s = NOTICE + s
+        if mods[n].path in in_base and 'Modified by the bsd-further project' not in s[:400]: s = NOTICE + s
         open(mods[n].path, 'w', encoding='utf-8').write(s); changed += 1
     print(f'deleted {len(dead)} declarations in {len(per)} files; removed {len(removed)} files '
           f'({len(empty)} left without declarations); rewrote {changed} files')
