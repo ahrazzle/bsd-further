@@ -55,19 +55,6 @@ instance : Attains (reval (G:=G) μ) true (fun p => ∀ᶠ i in G.ae μ, p i) wh
   sure h := Eventually.of_forall h
   bound h k := ae_interval h k
 
-theorem ae_iff_legal {p : I → Prop} (lp : Legal p) :
-    (∀ᶠ i in G.ae μ, p i) ↔
-      reval μ (fun i => if p i then 0 else (1 : G.R)) ≤ 0 := by
-  refine ⟨fun h => ?_,fun h => ⟨p,lp,h,fun _ b => b⟩⟩
-  focus_sum +full
-  exact h.mono fun i hi => (ite_eq_left hi).le
-
-theorem ae_neBot_iff : (G.ae μ).NeBot ↔ 0 < G.res (mass μ) := by
-  rw [← frequently_true_iff_neBot]
-  change (¬∀ᶠ _ in G.ae μ, ¬True) ↔ _
-  rw [ae_iff_legal (by legal)]
-  simp
-
 /-! ## Detecting almost equality -/
 
 theorem ae_tiny_of_nonneg {f : I → ℝˢ} (lf : Legal f) (p : ∀ i, 0 ≤ f i)

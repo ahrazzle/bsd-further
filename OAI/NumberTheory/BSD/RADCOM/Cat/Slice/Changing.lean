@@ -73,9 +73,6 @@ theorem postHost_id : s.postHost s.host.id = s :=
 theorem postObj_id : s.postObj s.obj.id = s :=
   Slice.ext rfl rfl rfl rfl (Arr.id_comp h.p.tgt)
 
-theorem preMid_id : s.preMid s.mid.id = s :=
-  Slice.ext rfl rfl rfl (Arr.comp_id h.i.src) (Arr.comp_id h.p.src)
-
 section host
 variable (a : f.src = s.host)
 include a
@@ -121,12 +118,6 @@ include a
   ⟨by rw [i_preMid]; wt, by rw [p_preMid]; wt,
     h.mono.comp i.mono (by wt), h.epi.comp i.epi (by wt)⟩
 
-theorem same_preMid (i : f.Iso) : Same (s.preMid f) s := by
-  refine Over.same (X := s.host) (Y := s.obj) ?_ ?_
-  · exact ⟨h.preMid a i, h, by wt, by wt, f, by wt,
-      by rwₒ [i_preMid, Arr.id_comp], by rwₒ [p_preMid, Arr.id_comp]⟩
-  · rwₒ [hi,i_preMid,i.epi.im_comp,hi]
-
 end mid
 end Valid
 
@@ -159,11 +150,5 @@ include h d
 theorem slice_postHost (a : f.src = s.host) (df : F.Dom f.tgt) :
     F.slice (s.postHost f) = (F.slice s).postHost (F.arr f) :=
   Slice.ext (by simp) rfl rfl (by rwₒ [i_slice,i_postHost,i_postHost,i_slice,arr_comp]) rfl
-
-theorem slice_preMid (a : f.tgt = s.mid) (df : F.Dom f.src) :
-    F.slice (s.preMid f) = (F.slice s).preMid (F.arr f) :=
-  Slice.ext rfl (by simp) rfl
-    (by rwₒ [i_slice,i_preMid,i_preMid,i_slice,arr_comp])
-    (by rwₒ [p_slice,p_preMid,p_preMid,p_slice,arr_comp])
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map

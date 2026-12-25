@@ -67,15 +67,6 @@ theorem colSpace_hcat (A : QMat κ ι) (B : QMat κ η) :
 @[simp] theorem colLE_hcat_right (A : QMat κ ι) (B : QMat κ η) :
     B.ColLE (hcat A B) := (hcat_colLE.mp (.refl _)).2
 
-theorem rank_hcat_eq_add :
-    (hcat A B).rank = A.rank + B.rank ↔ Disjoint A.colSpace B.colSpace :=
-  rank_eq_add_iff_of_colSpace_eq_sup (colSpace_hcat A B)
-
-theorem rank_hcat_le (A : QMat κ ι) (B : QMat κ η) :
-    (hcat A B).rank ≤ A.rank + B.rank := by
-  -- Taking adjoints turns horizontal concatenation into vertical concatenation.
-  simpa only [← adj_hcat, rank_adj] using rank_vcat_le A.adj B.adj
-
 end Stack
 
 section BlockDiag
@@ -188,20 +179,6 @@ end Disjoint
 section Disjoint
 
 variable {A : QMat κ ι} {B : QMat κ η}
-
-theorem rowProj_hcat (h : Disjoint A.colSpace B.colSpace) :
-    (hcat A B).rowProj = block A.rowProj 0 0 B.rowProj := by
-  rw [← colProj_adj, adj_hcat, colProj_vcat (disjoint_rowSpace_adj_adj.mpr h),
-    colProj_adj, colProj_adj]
-
-theorem rowLE_hcat {X : QMat δ (ι ⊕ η)} (h : Disjoint A.colSpace B.colSpace) :
-    X.RowLE (hcat A B) ↔ X.left.RowLE A ∧ X.right.RowLE B := by
-  rw [rowLE_iff_mul_rowProj, rowProj_hcat h, ← rowProj_block_zero,
-    ← rowLE_iff_mul_rowProj, rowLE_block_zero]
-
-theorem disjoint_colSpace_iff :
-    Disjoint A.colSpace B.colSpace ↔ ∀ v : QCol κ, v.ColLE A → v.ColLE B → v = 0 := by
-  simp only [colLE_iff_mem, Submodule.disjoint_def]
 
 theorem disjoint_colSpace_iff_split :
     Disjoint A.colSpace B.colSpace ↔ ∃ T : QMat κ κ, T * A = A ∧ T * B = 0 := by

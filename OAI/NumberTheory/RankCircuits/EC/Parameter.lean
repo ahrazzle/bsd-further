@@ -134,11 +134,4 @@ lemma rho_exact_deep {P} (hp : E.rho (.fin e) P ^ 4 < (p.val:ℝ)⁻¹) (n : ℕ
       lcash only [hp]
     · exact E.rho_exact _ _ (by cash only [hp,(World.v_nat_unit e n).mpr d,pp])
 
-lemma rho_tors {P} (ne : P ≠ 0) (ht : IsOfFinAddOrder P) :
-    (p.val:ℝ)⁻¹ ≤ E.rho (.fin e) P ^ 4 := by
-  by_contra! lt
-  have h := E.rho_exact_deep e lt (addOrderOf P)
-  rw [addOrderOf_nsmul_eq_zero,rho_zero] at h
-  xtrop +cash only [h,ne,(World.fin e).v_nat_both _ ht.addOrderOf_pos.ne']
-
 end OAI.NumberTheory.RankCircuits.EC.Model

@@ -100,14 +100,3 @@ theorem Rows.get_scoreFlag {g} (w : r.Rows g) (hs : r.Anti s) (i)
   rw [← w.get_iter_trF, hs.trF_scoreFlag, w.get_iter_center]
 
 end OAI.NumberTheory.BSD.RADCOM.FChain.Refine
-
-namespace OAI.NumberTheory.BSD.RADCOM.FChain
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
-
-/-! ## Trivial grading -/
-
-variable {L : Type*} [RankLat L] (c : FChain L)
-
-def IsTrivial : Prop := ∀ ⦃u⦄, c.Edge u → u = ⊥ ∨ u = ⊤
-
-end OAI.NumberTheory.BSD.RADCOM.FChain

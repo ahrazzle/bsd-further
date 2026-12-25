@@ -248,8 +248,6 @@ namespace FProb
 theorem eval_const (P : FProb I) (c : ℝ) : P.eval (fun _ => c) = c := by
   rw [FMeasure.eval_const, mass_eq_one, one_mul]
 
-theorem supp_nonempty (P : FProb I) : P.supp.Nonempty := P.supp_nonempty_iff.mpr (by simp)
-
 def dirac (i : I) : FProb I := ⟨.dirac i, rfl⟩
 
 def map (P : FProb I) (g : I → J) : FProb J := ⟨P.toFMeasure.map g, P.mass_eq_one⟩

@@ -96,8 +96,6 @@ variable [C.Reg]
 section
 variable (F X)
 
-lemma sub_obj (u) : (F.sub X).obj u = (F.obj u).sub (X u) := rfl
-
 lemma sub_map (u v s) : (F.sub X).map u v s = (F.map u v s).subMap (X u) (X v) := rfl
 
 lemma incl_on (u) : F.incl X u :ₒ (F.sub X).obj u ⟶ F.obj u :=
